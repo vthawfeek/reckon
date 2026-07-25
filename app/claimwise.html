@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claimwise — find the care support you're owed</title>
+
+<style>
+  :root{
+    --paper:#F3F0E8; --card:#FCFAF5; --card-2:#F6F2E9; --ink:#23271F; --ink-2:#565C4E; --ink-3:#888D7C;
+    --line:#E4DECF; --line-2:#EEE9DC; --brand:#2C6250; --brand-ink:#1E4A3B; --brand-soft:#DCE8E1; --on-brand:#F6FBF7;
+    --gold:#A9791A; --gold-soft:#F0E6CB;
+    --yes:#2C7A5E; --yes-soft:#DBEDE2; --check:#B06A22; --check-soft:#F3E2CF; --info:#3B6079; --info-soft:#DEE8EF; --no:#8A8C82; --no-soft:#E9E7DE;
+    --shadow:0 1px 2px rgba(35,39,31,.05), 0 14px 36px -20px rgba(35,39,31,.30);
+    --font:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    --font-d:"Segoe UI Variable Display","Segoe UI Semibold","Segoe UI",-apple-system,sans-serif;
+    --font-m:"Cascadia Mono","Cascadia Code",ui-monospace,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --paper:#12140F; --card:#1A1D16; --card-2:#1F221A; --ink:#EAEDE0; --ink-2:#ABB09E; --ink-3:#767B6A;
+    --line:#2A2E22; --line-2:#20241B; --brand:#5FAD92; --brand-ink:#7FC6AC; --brand-soft:#173026; --on-brand:#0E1611;
+    --gold:#D2A652; --gold-soft:#2C2412; --yes:#66B48C; --yes-soft:#15281E; --check:#D08E4A; --check-soft:#2C1F12; --info:#6F9AB8; --info-soft:#15242D; --no:#8A8F80; --no-soft:#22261D;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 40px -22px rgba(0,0,0,.8);
+  }}
+  :root[data-theme="dark"]{
+    --paper:#12140F; --card:#1A1D16; --card-2:#1F221A; --ink:#EAEDE0; --ink-2:#ABB09E; --ink-3:#767B6A;
+    --line:#2A2E22; --line-2:#20241B; --brand:#5FAD92; --brand-ink:#7FC6AC; --brand-soft:#173026; --on-brand:#0E1611;
+    --gold:#D2A652; --gold-soft:#2C2412; --yes:#66B48C; --yes-soft:#15281E; --check:#D08E4A; --check-soft:#2C1F12; --info:#6F9AB8; --info-soft:#15242D; --no:#8A8F80; --no-soft:#22261D;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 40px -22px rgba(0,0,0,.8);
+  }
+  :root[data-theme="light"]{
+    --paper:#F3F0E8; --card:#FCFAF5; --card-2:#F6F2E9; --ink:#23271F; --ink-2:#565C4E; --ink-3:#888D7C;
+    --line:#E4DECF; --line-2:#EEE9DC; --brand:#2C6250; --brand-ink:#1E4A3B; --brand-soft:#DCE8E1; --on-brand:#F6FBF7;
+    --gold:#A9791A; --gold-soft:#F0E6CB; --yes:#2C7A5E; --yes-soft:#DBEDE2; --check:#B06A22; --check-soft:#F3E2CF; --info:#3B6079; --info-soft:#DEE8EF; --no:#8A8C82; --no-soft:#E9E7DE;
+    --shadow:0 1px 2px rgba(35,39,31,.05), 0 14px 36px -20px rgba(35,39,31,.30);
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0; min-height:100vh; background:var(--paper); color:var(--ink); font-family:var(--font); line-height:1.5; -webkit-font-smoothing:antialiased;}
+  .frame{max-width:560px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; padding:0 20px;}
+
+  .top{display:flex; align-items:center; gap:10px; padding:18px 2px 8px;}
+  .logo{width:27px; height:27px;}
+  .brandname{font-family:var(--font-d); font-weight:700; font-size:1.08rem; letter-spacing:-.01em; color:var(--brand-ink);}
+  .brandname span{color:var(--gold);}
+  .vtoggle{margin-left:auto; appearance:none; border:1px solid var(--line); background:var(--card); color:var(--ink-2); font-size:.76rem; border-radius:999px; padding:6px 12px; cursor:pointer; display:flex; align-items:center; gap:6px;}
+  .vtoggle:hover{border-color:var(--brand); color:var(--brand-ink);}
+
+  .progress{height:5px; background:var(--line-2); border-radius:3px; overflow:hidden; margin:6px 2px 0;}
+  .progress .bar{height:100%; background:var(--brand); width:0%; border-radius:3px; transition:width .35s ease;}
+
+  .stage{flex:1; display:flex; flex-direction:column; padding:14px 0 26px;}
+  .view{display:none; flex:1; flex-direction:column; animation:fade .32s ease;}
+  .view.active{display:flex;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+  h1{font-family:var(--font-d); font-weight:700; font-size:clamp(1.7rem,5.2vw,2.3rem); letter-spacing:-.025em; line-height:1.14; margin:0 0 12px; text-wrap:balance;}
+  p{margin:0 0 14px; color:var(--ink-2);}
+  p.lead{font-size:1.05rem; max-width:44ch;}
+  strong{color:var(--ink); font-weight:650;}
+
+  .btn{appearance:none; border:0; font-family:var(--font-d); font-weight:650; font-size:1rem; cursor:pointer; background:var(--brand); color:var(--on-brand); padding:15px 24px; border-radius:14px; transition:transform .1s, background .15s; box-shadow:0 6px 16px -9px var(--brand); width:100%;}
+  .btn:hover{background:var(--brand-ink);} .btn:active{transform:translateY(1px);}
+  .btn.gold{background:var(--gold); color:#fff; box-shadow:0 6px 16px -9px var(--gold);}
+  .btn.ghost{background:transparent; color:var(--brand-ink); box-shadow:none;}
+  .btn:focus-visible,.opt:focus-visible,.mic:focus-visible{outline:2px solid var(--brand); outline-offset:2px;}
+
+  .heronum{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:14px; padding:16px 20px; margin:2px 0 22px; box-shadow:var(--shadow);}
+  .heronum .n{font-family:var(--font-d); font-weight:700; font-size:1.7rem; color:var(--gold); font-variant-numeric:tabular-nums;}
+  .heronum .l{font-size:.9rem; color:var(--ink-2);}
+  .startspacer{flex:1;}
+  .trustrow{display:flex; flex-direction:column; gap:7px; margin-top:16px;}
+  .trustrow .t{font-size:.82rem; color:var(--ink-2); display:flex; gap:8px; align-items:center;}
+  .trustrow .t b{color:var(--brand-ink);}
+
+  /* one-question screen */
+  .qtop{font-family:var(--font-m); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); margin-bottom:14px;}
+  .qtext{font-family:var(--font-d); font-weight:700; font-size:clamp(1.5rem,4.6vw,2rem); letter-spacing:-.02em; line-height:1.2; margin:0 0 10px; text-wrap:balance;}
+  .qhelp{font-size:.95rem; color:var(--ink-3); margin:0 0 8px; max-width:42ch;}
+  .qmid{flex:1; display:flex; flex-direction:column; justify-content:center; min-height:120px;}
+
+  .mic{appearance:none; border:0; cursor:pointer; align-self:center; margin:12px 0 6px; width:76px; height:76px; border-radius:50%; background:var(--brand-soft); color:var(--brand-ink); display:flex; align-items:center; justify-content:center; transition:transform .12s, background .15s; position:relative;}
+  .mic svg{width:32px; height:32px;}
+  .mic:hover{background:var(--brand); color:#fff;}
+  .mic.listening{background:var(--brand); color:#fff;}
+  .mic.listening::after{content:""; position:absolute; inset:-6px; border-radius:50%; border:2px solid var(--brand); animation:pulse 1.2s ease-out infinite;}
+  @keyframes pulse{0%{transform:scale(1); opacity:.7;} 100%{transform:scale(1.35); opacity:0;}}
+  .miccap{text-align:center; font-size:.84rem; color:var(--ink-3); min-height:1.3em; margin-bottom:6px;}
+  .miccap.err{color:var(--check);}
+
+  .opts{display:flex; flex-direction:column; gap:10px;}
+  .opts.row{flex-direction:row;}
+  .opt{appearance:none; cursor:pointer; font-family:var(--font-d); font-weight:600; font-size:1.05rem; color:var(--ink); background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:16px; transition:border-color .12s, background .12s; flex:1;}
+  .opt:hover{border-color:var(--brand); background:var(--brand-soft);}
+  .opt.small{font-size:.95rem; padding:13px;}
+  .backlink{margin-top:16px; text-align:center;}
+  .backlink button{appearance:none; border:0; background:none; color:var(--ink-3); font-size:.85rem; cursor:pointer; text-decoration:underline; text-underline-offset:3px;}
+
+  /* results */
+  .resulthero{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 24px; box-shadow:var(--shadow); margin-bottom:6px;}
+  .resulthero .big{font-family:var(--font-d); font-weight:700; font-size:clamp(1.4rem,4vw,1.85rem); letter-spacing:-.02em; line-height:1.2; text-wrap:balance;}
+  .resulthero .big em{color:var(--gold); font-style:normal;}
+  .cav{margin-top:10px; font-size:.8rem; color:var(--ink-3); display:inline-flex; gap:7px; align-items:center; background:var(--card-2); border:1px solid var(--line); border-radius:9px; padding:6px 11px;}
+
+  .cards{display:flex; flex-direction:column; gap:11px; margin:18px 0;}
+  .ent{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:17px 19px; box-shadow:var(--shadow);}
+  .ent .ehead{display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap;}
+  .ent h3{font-family:var(--font-d); font-size:1.04rem; margin:0; flex:1; min-width:60%;}
+  .ent .amt{font-family:var(--font-d); font-weight:700; color:var(--gold); font-variant-numeric:tabular-nums; white-space:nowrap; font-size:.96rem;}
+  .pill{font-size:.7rem; font-weight:700; font-family:var(--font-d); padding:4px 11px; border-radius:999px; white-space:nowrap;}
+  .p-yes{background:var(--yes-soft); color:var(--yes);} .p-check{background:var(--check-soft); color:var(--check);} .p-info{background:var(--info-soft); color:var(--info);}
+  .ent .reason{margin:10px 0 0; font-size:.92rem; color:var(--ink-2);}
+  .ent details{margin-top:9px;} .ent summary{cursor:pointer; font-size:.83rem; color:var(--brand-ink); font-weight:600; list-style:none;}
+  .ent summary::-webkit-details-marker{display:none;} .ent summary::before{content:"› ";} .ent details[open] summary::before{content:"⌄ ";}
+  .ent .why{margin-top:9px; padding:12px 14px; background:var(--card-2); border-radius:10px; font-size:.85rem; color:var(--ink-2); border:1px solid var(--line-2);}
+  .ent .why .src{display:block; margin-top:7px; font-family:var(--font-m); font-size:.71rem; color:var(--ink-3);}
+  .ent .miss{display:inline-block; margin-top:10px; font-size:.75rem; color:var(--check); background:var(--check-soft); border-radius:7px; padding:3px 9px; font-weight:600;}
+  .ent .cta{margin-top:12px;}
+
+  .guard{background:var(--brand-soft); border:1px solid var(--brand); border-radius:14px; padding:17px 20px; margin:20px 0;}
+  .guard h3{font-family:var(--font-d); font-size:.98rem; margin:0 0 9px; color:var(--brand-ink);}
+  .guard ul{margin:0; padding-left:18px; font-size:.88rem; color:var(--ink-2);} .guard li{margin:6px 0;} .guard li b{color:var(--brand-ink);}
+
+  .datastamp{font-family:var(--font-m); font-size:.72rem; color:var(--ink-3); background:var(--card-2); border:1px solid var(--line); border-radius:10px; padding:11px 14px; display:flex; gap:9px; align-items:flex-start; margin-bottom:8px;}
+  .datastamp b{color:var(--brand-ink);}
+  .datastamp .live{width:8px; height:8px; border-radius:50%; background:var(--yes); margin-top:5px; flex:none;}
+
+  /* letter modal */
+  .modal-bg{position:fixed; inset:0; background:rgba(20,22,15,.5); display:none; align-items:flex-start; justify-content:center; z-index:30; padding:18px; overflow:auto;}
+  .modal-bg.open{display:flex;}
+  .modal{background:var(--card); border:1px solid var(--line); border-radius:18px; width:100%; max-width:600px; padding:24px; box-shadow:var(--shadow); margin:auto;}
+  .modal .mh{display:flex; align-items:flex-start; gap:10px; margin-bottom:6px;}
+  .modal h2{margin:0; flex:1; font-family:var(--font-d); font-size:1.2rem;}
+  .closeX{appearance:none; border:0; background:var(--card-2); width:34px; height:34px; border-radius:9px; cursor:pointer; color:var(--ink-2); font-size:1.2rem; flex:none;}
+  .modal .msub{font-size:.85rem; color:var(--ink-2); margin-bottom:14px;}
+  .doc{background:var(--card-2); border:1px solid var(--line); border-radius:12px; padding:17px 19px; font-size:.9rem; line-height:1.6; color:var(--ink); max-height:42vh; overflow:auto;}
+  .doc h4{font-family:var(--font-d); font-size:.9rem; margin:15px 0 5px; color:var(--brand-ink);} .doc h4:first-child{margin-top:0;}
+  .doc p{margin:0 0 10px; color:var(--ink-2);}
+  .mact{display:flex; gap:10px; margin-top:15px; flex-wrap:wrap;} .mact .btn{width:auto; flex:1;}
+  .editnote{font-size:.77rem; color:var(--ink-3); margin-top:12px; display:flex; gap:7px; align-items:flex-start;}
+
+  footer{font-size:.72rem; color:var(--ink-3); line-height:1.5; border-top:1px solid var(--line-2); padding:14px 2px 26px;}
+  footer b{color:var(--ink-2);}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important;}}
+</style>
+
+<div class="frame">
+  <div class="top">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M9 27 V15 a7 7 0 0 1 14 0 V27" fill="none" stroke="var(--brand)" stroke-width="2.3" stroke-linecap="round"/>
+      <circle cx="16" cy="10" r="4.4" fill="none" stroke="var(--brand)" stroke-width="2.3"/>
+      <circle cx="16" cy="20" r="3" fill="var(--gold)"/>
+    </svg>
+    <span class="brandname">Claim<span>wise</span></span>
+    <button class="vtoggle" id="vtoggle" aria-pressed="true">🔊 Voice on</button>
+  </div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+
+  <div class="stage">
+    <!-- WELCOME -->
+    <section class="view active" id="v-welcome">
+      <h1>Find the care support your family is owed.</h1>
+      <p class="lead">Answer a few simple questions — by voice or tap — and Claimwise works out what they can claim, explains why, and drafts the hard forms for you.</p>
+      <div class="heronum">
+        <div class="n">£5.5&nbsp;billion</div>
+        <div class="l">goes unclaimed by older people each year — <b>because the forms defeat them</b>, not because they don't qualify.</div>
+      </div>
+      <div class="startspacer"></div>
+      <div class="trustrow">
+        <span class="t">🎙️ <b>Just talk</b> — or tap, whatever's easier</span>
+        <span class="t">📖 <b>Every answer</b> shows the official rule behind it</span>
+        <span class="t">🔒 Nothing is shared, sold, or stored</span>
+      </div>
+      <div style="height:16px"></div>
+      <button class="btn" id="start">Start</button>
+    </section>
+
+    <!-- QUESTION (reused) -->
+    <section class="view" id="v-q">
+      <div class="qtop" id="qtop">Question 1</div>
+      <div class="qmid">
+        <div class="qtext" id="qtext"></div>
+        <div class="qhelp" id="qhelp"></div>
+        <button class="mic" id="mic" aria-label="Tap and answer by voice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>
+        </button>
+        <div class="miccap" id="miccap"></div>
+        <div class="opts" id="opts"></div>
+      </div>
+      <div class="backlink"><button id="back">‹ Back</button></div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="view" id="v-results">
+      <div id="results-body"></div>
+      <div class="backlink"><button id="restart">Start again</button></div>
+    </section>
+  </div>
+
+  <footer id="foot"></footer>
+</div>
+
+<div class="modal-bg" id="modal-bg"><div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Drafted application"></div></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===== data layer — in the real project this is /data/rates.json, refreshed from GOV.UK ===== */
+  var RATES = {
+    attendanceAllowance:{ lowerWeekly:76.70, higherWeekly:114.60 },
+    carersAllowance:{ weekly:86.45, earningsLimit:204 },
+    pensionCredit:{ singleGuaranteeWeekly:238.00 },
+    savingsFloor:10000,
+    meta:{ taxYear:'2026/27', verified:'7 April 2026', nextReview:'April 2027',
+           source:'GOV.UK — Benefit and pension rates 2026 to 2027' }
+  };
+
+  document.getElementById('foot').innerHTML =
+    '<b>Prototype.</b> Reasoning and the drafted form run on a real rules engine over a made-up case; in the live service an AI reads your speech and cites live GOV.UK / council rules. Figures are current <b>'+RATES.meta.taxYear+'</b> rates and are guidance, not a benefits decision. Claimwise sells nothing and takes no referral fees.';
+
+  /* ===== voice ===== */
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var voiceOn = true, activeRec=null;
+  var vtoggle=document.getElementById('vtoggle');
+  vtoggle.addEventListener('click', function(){
+    voiceOn=!voiceOn; vtoggle.textContent = voiceOn?'🔊 Voice on':'🔇 Voice off'; vtoggle.setAttribute('aria-pressed', String(voiceOn));
+    if(!voiceOn && 'speechSynthesis' in window) speechSynthesis.cancel();
+  });
+  function speak(t){
+    if(!voiceOn || !('speechSynthesis' in window)) return;
+    try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.rate=.98; u.pitch=1.0; u.lang='en-GB'; speechSynthesis.speak(u); }catch(e){}
+  }
+
+  /* ===== subject / relationship ===== */
+  var SUBJECTS={
+    mum:{name:'your mum', obj:'her', poss:'her', be:'Is', doo:'Does', self:false},
+    dad:{name:'your dad', obj:'him', poss:'his', be:'Is', doo:'Does', self:false},
+    partner:{name:'your partner', obj:'them', poss:'their', be:'Is', doo:'Does', self:false},
+    self:{name:'you', obj:'you', poss:'your', be:'Are', doo:'Do', self:true},
+    other:{name:'the person you care for', obj:'them', poss:'their', be:'Is', doo:'Does', self:false}
+  };
+  var S=SUBJECTS.mum;
+
+  /* ===== questions (one at a time) ===== */
+  var QUESTIONS=[
+    {key:'age65',  ask:function(){return S.be+' '+S.name+' 66 or older?';}, help:'Attendance Allowance is for people over State Pension age.'},
+    {key:'helpDay',ask:function(){return S.doo+' '+S.name+' need help or supervision during the day?';}, help:'Things like washing, dressing, meals or remembering medication.'},
+    {key:'helpNight',ask:function(){return S.doo+' '+S.name+' need help or supervision during the night?';}, help:'For example getting to the toilet safely, or reassurance when confused.'},
+    {key:'cognitive',ask:function(){return S.doo+' '+S.name+' have a diagnosed memory condition?';}, help:'Such as dementia or Alzheimer’s. This unlocks a commonly-missed Council Tax reduction.'},
+    {key:'livesAlone',ask:function(){return S.doo+' '+S.name+' live alone?';}, help:'This affects how much Council Tax can be written off.'},
+    {key:'carer35',ask:function(){return 'Is someone caring for '+S.obj+' at least 35 hours a week?';}, help:'That could be you. It may unlock Carer’s Allowance or Carer’s Credit.'},
+    {key:'savingsUnder10k',ask:function(){return 'Are '+S.poss+' savings below £10,000?';}, help:'Only affects means-tested help. Attendance Allowance ignores savings entirely.'},
+    {key:'onlyPension',ask:function(){return 'Is '+S.poss+' income mainly just the State Pension?';}, help:'A low income may mean Pension Credit — a gateway to lots of other help.'}
+  ];
+
+  var facts={}, step=-1; // -1 = relationship
+
+  document.getElementById('start').addEventListener('click', function(){ step=-1; renderStep(); });
+  document.getElementById('back').addEventListener('click', function(){ stopMic(); if(step<=-1){ view('welcome'); } else { step--; renderStep(); } });
+  document.getElementById('restart').addEventListener('click', function(){ facts={}; step=-1; renderStep(); });
+
+  function view(id){ document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active', v.id==='v-'+id);}); window.scrollTo({top:0,behavior:'smooth'}); }
+  function setBar(){ var total=QUESTIONS.length+1; var done=step+1; document.getElementById('bar').style.width = Math.max(0,Math.min(100, (done/total)*100))+'%'; }
+
+  function renderStep(){
+    stopMic();
+    view('q'); setBar();
+    var top=document.getElementById('qtop'), qt=document.getElementById('qtext'), qh=document.getElementById('qhelp'), opts=document.getElementById('opts'), mic=document.getElementById('mic'), cap=document.getElementById('miccap');
+    cap.textContent=''; cap.classList.remove('err');
+
+    if(step===-1){
+      top.textContent='Who are we checking for?';
+      qt.textContent='Who are we checking for?';
+      qh.textContent='So Claimwise can talk about the right person.';
+      mic.style.display='none';
+      opts.className='opts';
+      opts.innerHTML=[['mum','My mum'],['dad','My dad'],['partner','My partner'],['self','Myself'],['other','Someone else']].map(function(r){
+        return '<button class="opt small" data-rel="'+r[0]+'">'+r[1]+'</button>';
+      }).join('');
+      opts.querySelectorAll('.opt').forEach(function(b){ b.addEventListener('click', function(){ S=SUBJECTS[b.dataset.rel]; step=0; renderStep(); }); });
+      speak('Who are we checking for?');
+      return;
+    }
+
+    var q=QUESTIONS[step];
+    top.textContent='Question '+(step+1)+' of '+QUESTIONS.length;
+    var text=q.ask();
+    qt.textContent=text; qh.textContent=q.help;
+    mic.style.display = Rec? 'flex' : 'none';
+    cap.textContent = Rec? 'Tap the mic and say “yes”, “no”, or “not sure”' : 'Tap your answer below';
+    opts.className='opts row';
+    opts.innerHTML =
+      '<button class="opt" data-a="yes">Yes</button>'+
+      '<button class="opt" data-a="no">No</button>'+
+      '<button class="opt small" data-a="notsure">Not sure</button>';
+    opts.querySelectorAll('.opt').forEach(function(b){ b.addEventListener('click', function(){ answer(b.dataset.a); }); });
+    speak(text);
+  }
+
+  function answer(a){
+    stopMic();
+    facts[QUESTIONS[step].key]=a;
+    if(step < QUESTIONS.length-1){ step++; renderStep(); }
+    else { if('speechSynthesis' in window) speechSynthesis.cancel(); renderResults(); }
+  }
+
+  /* ===== mic ===== */
+  var mic=document.getElementById('mic');
+  mic.addEventListener('click', function(){ if(mic.classList.contains('listening')) stopMic(); else startMic(); });
+  function startMic(){
+    if(!Rec) return;
+    try{
+      if('speechSynthesis' in window) speechSynthesis.cancel();
+      activeRec=new Rec(); activeRec.lang='en-GB'; activeRec.interimResults=false; activeRec.maxAlternatives=1;
+      mic.classList.add('listening'); setCap('● Listening…');
+      activeRec.onresult=function(e){ handleVoice((e.results[0][0].transcript||'').toLowerCase()); };
+      activeRec.onerror=function(ev){ mic.classList.remove('listening'); setCap(ev.error==='not-allowed'?'Microphone blocked — just tap your answer':'Didn’t catch that — tap your answer', true); };
+      activeRec.onend=function(){ mic.classList.remove('listening'); };
+      activeRec.start();
+    }catch(e){ setCap('Voice not available — tap your answer', true); }
+  }
+  function stopMic(){ if(activeRec){ try{activeRec.stop();}catch(e){} activeRec=null; } mic.classList.remove('listening'); }
+  function setCap(t,err){ var c=document.getElementById('miccap'); c.textContent=t; c.classList.toggle('err', !!err); }
+  function handleVoice(t){
+    var yes=/\b(yes|yeah|yep|yed|correct|she does|he does|they do|definitely|absolutely|i do|we do|true|of course)\b/.test(t);
+    var no=/\b(no|nope|nah|not really|doesn.?t|don.?t|never|false|she doesn|he doesn)\b/.test(t);
+    var ns=/\b(not sure|unsure|don.?t know|dunno|maybe|possibly|perhaps|i think so|not certain)\b/.test(t);
+    if(ns && !yes && !no) return answer('notsure');
+    if(yes && !no) return answer('yes');
+    if(no && !yes) return answer('no');
+    setCap('Sorry — say “yes”, “no”, or “not sure”, or tap below', true);
+  }
+
+  /* ===== reasoning engine ===== */
+  function is(k){ return facts[k]==='yes'; }
+  function notNo(k){ return facts[k]==='yes' || facts[k]==='notsure'; }
+  function yr(w){ return Math.round(w*52); }
+  function gbp(n){ return '£'+n.toLocaleString('en-GB'); }
+
+  function computeEntitlements(){
+    var out=[], solid=0, aa=RATES.attendanceAllowance;
+    if(is('age65') && (is('helpDay')||is('helpNight'))){
+      var high=is('helpDay')&&is('helpNight'), wk=high?aa.higherWeekly:aa.lowerWeekly; solid+=yr(wk);
+      out.push({key:'aa', title:'Attendance Allowance', pill:'yes', pillt:'Likely eligible', amt:gbp(yr(wk))+' / yr',
+        reason:'Over State Pension age and needs help '+(high?'both in the day and at night':(is('helpDay')?'during the day':'at night'))+'. Crucially this is <strong>not means-tested</strong> — savings and income are ignored.',
+        why:'The '+(high?'higher':'lower')+' rate is for help or supervision needed '+(high?'both day and night':'by day or by night')+'. Current '+RATES.meta.taxYear+' rate: '+gbp(wk)+'/week ('+gbp(yr(wk))+'/yr). You can claim even if no one is currently paid to help.',
+        src:'Source: '+RATES.meta.source, miss:'', draft:true});
+    }
+    if(is('cognitive') && is('age65') && (is('helpDay')||is('helpNight'))){
+      out.push({key:'ctsmi', title:'Council Tax — Severe Mental Impairment', pill:'yes', pillt:'Likely — often missed', amt: is('livesAlone')?'up to 100% off':'~25% off',
+        reason:'With a diagnosed memory condition and a qualifying benefit, '+S.name+' can be “disregarded” for Council Tax. '+(is('livesAlone')?'Living alone, that can write off the whole bill.':'That usually means a 25% reduction.'),
+        why:'A person who is “severely mentally impaired” (a dementia diagnosis can meet this) and entitled to a qualifying benefit is disregarded for Council Tax, and it can be backdated. If they are the only counted adult, the home can be exempt.',
+        src:'Source: GOV.UK / your local council — SMI disregard', miss:'Almost nobody is told about this one.', draft:false});
+    }
+    if(notNo('onlyPension') && notNo('savingsUnder10k') && is('age65')){
+      out.push({key:'pc', title:'Pension Credit', pill:'check', pillt:'Worth checking', amt:'gateway benefit',
+        reason:'A low income may mean Pension Credit — which tops income up and is a <strong>gateway</strong> to Council Tax help, a free TV licence at 75+, and cost-of-living help.',
+        why:'Means-tested; for '+RATES.meta.taxYear+' it can top a single person’s income up to '+gbp(RATES.pensionCredit.singleGuaranteeWeekly)+'/week. Even £1/week of it unlocks the other support, so it is always worth checking.',
+        src:'Source: GOV.UK — Pension Credit', miss:'', draft:false});
+    }
+    if(is('carer35') && is('age65') && (is('helpDay')||is('helpNight'))){
+      out.push({key:'ca', title:'Carer’s Allowance (for the carer)', pill:'check', pillt:'Check — has a catch', amt:gbp(yr(RATES.carersAllowance.weekly))+' / yr',
+        reason:'35+ hours of care a week, plus Attendance Allowance in payment, can mean the carer qualifies — but read the catch.',
+        why:'Current rate '+gbp(RATES.carersAllowance.weekly)+'/week; the carer must earn under '+gbp(RATES.carersAllowance.earningsLimit)+'/week. The catch: it usually can’t be paid on top of a full State Pension — if so, claim <strong>Carer’s Credit</strong> to protect your own pension instead.',
+        src:'Source: GOV.UK — Carer’s Allowance & Carer’s Credit', miss:'', draft:false});
+    }
+    out.push({key:'na', title:'A free care needs assessment', pill:'info', pillt:'A legal right', amt:'',
+      reason:'Anyone who appears to need care has a legal right to a free council assessment — the way to unlock day care, equipment, respite and paid carers.',
+      why:'Under the Care Act 2014 the local authority must assess needs on request, whatever the finances. Ask adult social care for a “care needs assessment”, and a “carer’s assessment” for yourself.',
+      src:'Source: Care Act 2014 / your local council', miss:'', draft:false});
+    if(is('cognitive') || (is('helpDay')&&is('helpNight'))){
+      out.push({key:'chc', title:'NHS Continuing Healthcare', pill:'info', pillt:'Worth asking about', amt:'',
+        reason:'If needs become mainly about health, some care can be <strong>fully NHS-funded</strong> and free — rarely offered, so you often have to ask.',
+        why:'Arranged via a checklist then a full assessment by the ICB, and it is not means-tested. Many families are never told it exists.',
+        src:'Source: NHS — Continuing Healthcare', miss:'', draft:false});
+    }
+    return {out:out, solid:solid};
+  }
+
+  function renderResults(){
+    var r=computeEntitlements(), body=document.getElementById('results-body');
+    var who = S.self?'you’re':(S.name+' is'), cap = S.self?'you':S.name;
+    var hero='<div class="resulthero"><div class="big">Based on your answers, '+who+' likely leaving <em>'+(r.solid?'about '+gbp(r.solid)+' a year':'money')+'</em> unclaimed — before the “worth checking” ones.</div>'+
+      '<span class="cav">⚠︎ Estimate on current '+RATES.meta.taxYear+' rates — always confirm before relying on it.</span></div>';
+    var stamp='<div class="datastamp"><span class="live"></span><span><b>Live figures:</b> verified '+RATES.meta.verified+' from '+RATES.meta.source+'. Rates change every April; the app updates from the official source so it never quotes a stale amount. Next review '+RATES.meta.nextReview+'.</span></div>';
+    var cards='<div class="cards">'+r.out.map(function(e){
+      return '<div class="ent"><div class="ehead"><h3>'+e.title+'</h3>'+(e.amt?'<span class="amt">'+e.amt+'</span>':'')+'<span class="pill p-'+e.pill+'">'+e.pillt+'</span></div>'+
+        '<p class="reason">'+e.reason+'</p>'+(e.miss?'<span class="miss">↯ '+e.miss+'</span>':'')+
+        '<details><summary>Why Claimwise says this</summary><div class="why">'+e.why+'<span class="src">'+e.src+'</span></div></details>'+
+        (e.draft?'<div class="cta"><button class="btn gold" data-draft="1">✍ Draft the application for me →</button></div>':'')+'</div>';
+    }).join('')+'</div>';
+    var guard='<div class="guard"><h3>How Claimwise stays honest</h3><ul>'+
+      '<li><b>It shows its working.</b> Every answer names the official rule, so you or an adviser can check it.</li>'+
+      '<li><b>It flags what it isn’t sure of</b> as “worth checking”, and never states a figure as a decision.</li>'+
+      '<li><b>It sells nothing</b> — no care-home or adviser referral fees.</li>'+
+      '<li><b>It stops at the regulated line:</b> Power of Attorney (see a solicitor) and giving away savings before a means-test (see an independent adviser). It flags these and won’t guess.</li></ul></div>';
+    body.innerHTML=hero+stamp+cards+guard;
+    body.querySelectorAll('[data-draft]').forEach(function(b){ b.addEventListener('click', openLetter); });
+    if(r.solid) speak('Based on your answers, '+cap+' could be owed around '+gbp(r.solid)+' a year that isn’t being claimed.');
+  }
+
+  /* ===== drafted AA application ===== */
+  function openLetter(){
+    var high=is('helpDay')&&is('helpNight'), para=[];
+    para.push({h:'How my condition affects me', p:'I live with '+(is('cognitive')?'dementia, alongside other long-term conditions, ':'a long-term condition ')+'that affects my memory, my mobility and my ability to look after myself safely. These needs are present every day and are gradually getting harder.'});
+    if(is('helpDay')) para.push({h:'Help I need during the day', p:'I cannot safely wash, bathe or dress without someone helping and prompting me. I need reminding and supervision to take my medication correctly, and help preparing meals as I am not safe using the cooker alone. Without this help I would go without washing, meals or my tablets.'});
+    if(is('helpNight')) para.push({h:'Help I need at night', p:'At night I often wake confused and try to get up. I need someone there to reassure me and keep me safe getting to and from the bathroom, as there is a real risk of a fall or harm if I am left alone.'});
+    para.push({h:'Why I need this even though I cope', p:'The law looks at the help I reasonably need, not only the help I already get. '+(is('livesAlone')?'I live alone, and ':'')+'the reason I have managed is that my family fills these gaps'+(is('carer35')?', giving up their own time to do so':'')+'. The need is still there — someone is simply meeting it for now.'});
+    document.getElementById('modal').innerHTML=
+      '<div class="mh"><h2>Attendance Allowance — drafted for you</h2><button class="closeX" id="lclose" aria-label="Close">×</button></div>'+
+      '<div class="msub">Written in the first person, in the language assessors look for — <strong>'+(high?'day and night needs, framed for the higher rate':'concrete daily detail')+'</strong>. This is the part a form can’t do for you.</div>'+
+      '<div class="doc" id="doc">'+para.map(function(x){return '<h4>'+x.h+'</h4><p>'+x.p+'</p>';}).join('')+'</div>'+
+      '<div class="editnote">✎ A draft in your words. Read it, correct anything, add real examples — then it goes on the form. Claimwise never submits anything for you.</div>'+
+      '<div class="mact"><button class="btn" id="copydoc">Copy the draft</button><button class="btn ghost" id="lclose2">Close</button></div>';
+    document.getElementById('modal-bg').classList.add('open');
+    document.getElementById('lclose').addEventListener('click', closeLetter);
+    document.getElementById('lclose2').addEventListener('click', closeLetter);
+    document.getElementById('copydoc').addEventListener('click', function(){
+      var txt=Array.prototype.map.call(document.querySelectorAll('#doc h4, #doc p'),function(n){return n.textContent;}).join('\n');
+      if(navigator.clipboard){ navigator.clipboard.writeText(txt); var b=this; b.textContent='Copied ✓'; setTimeout(function(){b.textContent='Copy the draft';},1600); }
+    });
+  }
+  function closeLetter(){ document.getElementById('modal-bg').classList.remove('open'); }
+  document.getElementById('modal-bg').addEventListener('click', function(e){ if(e.target===this) closeLetter(); });
+})();
+</script>

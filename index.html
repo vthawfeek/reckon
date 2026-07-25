@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claimwise — the care & money your family is owed</title>
+<meta name="description" content="A voice-first tool that finds the benefits and care support an older person is owed, explains the official rule behind every answer, and drafts the forms.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 27V15a7 7 0 0 1 14 0v12' fill='none' stroke='%232C6250' stroke-width='2.3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='10' r='4.4' fill='none' stroke='%232C6250' stroke-width='2.3'/%3E%3Ccircle cx='16' cy='20' r='3' fill='%23A9791A'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#F3F0E8; --card:#FCFAF5; --card-2:#F6F2E9; --ink:#23271F; --ink-2:#565C4E; --ink-3:#888D7C;
+    --line:#E4DECF; --line-2:#EEE9DC; --brand:#2C6250; --brand-ink:#1E4A3B; --brand-soft:#DCE8E1; --on-brand:#F6FBF7;
+    --gold:#A9791A; --gold-soft:#F0E6CB;
+    --shadow:0 1px 2px rgba(35,39,31,.05), 0 16px 40px -22px rgba(35,39,31,.30);
+    --font:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    --wrap:940px;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --paper:#12140F; --card:#1A1D16; --card-2:#1F221A; --ink:#EAEDE0; --ink-2:#ABB09E; --ink-3:#767B6A;
+    --line:#2A2E22; --line-2:#20241B; --brand:#5FAD92; --brand-ink:#7FC6AC; --brand-soft:#173026; --on-brand:#0E1611;
+    --gold:#D2A652; --gold-soft:#2C2412; --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 40px -22px rgba(0,0,0,.8);
+  }}
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--font); line-height:1.6; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:var(--wrap); margin:0 auto; padding:0 22px;}
+  a{color:var(--brand-ink); text-underline-offset:3px;}
+  h1,h2,h3{line-height:1.14; letter-spacing:-.02em; text-wrap:balance;}
+
+  nav{display:flex; align-items:center; gap:11px; padding:18px 0; border-bottom:1px solid var(--line);}
+  .logo{width:28px; height:28px;}
+  .brandname{font-weight:800; font-size:1.12rem; color:var(--brand-ink);}
+  .brandname span{color:var(--gold);}
+  nav .sp{flex:1;}
+  nav a{font-weight:600; font-size:.9rem; text-decoration:none;}
+
+  .hero{padding:56px 0 40px; border-bottom:1px solid var(--line);}
+  .hero h1{font-size:clamp(2rem,5.5vw,3.2rem); font-weight:800; margin:0 0 16px; max-width:16ch;}
+  .hero p{font-size:1.15rem; color:var(--ink-2); max-width:52ch; margin:0 0 26px;}
+  .cta{display:flex; gap:12px; flex-wrap:wrap;}
+  .btn{display:inline-block; text-decoration:none; font-weight:700; font-size:1rem; padding:14px 24px; border-radius:13px; background:var(--brand); color:var(--on-brand); box-shadow:0 6px 16px -9px var(--brand);}
+  .btn.ghost{background:transparent; color:var(--brand-ink); box-shadow:none; border:1.5px solid var(--line);}
+  .btn:hover{background:var(--brand-ink);} .btn.ghost:hover{border-color:var(--brand);}
+
+  .stat{margin-top:34px; background:var(--card); border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:14px; padding:18px 22px; box-shadow:var(--shadow); max-width:640px;}
+  .stat .n{font-weight:800; font-size:1.7rem; color:var(--gold);}
+  .stat .l{color:var(--ink-2); font-size:.96rem;}
+
+  section{padding:46px 0; border-bottom:1px solid var(--line);}
+  .eyebrow{font-size:.74rem; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); font-weight:700; margin-bottom:8px;}
+  h2{font-size:clamp(1.4rem,3vw,1.9rem); font-weight:800; margin:0 0 10px;}
+  section > .wrap > p.lead{color:var(--ink-2); max-width:60ch; margin:0 0 24px;}
+
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+  @media (max-width:720px){ .steps{grid-template-columns:1fr;} }
+  .step{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; box-shadow:var(--shadow);}
+  .step .k{font-weight:800; color:var(--brand); font-size:.85rem;}
+  .step h3{font-size:1.06rem; margin:6px 0 6px;}
+  .step p{margin:0; color:var(--ink-2); font-size:.93rem;}
+
+  .rates{width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+  .rates th,.rates td{text-align:left; padding:11px 16px; border-bottom:1px solid var(--line-2); font-size:.92rem;}
+  .rates th{background:var(--card-2); font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-3);}
+  .rates td.v{font-weight:700; color:var(--gold); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .rates tr:last-child td{border-bottom:0;}
+  .verified{margin-top:12px; font-size:.85rem; color:var(--ink-3); display:flex; gap:8px; align-items:center;}
+  .verified .dot{width:8px; height:8px; border-radius:50%; background:var(--brand);}
+
+  .journey{display:grid; grid-template-columns:repeat(2,1fr); gap:11px;}
+  @media (max-width:640px){ .journey{grid-template-columns:1fr;} }
+  .jcard{display:block; text-decoration:none; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:15px 17px; transition:border-color .12s;}
+  .jcard:hover{border-color:var(--brand);}
+  .jcard .t{font-weight:700; color:var(--ink);}
+  .jcard .d{font-size:.86rem; color:var(--ink-2); margin-top:2px;}
+
+  footer{padding:34px 0 60px; color:var(--ink-3); font-size:.82rem;}
+  footer p{max-width:70ch;}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 27V15a7 7 0 0 1 14 0v12" fill="none" stroke="var(--brand)" stroke-width="2.3" stroke-linecap="round"/><circle cx="16" cy="10" r="4.4" fill="none" stroke="var(--brand)" stroke-width="2.3"/><circle cx="16" cy="20" r="3" fill="var(--gold)"/></svg>
+      <span class="brandname">Claim<span>wise</span></span>
+      <span class="sp"></span>
+      <a href="app/claimwise.html">Launch app</a>
+      <a href="README.md">README</a>
+    </nav>
+  </div>
+
+  <header class="hero"><div class="wrap">
+    <h1>The care and money your family is owed, without the maze.</h1>
+    <p>Answer a few plain questions — by voice or tap — and Claimwise works out what an older person can claim, explains the official rule behind every answer, and drafts the hard forms for you.</p>
+    <div class="cta">
+      <a class="btn" href="app/claimwise.html">Launch the app →</a>
+      <a class="btn ghost" href="#journey">See how we got here</a>
+    </div>
+    <div class="stat">
+      <div class="n">£5.5&nbsp;billion</div>
+      <div class="l">is left unclaimed by older people every year — because the forms defeat them, not because they don't qualify. Over 1.1&nbsp;million households miss Attendance Allowance alone.</div>
+    </div>
+  </div></header>
+
+  <section id="how"><div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>Three steps, one at a time</h2>
+    <p class="lead">Designed for older and stressed users: one big question per screen, read aloud, answered by voice or tap.</p>
+    <div class="steps">
+      <div class="step"><div class="k">01</div><h3>Tell it about them</h3><p>Age, what they struggle with, who helps and how often. Speak or tap — messy is fine.</p></div>
+      <div class="step"><div class="k">02</div><h3>See what they're owed</h3><p>Attendance Allowance, the missed Council Tax disregard, Pension Credit, Carer's Allowance — each with the rule behind it.</p></div>
+      <div class="step"><div class="k">03</div><h3>Get the form drafted</h3><p>A first-person Attendance Allowance narrative in the language assessors look for. You review, edit and submit it.</p></div>
+    </div>
+  </div></section>
+
+  <section id="data"><div class="wrap">
+    <div class="eyebrow">Real data, kept current</div>
+    <h2>It never quotes a stale figure</h2>
+    <p class="lead">Rates change every April. Claimwise reads them from a dated, sourced data layer (<code>data/rates.json</code>); a scheduled job checks GOV.UK monthly and opens a pull request when a figure moves — verified by a human before it ships.</p>
+    <table class="rates">
+      <thead><tr><th>Entitlement</th><th>2026/27 rate</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Attendance Allowance — lower</td><td class="v">£76.70 / wk</td><td>GOV.UK</td></tr>
+        <tr><td>Attendance Allowance — higher</td><td class="v">£114.60 / wk</td><td>GOV.UK</td></tr>
+        <tr><td>Carer's Allowance</td><td class="v">£86.45 / wk</td><td>GOV.UK</td></tr>
+        <tr><td>Pension Credit — single guarantee</td><td class="v">£238.00 / wk</td><td>GOV.UK</td></tr>
+      </tbody>
+    </table>
+    <div class="verified"><span class="dot"></span> Verified 7 April 2026 · next review April 2027 · see <a href="docs/data-pipeline.md">docs/data-pipeline.md</a></div>
+  </div></section>
+
+  <section id="journey"><div class="wrap">
+    <div class="eyebrow">The journey</div>
+    <h2>Claimwise survived a hard red-team</h2>
+    <p class="lead">Every idea was held to one rule: remove the AI and there must be no product left. These are the ones that didn't make it — and why that mattered.</p>
+    <div class="journey">
+      <a class="jcard" href="explorations/00-idea-board.html"><div class="t">The idea board</div><div class="d">14 UK-health ideas, scored on impact, novelty, feasibility.</div></a>
+      <a class="jcard" href="explorations/02-three-weeks.html"><div class="t">Three Weeks / Lark</div><div class="d">Voice hoarseness triage — killed: the audio was decorative.</div></a>
+      <a class="jcard" href="explorations/03-alongside.html"><div class="t">Alongside</div><div class="d">Addiction + chronic illness — killed on trust and safety.</div></a>
+      <a class="jcard" href="explorations/05-homeward.html"><div class="t">Homeward</div><div class="d">Post-discharge safety-net — where the winning pattern appeared.</div></a>
+      <a class="jcard" href="explorations/04-lark.html"><div class="t">Lark (prototype)</div><div class="d">The singing-bird voice-check that proved decorative.</div></a>
+      <a class="jcard" href="explorations/06-kindred.html"><div class="t">Kindred</div><div class="d">The earlier version of Claimwise, before voice and one-at-a-time.</div></a>
+    </div>
+  </div></section>
+
+  <footer><div class="wrap">
+    <p><strong>Claimwise is an independent prototype.</strong> It is not affiliated with, endorsed by, or connected to GOV.UK, the DWP, the NHS or any local authority. Rates and rules are guidance only, may be out of date or incorrect, and are no substitute for the official source or a qualified adviser (Citizens Advice, Age UK). All demo data is synthetic.</p>
+  </div></footer>
+</body>
+</html>

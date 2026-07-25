@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UK Healthcare Hackathon — Triage Board</title>
+
+<style>
+  :root {
+    --paper:      #F1F4F3;
+    --card:       #FFFFFF;
+    --card-2:     #FAFCFB;
+    --ink:        #0E1B1A;
+    --ink-2:      #4C5F5D;
+    --ink-3:      #7B8C8A;
+    --line:       #D9E2E0;
+    --line-2:     #E9EFEE;
+    --accent:     #0E6B66;
+    --accent-ink: #0A4F4B;
+    --accent-soft:#DCEBE9;
+    --on-accent:  #FFFFFF;
+    --go:         #2F7A55;
+    --warn:       #A9711A;
+    --stop:       #A2413A;
+    --shadow:     0 1px 2px rgba(14,27,26,.05), 0 8px 24px -12px rgba(14,27,26,.18);
+
+    --font-display: "Segoe UI Variable Display", "Segoe UI Semibold", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
+
+    --wrap: 1180px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:      #0A1211;
+      --card:       #121D1C;
+      --card-2:     #16221F;
+      --ink:        #E4EDEB;
+      --ink-2:      #9FB2AF;
+      --ink-3:      #6F8481;
+      --line:       #22322F;
+      --line-2:     #1A2725;
+      --accent:     #46B7AC;
+      --accent-ink: #7FD4CA;
+      --accent-soft:#153230;
+      --on-accent:  #06110F;
+      --go:         #4FA97C;
+      --warn:       #D0A04A;
+      --stop:       #D2756B;
+      --shadow:     0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper:#0A1211; --card:#121D1C; --card-2:#16221F; --ink:#E4EDEB; --ink-2:#9FB2AF;
+    --ink-3:#6F8481; --line:#22322F; --line-2:#1A2725; --accent:#46B7AC; --accent-ink:#7FD4CA;
+    --accent-soft:#153230; --on-accent:#06110F; --go:#4FA97C; --warn:#D0A04A; --stop:#D2756B;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+  }
+  :root[data-theme="light"] {
+    --paper:#F1F4F3; --card:#FFFFFF; --card-2:#FAFCFB; --ink:#0E1B1A; --ink-2:#4C5F5D;
+    --ink-3:#7B8C8A; --line:#D9E2E0; --line-2:#E9EFEE; --accent:#0E6B66; --accent-ink:#0A4F4B;
+    --accent-soft:#DCEBE9; --on-accent:#FFFFFF; --go:#2F7A55; --warn:#A9711A; --stop:#A2413A;
+    --shadow:0 1px 2px rgba(14,27,26,.05), 0 8px 24px -12px rgba(14,27,26,.18);
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+  @media (max-width: 640px) { .wrap { padding: 0 16px; } }
+
+  /* ---------- type ---------- */
+  h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.14; }
+  h1 { font-size: clamp(2.1rem, 5.2vw, 3.3rem); font-weight: 700; letter-spacing: -.028em; }
+  h2 { font-size: clamp(1.35rem, 2.6vw, 1.7rem); font-weight: 700; letter-spacing: -.018em; }
+  h3 { font-size: 1.12rem; font-weight: 700; letter-spacing: -.012em; }
+  h4 { font-size: .82rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+  p { max-width: 68ch; }
+  a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  strong { font-weight: 650; color: var(--ink); }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: .715rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* ---------- header ---------- */
+  .masthead { border-bottom: 1px solid var(--line); background: var(--card); }
+  .masthead .wrap { display: flex; flex-direction: column; gap: 18px; padding-top: 46px; padding-bottom: 38px; }
+  .lede { font-size: clamp(1rem, 1.6vw, 1.14rem); color: var(--ink-2); max-width: 60ch; }
+  .lede b { color: var(--ink); font-weight: 600; }
+
+  .vitals {
+    display: flex; flex-wrap: wrap; gap: 0;
+    border: 1px solid var(--line); border-radius: 3px; overflow: hidden;
+    margin-top: 6px; width: fit-content; max-width: 100%;
+  }
+  .vital { padding: 10px 20px 11px; border-right: 1px solid var(--line); background: var(--card-2); }
+  .vital:last-child { border-right: 0; }
+  .vital .n {
+    display: block; font-family: var(--font-mono); font-size: 1.22rem; font-weight: 600;
+    font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--ink);
+  }
+  .vital .l { display: block; font-size: .715rem; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); margin-top: 2px; }
+
+  /* ---------- sections ---------- */
+  section { padding: 54px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: 0; }
+  .sec-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 26px; }
+  .sec-head p { color: var(--ink-2); font-size: .96rem; }
+
+  /* ---------- top picks ---------- */
+  .picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); gap: 14px; }
+  .pick {
+    background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--accent);
+    border-radius: 3px; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 9px;
+    box-shadow: var(--shadow);
+  }
+  .pick .rk { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; }
+  .pick h3 { margin: 0; }
+  .pick p { font-size: .89rem; color: var(--ink-2); margin: 0; max-width: none; }
+  .pick .why { font-size: .82rem; color: var(--ink); border-top: 1px dashed var(--line); padding-top: 9px; margin-top: auto; }
+  .pick .why b { color: var(--accent-ink); }
+
+  /* ---------- controls ---------- */
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 16px; }
+  .controls .lbl { font-size: .715rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-right: 4px; }
+  .chip {
+    font: inherit; font-size: .8rem; font-family: var(--font-body);
+    padding: 5px 12px; border: 1px solid var(--line); background: var(--card);
+    color: var(--ink-2); border-radius: 999px; cursor: pointer; transition: background .12s, color .12s, border-color .12s;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--ink); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .chip:focus-visible, .th-btn:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- table ---------- */
+  .scroller { overflow-x: auto; border: 1px solid var(--line); border-radius: 3px; background: var(--card); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; min-width: 1000px; font-size: .875rem; }
+  thead th {
+    position: sticky; top: 0; z-index: 2; background: var(--card-2);
+    border-bottom: 1px solid var(--line); text-align: left; vertical-align: bottom;
+    padding: 0; font-weight: 600;
+  }
+  .th-btn {
+    font: inherit; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--ink-3); background: none; border: 0; cursor: pointer; width: 100%; text-align: inherit;
+    padding: 13px 12px 11px; display: block; white-space: nowrap;
+  }
+  .th-btn:hover { color: var(--accent); }
+  th[aria-sort] .th-btn { color: var(--accent); }
+  .th-btn .arw { opacity: 0; }
+  th[aria-sort] .th-btn .arw { opacity: 1; }
+  th.plain { padding: 13px 12px 11px; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); font-weight: 400; }
+  .num-col .th-btn, td.num { text-align: right; }
+
+  tbody tr { border-bottom: 1px solid var(--line-2); }
+  tbody tr:last-child { border-bottom: 0; }
+  tbody tr:hover { background: var(--card-2); }
+  td { padding: 13px 12px; vertical-align: top; }
+  td.rank { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-3); font-size: .8rem; width: 34px; padding-left: 16px; }
+  .name { font-weight: 650; color: var(--ink); display: block; letter-spacing: -.005em; }
+  .name-sub { display: block; font-size: .8rem; color: var(--ink-3); margin-top: 2px; }
+  td.pain { color: var(--ink-2); min-width: 240px; }
+  td.pain .ev { display: block; font-family: var(--font-mono); font-size: .72rem; color: var(--accent); margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+  .stack { display: flex; flex-wrap: wrap; gap: 4px; min-width: 150px; }
+  .tag {
+    font-family: var(--font-mono); font-size: .66rem; letter-spacing: .03em;
+    padding: 2px 6px; border: 1px solid var(--line); border-radius: 2px; color: var(--ink-2); white-space: nowrap;
+  }
+  .tag.core { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  /* score cell */
+  .sc { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
+  .sc b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: .84rem; }
+  .sc i { display: block; height: 4px; width: 34px; background: var(--line); border-radius: 2px; overflow: hidden; position: relative; flex: none; }
+  .sc i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); background: var(--ink-3); border-radius: 2px; }
+  .sc.hi i::after { background: var(--go); }
+  .sc.mid i::after { background: var(--warn); }
+  .sc.lo i::after { background: var(--stop); }
+  td.total .sc b { font-size: .95rem; color: var(--ink); }
+  td.total .sc i { width: 44px; }
+  td.total .sc i::after { background: var(--accent); }
+
+  tr[data-band="build"] td.rank { color: var(--accent); font-weight: 700; }
+  tr[data-band="build"] { box-shadow: inset 3px 0 0 var(--accent); }
+  tr[data-band="maybe"] { box-shadow: inset 3px 0 0 var(--line); }
+  tr[data-band="niche"] { box-shadow: inset 3px 0 0 transparent; }
+  tr[data-band="niche"] .name { color: var(--ink-2); font-weight: 600; }
+
+  .empty { padding: 28px 16px; color: var(--ink-3); font-size: .9rem; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px; font-size: .78rem; color: var(--ink-3); }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .legend i { width: 18px; height: 3px; border-radius: 2px; display: block; }
+
+  /* ---------- deep dives ---------- */
+  .dive { border: 1px solid var(--line); border-radius: 3px; background: var(--card); margin-bottom: 16px; overflow: hidden; }
+  .dive-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 18px 22px 14px; border-bottom: 1px solid var(--line-2); background: var(--card-2); }
+  .dive-head .rk { font-family: var(--font-mono); font-size: .78rem; color: var(--accent); font-weight: 600; }
+  .dive-head h3 { margin: 0; }
+  .dive-head .sig { margin-left: auto; font-family: var(--font-mono); font-size: .72rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .dive-body { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0; }
+  @media (max-width: 780px) { .dive-body { grid-template-columns: 1fr; } }
+  .dive-main { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+  .dive-side { padding: 20px 22px 24px; border-left: 1px solid var(--line-2); background: var(--card-2); display: flex; flex-direction: column; gap: 16px; }
+  @media (max-width: 780px) { .dive-side { border-left: 0; border-top: 1px solid var(--line-2); } }
+  .blk { display: flex; flex-direction: column; gap: 6px; }
+  .blk p, .blk ul { margin: 0; font-size: .9rem; color: var(--ink-2); max-width: none; }
+  .blk ul { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+  .blk li::marker { color: var(--ink-3); }
+  .quote { border-left: 2px solid var(--accent); padding-left: 14px; font-size: .92rem; color: var(--ink); }
+  .quote em { font-style: normal; color: var(--ink-3); font-size: .78rem; display: block; margin-top: 4px; font-family: var(--font-mono); }
+
+  .steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0; }
+  .steps li { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: .875rem; color: var(--ink-2); }
+  .steps li:last-child { border-bottom: 0; }
+  .steps .t { font-family: var(--font-mono); font-size: .74rem; color: var(--accent); font-variant-numeric: tabular-nums; padding-top: 1px; }
+
+  .risk { font-size: .85rem; color: var(--ink-2); background: var(--paper); border: 1px solid var(--line); border-radius: 3px; padding: 12px 14px; }
+  .risk b { color: var(--stop); font-weight: 650; }
+
+  /* ---------- guardrails / avoid ---------- */
+  .rails { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .rail { background: var(--card); border: 1px solid var(--line); border-radius: 3px; padding: 18px 20px; display: flex; flex-direction: column; gap: 7px; }
+  .rail h3 { margin: 0; font-size: 1rem; }
+  .rail p { margin: 0; font-size: .875rem; color: var(--ink-2); max-width: none; }
+
+  .avoid { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line); border-radius: 3px; background: var(--card); }
+  .avoid > div { display: grid; grid-template-columns: minmax(180px, 260px) 1fr; gap: 18px; padding: 14px 20px; border-bottom: 1px solid var(--line-2); font-size: .89rem; }
+  .avoid > div:last-child { border-bottom: 0; }
+  .avoid .what { font-weight: 650; color: var(--ink); text-decoration: line-through; text-decoration-color: var(--stop); text-decoration-thickness: 1.5px; }
+  .avoid .why { color: var(--ink-2); }
+  @media (max-width: 640px) { .avoid > div { grid-template-columns: 1fr; gap: 4px; } }
+
+  footer { padding: 34px 0 56px; color: var(--ink-3); font-size: .82rem; }
+  footer ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; margin: 8px 0 0; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<header class="masthead">
+  <div class="wrap">
+    <span class="eyebrow">One-day build · UK healthcare · July 2026</span>
+    <h1>Fourteen things worth building for the NHS in eight hours</h1>
+    <p class="lede">Every idea below is triaged the way a hackathon judge actually scores: <b>does it hurt real people, can you ship it by 6pm, and does it land in a three-minute demo?</b> Sponsor stacks are mapped to each one, and the pain points carry the number that proves them.</p>
+    <div class="vitals">
+      <div class="vital"><span class="n">7.28M</span><span class="l">on the waiting list</span></div>
+      <div class="vital"><span class="n">16M</span><span class="l">missed GP appts / yr</span></div>
+      <div class="vital"><span class="n">~1M</span><span class="l">little or no English</span></div>
+      <div class="vital"><span class="n">3.3M</span><span class="l">Pharmacy First consults</span></div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Start here</span>
+      <h2>If you only read one row, read these three</h2>
+      <p>Each one has a moment in the demo where the room goes quiet. That is what you are optimising for.</p>
+    </div>
+    <div class="picks">
+      <article class="pick">
+        <span class="rk">Pick 01 · score 8.75</span>
+        <h3>Home Safe</h3>
+        <p>Photograph your hospital discharge letter. It comes back as plain English, a medication timetable, and three red flags to watch for. Then it phones you on day 2 and day 7 to check you are actually taking them.</p>
+        <p class="why"><b>The moment:</b> a judge's phone rings on stage and a warm voice asks how their leg is healing.</p>
+      </article>
+      <article class="pick">
+        <span class="rk">Pick 02 · score 8.50</span>
+        <h3>Before You Panic</h3>
+        <p>The NHS App now shows blood tests and referral letters before a clinician has spoken to you. People are learning they have cancer from a push notification. This reads the result with you, explains what it does and does not mean, and drafts the questions to ask.</p>
+        <p class="why"><b>The moment:</b> read out the real HSJ headline, then show the calm, honest, non-diagnosing reply.</p>
+      </article>
+      <article class="pick">
+        <span class="rk">Pick 03 · score 8.50</span>
+        <h3>The 8am Switchboard</h3>
+        <p>Two hundred people ring the surgery at 08:00 and hear an engaged tone. A voice agent answers all of them at once, sorts them into pharmacy, self-care, GP or 999, and hands reception a ranked queue instead of a voicemail pile.</p>
+        <p class="why"><b>The moment:</b> dial the number live from the stage. Three judges call at once and all three get answered.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The board</span>
+      <h2>All fourteen, scored and sortable</h2>
+      <p>Scores are 1–10. The total weights demo-ability and impact at 30% each, one-day feasibility at 25%, novelty at 15%, because a hackathon rewards a working thing that matters, not a business plan. Click a column to re-sort; filter by the sponsor tech you want to lean on.</p>
+    </div>
+
+    <div class="controls" role="group" aria-label="Filter ideas by sponsor technology">
+      <span class="lbl">Filter</span>
+      <button class="chip" data-filter="all" aria-pressed="true" type="button">All 14</button>
+      <button class="chip" data-filter="elevenlabs" aria-pressed="false" type="button">ElevenLabs-led</button>
+      <button class="chip" data-filter="supabase" aria-pressed="false" type="button">Supabase-heavy</button>
+      <button class="chip" data-filter="juno" aria-pressed="false" type="button">Juno-aligned</button>
+      <button class="chip" data-filter="notel" aria-pressed="false" type="button">No telephony needed</button>
+    </div>
+
+    <div class="scroller">
+      <table id="board">
+        <caption class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Fourteen UK healthcare hackathon ideas scored on impact, novelty, one-day feasibility and demo-ability</caption>
+        <thead>
+          <tr>
+            <th class="plain" scope="col">#</th>
+            <th scope="col"><button class="th-btn" type="button" data-sort="name" data-type="text">Idea <span class="arw">↕</span></button></th>
+            <th class="plain" scope="col">The pain it removes</th>
+            <th class="plain" scope="col">Sponsor stack</th>
+            <th class="num-col" scope="col"><button class="th-btn" type="button" data-sort="impact" data-type="num">Impact <span class="arw">↕</span></button></th>
+            <th class="num-col" scope="col"><button class="th-btn" type="button" data-sort="novelty" data-type="num">Novelty <span class="arw">↕</span></button></th>
+            <th class="num-col" scope="col"><button class="th-btn" type="button" data-sort="feas" data-type="num">1-day build <span class="arw">↕</span></button></th>
+            <th class="num-col" scope="col"><button class="th-btn" type="button" data-sort="demo" data-type="num">Demo <span class="arw">↕</span></button></th>
+            <th class="num-col" scope="col"><button class="th-btn" type="button" data-sort="total" data-type="num">Total <span class="arw">↕</span></button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- rows injected -->
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--accent)"></i> Build one of these</span>
+      <span><i style="background:var(--line)"></i> Solid, needs a sharper angle</span>
+      <span><i style="background:transparent;border:1px dashed var(--line);height:0"></i> Only if it is personal to you</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Build plans</span>
+      <h2>The top five, with an hour-by-hour route to a demo</h2>
+      <p>Assumes a team of three starting at 09:00 with a hard 17:30 code freeze. Cut scope from the bottom, never from the demo.</p>
+    </div>
+
+    <article class="dive">
+      <div class="dive-head">
+        <span class="rk">01</span>
+        <h3>Home Safe — the discharge letter that follows you home</h3>
+        <span class="sig">impact 9 · novelty 7 · feasible 8 · demo 10</span>
+      </div>
+      <div class="dive-body">
+        <div class="dive-main">
+          <div class="blk">
+            <h4>The pain</h4>
+            <p>You leave hospital with a folded A4 discharge summary written for your GP, not for you. It changed three of your medicines and stopped one. Nobody rings to check. A meaningful slice of emergency readmissions trace back to medication errors in exactly this gap, and the people worst hit are the ones least able to decode a letter full of abbreviations.</p>
+          </div>
+          <div class="blk">
+            <h4>What you build</h4>
+            <ul>
+              <li>Upload or photograph the discharge summary. Claude extracts medicines, doses, changes, follow-up actions and safety-netting advice into structured JSON.</li>
+              <li>It renders a plain-English timetable: what to take, when, what changed and why, in the reading age and language the patient picks.</li>
+              <li>Supabase stores the plan and schedules two outbound calls. On day 2 and day 7 an ElevenLabs agent rings and asks four questions: taking them, any of these three red flags, pain level, do you need anything.</li>
+              <li>Any red flag writes an alert row a clinician view can pick up. Everything else is logged and the patient gets a summary text.</li>
+            </ul>
+          </div>
+          <div class="quote">
+            Do not build a chatbot the patient has to remember to open. The entire idea is that it calls <em>them</em>. Retention is the product.
+          </div>
+        </div>
+        <div class="dive-side">
+          <div class="blk">
+            <h4>Stack</h4>
+            <p><strong>ElevenLabs</strong> Agents for the outbound call. <strong>Anthropic</strong> Claude for extraction and plain-English rewriting, with a strict schema. <strong>Supabase</strong> for the plan, call log, cron scheduling and realtime clinician dashboard. <strong>Vercel</strong> for the patient view and the alert board.</p>
+          </div>
+          <div class="blk">
+            <h4>Route to demo</h4>
+            <ol class="steps">
+              <li><span class="t">09–10</span><span>Write one realistic synthetic discharge letter by hand. This is your fixture. Everything is built against it.</span></li>
+              <li><span class="t">10–12</span><span>Extraction to schema, plus the plain-English renderer. Ship the patient page.</span></li>
+              <li><span class="t">12–14</span><span>ElevenLabs agent with the four-question script and a tool call that writes answers to Supabase.</span></li>
+              <li><span class="t">14–16</span><span>Clinician alert board on realtime subscribe. Red flag turns a row amber.</span></li>
+              <li><span class="t">16–17</span><span>Rehearse the live call end to end, six times. Have a recorded fallback.</span></li>
+            </ol>
+          </div>
+          <div class="risk"><b>Guardrail:</b> the agent never changes a dose, never advises. It reads back what the letter says and escalates. Say this out loud in the pitch, before a judge asks.</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="dive">
+      <div class="dive-head">
+        <span class="rk">02</span>
+        <h3>Before You Panic — reading your results with you</h3>
+        <span class="sig">impact 9 · novelty 6 · feasible 10 · demo 8</span>
+      </div>
+      <div class="dive-body">
+        <div class="dive-main">
+          <div class="blk">
+            <h4>The pain</h4>
+            <p>Since GP records opened up in the NHS App, results and referral letters land on people's phones before any clinician has spoken to them. HSJ has reported cases of patients discovering a suspected cancer this way, and Cancer Research UK's helpline has fielded calls from people trying to interpret an app screen alone at 11pm. Meanwhile a normal-but-scary-looking eGFR sends a healthy person into a spiral.</p>
+          </div>
+          <div class="blk">
+            <h4>What you build</h4>
+            <ul>
+              <li>Paste or screenshot a result. It is parsed against reference ranges and returned as: what this test measures, where your number sits, what commonly moves it, and crucially <strong>how urgent this is</strong> on a three-step scale.</li>
+              <li>A hard-coded refusal layer: it will not name a diagnosis, will not tell you it is or is not cancer, and routes anything flagged to "speak to your GP practice today" or 111.</li>
+              <li>It generates the three questions to ask at your appointment, and a printable one-pager.</li>
+              <li>Optional, and this is the winning bit: an ElevenLabs voice reads it aloud, calmly, for the person whose hands are shaking.</li>
+            </ul>
+          </div>
+          <div class="quote">
+            The safety layer is not a compliance tax here. It <em>is</em> the demo. Show it refusing well.
+          </div>
+        </div>
+        <div class="dive-side">
+          <div class="blk">
+            <h4>Stack</h4>
+            <p><strong>Anthropic</strong> Claude with a tight system prompt and a separate classifier pass for urgency. <strong>Vercel</strong> AI SDK for the streaming read-along. <strong>ElevenLabs</strong> for the spoken version. <strong>Supabase</strong> to store ranges and a small eval set.</p>
+          </div>
+          <div class="blk">
+            <h4>Route to demo</h4>
+            <ol class="steps">
+              <li><span class="t">09–10</span><span>Build 12 test cases: 4 normal-but-alarming, 4 genuinely abnormal, 4 urgent. This is your eval.</span></li>
+              <li><span class="t">10–13</span><span>Explanation pipeline plus the urgency classifier. Run the eval after every prompt change.</span></li>
+              <li><span class="t">13–15</span><span>Refusal and escalation layer. Try hard to jailbreak it into diagnosing. Fix what breaks.</span></li>
+              <li><span class="t">15–16</span><span>Voice read-aloud and the printable question sheet.</span></li>
+              <li><span class="t">16–17</span><span>Put the eval results on a slide. 12/12 held is a stronger claim than any feature.</span></li>
+            </ol>
+          </div>
+          <div class="risk"><b>Guardrail:</b> interpretation of a diagnostic result can make you a regulated medical device. Stay on the safe side of the line by explaining vocabulary and urgency of contact, never the condition.</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="dive">
+      <div class="dive-head">
+        <span class="rk">03</span>
+        <h3>The 8am Switchboard — nobody hears an engaged tone</h3>
+        <span class="sig">impact 10 · novelty 5 · feasible 7 · demo 10</span>
+      </div>
+      <div class="dive-body">
+        <div class="dive-main">
+          <div class="blk">
+            <h4>The pain</h4>
+            <p>The 8am scramble is the single most-hated interaction in British life. Capacity is not the only problem: the queue is first-to-redial rather than sickest-first, so the confident retired barrister beats the shift worker with chest pain. Reception then spends the morning as a human router. And a large share of those calls did not need a GP at all: Pharmacy First now covers seven conditions and delivered 3.3 million consultations last year, growing 43%, with an extra £340m and independent prescribing arriving this autumn.</p>
+          </div>
+          <div class="blk">
+            <h4>What you build</h4>
+            <ul>
+              <li>A real phone number. It answers instantly, in parallel, however many people ring.</li>
+              <li>Structured conversational intake, not a decision tree: what is wrong, how long, what you have tried, plus explicit red-flag screening that hard-routes to 999.</li>
+              <li>Four outcomes: emergency, book with the GP, <strong>go to a pharmacy today</strong> with the reason pre-written, or self-care with safety-netting.</li>
+              <li>Reception opens a live board of everyone who called, ranked by clinical urgency with a one-line summary each, instead of forty voicemails.</li>
+            </ul>
+          </div>
+          <div class="quote">
+            This space has real incumbents. Your angle is the diversion to Pharmacy First and the ranked queue, not "AI answers the phone".
+          </div>
+        </div>
+        <div class="dive-side">
+          <div class="blk">
+            <h4>Stack</h4>
+            <p><strong>ElevenLabs</strong> Agents on a real inbound number, with tools. <strong>Anthropic</strong> or <strong>OpenAI</strong> for the intake reasoning and summarisation. <strong>Supabase</strong> realtime for the queue board. <strong>Vercel</strong> for the reception dashboard.</p>
+          </div>
+          <div class="blk">
+            <h4>Route to demo</h4>
+            <ol class="steps">
+              <li><span class="t">09–10</span><span>Provision the number first. Telephony is the thing that eats your afternoon if you leave it late.</span></li>
+              <li><span class="t">10–12</span><span>Agent script, red-flag screen, and the four routing outcomes as tool calls.</span></li>
+              <li><span class="t">12–14</span><span>Queue board with live urgency ranking. Make new calls animate in.</span></li>
+              <li><span class="t">14–16</span><span>Pharmacy First matcher for the seven conditions, with the referral note pre-written.</span></li>
+              <li><span class="t">16–17</span><span>Test with three phones ringing at once. That simultaneity is your entire pitch.</span></li>
+            </ol>
+          </div>
+          <div class="risk"><b>Guardrail:</b> call it navigation, not triage, and keep a clinician approving the queue. Autonomous clinical triage is regulated and judges from the sector will ask.</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="dive">
+      <div class="dive-head">
+        <span class="rk">04</span>
+        <h3>The Carer's Line — a daily call for the 5 million doing this unpaid</h3>
+        <span class="sig">impact 8 · novelty 7 · feasible 8 · demo 10</span>
+      </div>
+      <div class="dive-body">
+        <div class="dive-main">
+          <div class="blk">
+            <h4>The pain</h4>
+            <p>Millions of people manage a parent's health from another city. The daily questions are small and relentless: did she take the tablets, has she eaten, is she lower than yesterday. There is no app the 84-year-old will install, and the carer cannot ring four times a day from work.</p>
+          </div>
+          <div class="blk">
+            <h4>What you build</h4>
+            <ul>
+              <li>A friendly voice rings the landline at the same time every day. Two minutes: medicines, meals, mood, anything they want passed on.</li>
+              <li>It remembers. Yesterday's answers shape today's call, so it can say "you mentioned your hip was worse on Tuesday, how is it now?"</li>
+              <li>The carer gets a short daily digest and an immediate alert on a missed call, a missed dose, or a marked drop in mood.</li>
+              <li>A weekly trend view that is genuinely useful to bring to the GP.</li>
+            </ul>
+          </div>
+          <div class="quote">
+            Voice is not a feature here, it is the accessibility strategy. No download, no login, no smartphone, works on a landline.
+          </div>
+        </div>
+        <div class="dive-side">
+          <div class="blk">
+            <h4>Stack</h4>
+            <p><strong>ElevenLabs</strong> for the outbound agent and a genuinely warm voice. <strong>Supabase</strong> for the longitudinal record, cron and alerting. <strong>Claude</strong> for the digest and the trend narrative. <strong>Vercel</strong> for the carer view.</p>
+          </div>
+          <div class="blk">
+            <h4>Route to demo</h4>
+            <ol class="steps">
+              <li><span class="t">09–11</span><span>Outbound call plus structured capture into Supabase. Get one full call working before anything else.</span></li>
+              <li><span class="t">11–13</span><span>Memory: inject the last three days of answers into the agent context.</span></li>
+              <li><span class="t">13–15</span><span>Carer dashboard, digest generation, alert rules.</span></li>
+              <li><span class="t">15–16</span><span>Seed 14 days of synthetic history so the trend chart has something real to say.</span></li>
+              <li><span class="t">16–17</span><span>Rehearse. Ring a judge, let them answer as the parent.</span></li>
+            </ol>
+          </div>
+          <div class="risk"><b>Guardrail:</b> be explicit about consent. The person receiving the call agrees to it and can stop it. Do not build surveillance and call it care.</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="dive">
+      <div class="dive-head">
+        <span class="rk">05</span>
+        <h3>Ten Minutes — turning months of symptoms into one page a GP can use</h3>
+        <span class="sig">impact 8 · novelty 8 · feasible 8 · demo 9</span>
+      </div>
+      <div class="dive-body">
+        <div class="dive-main">
+          <div class="blk">
+            <h4>The pain</h4>
+            <p>People with chronic illness wait months for ten minutes, then freeze, forget the thing that mattered, and leave with nothing. Endometriosis, ME/CFS, POTS and lupus all carry multi-year diagnostic delays partly because the history never gets told coherently in the room.</p>
+          </div>
+          <div class="blk">
+            <h4>What you build</h4>
+            <ul>
+              <li>Log symptoms by voice in ten seconds a day, because typing during a flare is not happening.</li>
+              <li>Before the appointment it compiles a one-page brief in clinical register: timeline, pattern, what has been tried, what changed, and the single question you most need answered.</li>
+              <li>The differentiator: <strong>rehearsal</strong>. A voice agent plays a brisk, slightly rushed GP. You practise the ten minutes. It tells you what you left out.</li>
+              <li>Afterwards, dictate what was said and get it back as plain English with next steps.</li>
+            </ul>
+          </div>
+          <div class="quote">
+            Rehearsing a hard conversation is the part nobody has built. That, not the tracker, is the pitch.
+          </div>
+        </div>
+        <div class="dive-side">
+          <div class="blk">
+            <h4>Stack</h4>
+            <p><strong>Juno</strong>'s territory exactly, so make it complement rather than clone: they do the longitudinal profile, you do the consultation itself. <strong>ElevenLabs</strong> for logging and the rehearsal agent. <strong>Claude</strong> for the brief. <strong>Supabase</strong> plus <strong>Vercel</strong> for the rest.</p>
+          </div>
+          <div class="blk">
+            <h4>Route to demo</h4>
+            <ol class="steps">
+              <li><span class="t">09–10</span><span>Voice logging into structured symptom rows.</span></li>
+              <li><span class="t">10–12</span><span>Seed 90 days of realistic history, then build the one-page brief generator.</span></li>
+              <li><span class="t">12–15</span><span>The rehearsal agent. Give it a persona: time-pressed, interrupts, asks for specifics.</span></li>
+              <li><span class="t">15–16</span><span>Post-appointment debrief scoring: what you covered, what you missed.</span></li>
+              <li><span class="t">16–17</span><span>Demo is a judge doing the rehearsal live and being told they forgot to mention the fatigue.</span></li>
+            </ol>
+          </div>
+          <div class="risk"><b>Guardrail:</b> the brief is the patient's own words organised, never inferred symptoms. Never let it add a claim the patient did not make.</div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Before you start</span>
+      <h2>Four things that decide whether judges take you seriously</h2>
+    </div>
+    <div class="rails">
+      <div class="rail">
+        <h3>Stay off the medical device line</h3>
+        <p>Software that diagnoses, or that drives a treatment decision, is a regulated medical device in the UK. In one day you cannot clear that, so build navigation, explanation, admin and access instead, and say clearly in the pitch which side of the line you are on. Naming the boundary yourself reads as competence, not caution.</p>
+      </div>
+      <div class="rail">
+        <h3>Never touch real patient data</h3>
+        <p>Write your own synthetic records by hand, in the messy format the NHS actually produces — abbreviations, missing fields, a scanned page. Realistic fixtures make the demo credible; real data makes you a liability. Say on the slide that everything shown is synthetic.</p>
+      </div>
+      <div class="rail">
+        <h3>Design for the person who is not you</h3>
+        <p>The people worst served here are older, sicker, poorer, or do not read English easily. Around a million people in the UK speak little or no English, and NHS trust spending on interpreting roughly doubled to £64m between 2020/21 and 2024/25. A voice-first, no-login, no-download route is not a nice-to-have, it is the whole point.</p>
+      </div>
+      <div class="rail">
+        <h3>Rehearse the failure, not just the happy path</h3>
+        <p>The strongest demos show the thing refusing well: escalating a red flag, admitting it does not know, handing over to a human. Judges from healthcare are looking for exactly this. Budget an hour for it and put the eval numbers on a slide.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Anti-recommendations</span>
+      <h2>What not to build, and why</h2>
+    </div>
+    <div class="avoid">
+      <div>
+        <span class="what">An ambient consultation scribe</span>
+        <span class="why">The most-built idea in health AI and a crowded funded market. You will spend the day rebuilding something a judge already uses, and lose on novelty before you open your mouth.</span>
+      </div>
+      <div>
+        <span class="what">A symptom checker that tells you what you have</span>
+        <span class="why">This is the definition of a regulated medical device, and every judge in the room has seen forty of them. If you must go near symptoms, output "where to go", never "what you have".</span>
+      </div>
+      <div>
+        <span class="what">An AI therapist</span>
+        <span class="why">Genuine safety exposure around crisis and self-harm that you cannot responsibly handle in eight hours, plus a saturated field. Adjacent and safer: waiting-list support, self-referral navigation, session preparation.</span>
+      </div>
+      <div>
+        <span class="what">A general "ask me anything about the NHS" chatbot</span>
+        <span class="why">No pain point, no edge, and it is nhs.uk with extra steps. Every idea on the board above beats it because it removes a specific, nameable moment of misery.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Where the numbers come from.</strong> Waiting list and 18-week figures: NHS England RTT statistics, May 2026 (7.28M pathways, 2.51M waiting over 18 weeks, median 12.4 weeks). Missed appointments: NHS England, 16 million GP appointments not attended in 2025, roughly 1 in 23. Pharmacy First: 3.3M consultations March 2025–February 2026, up 43% year on year, with £340m expansion from autumn 2026. Interpreting: NHS trust spend rose from £31m in 2020/21 to £64m in 2024/25; around one million UK residents speak little or no English. NHS App results disclosure: Health Service Journal reporting on patients seeing suspected cancer findings before clinician contact.</p>
+    <p style="margin-top:14px">Scores are a judgement call, not a measurement. They exist to force a decision by 09:30, not to be defended.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var IDEAS = [
+    { name: "Home Safe", sub: "Discharge letter → plain English + follow-up calls",
+      pain: "You go home with a letter written for your GP, three changed medicines and nobody checking.",
+      ev: "med errors drive avoidable readmissions",
+      stack: [["ElevenLabs",1],["Claude",1],["Supabase",1],["Vercel",0]],
+      impact: 9, novelty: 7, feas: 8, demo: 10, tags: ["elevenlabs","supabase","juno"] },
+
+    { name: "Before You Panic", sub: "Reads your NHS App result with you",
+      pain: "Results now land on your phone before a clinician speaks to you. People find out about cancer alone at 11pm.",
+      ev: "HSJ: diagnoses broken by the app",
+      stack: [["Claude",1],["Vercel AI SDK",1],["ElevenLabs",0],["Supabase",0]],
+      impact: 9, novelty: 6, feas: 10, demo: 8, tags: ["supabase","notel","juno"] },
+
+    { name: "The 8am Switchboard", sub: "Parallel voice intake + ranked reception queue",
+      pain: "200 people redial at 08:00 and hear engaged. The queue is fastest-finger, not sickest-first.",
+      ev: "3.3M Pharmacy First consults, +43% YoY",
+      stack: [["ElevenLabs",1],["Supabase",1],["OpenAI",0],["Vercel",0]],
+      impact: 10, novelty: 5, feas: 7, demo: 10, tags: ["elevenlabs","supabase"] },
+
+    { name: "The Carer's Line", sub: "Daily two-minute call to an elderly relative",
+      pain: "You manage your mother's health from 200 miles away and she will never install an app.",
+      ev: "~5M unpaid carers in the UK",
+      stack: [["ElevenLabs",1],["Supabase",1],["Claude",0],["Vercel",0]],
+      impact: 8, novelty: 7, feas: 8, demo: 10, tags: ["elevenlabs","supabase"] },
+
+    { name: "Ten Minutes", sub: "Appointment brief + rehearsal with a mock GP",
+      pain: "Months of waiting, ten minutes in the room, and you forget the thing that mattered.",
+      ev: "multi-year delays in endo, ME/CFS, POTS",
+      stack: [["Juno",1],["ElevenLabs",1],["Claude",1],["Supabase",0]],
+      impact: 8, novelty: 8, feas: 8, demo: 9, tags: ["elevenlabs","juno","supabase"] },
+
+    { name: "In My Language", sub: "Live bilingual consultation bridge + both-language summary",
+      pain: "A relative interprets for you because no interpreter was booked, so you do not mention the bleeding.",
+      ev: "£64m trust spend 24/25, up from £31m",
+      stack: [["ElevenLabs",1],["Claude",1],["Supabase",0],["Vercel",0]],
+      impact: 9, novelty: 6, feas: 7, demo: 9, tags: ["elevenlabs","supabase"] },
+
+    { name: "Where Am I In The Queue", sub: "Real wait, your right to switch, and prehab while you wait",
+      pain: "You are somewhere on a 7.28M list with no idea how long, and nobody told you that you can legally move.",
+      ev: "2.51M over 18 weeks; median 12.4 wks",
+      stack: [["Claude",1],["Supabase",1],["Vercel",1],["ElevenLabs",0]],
+      impact: 9, novelty: 8, feas: 6, demo: 8, tags: ["supabase","notel","juno"] },
+
+    { name: "Evidence Builder", sub: "Symptom history → benefits application, mapped to descriptors",
+      pain: "The PIP form asks how far you can walk on your worst day and your honest answer loses you the claim.",
+      ev: "majority of appeals overturned at tribunal",
+      stack: [["Claude",1],["Supabase",1],["Vercel",0],["Juno",0]],
+      impact: 9, novelty: 9, feas: 6, demo: 7, tags: ["supabase","juno","notel"] },
+
+    { name: "Not The GP", sub: "Symptom → the pharmacy that can treat it today",
+      pain: "You book a two-week GP wait for a UTI a pharmacist could have treated this afternoon, free.",
+      ev: "7 conditions covered; £340m expansion",
+      stack: [["Claude",1],["Supabase",1],["ElevenLabs",0],["Vercel",0]],
+      impact: 8, novelty: 5, feas: 9, demo: 7, tags: ["supabase","notel"] },
+
+    { name: "Any Letter, Any Format", sub: "NHS correspondence → easy-read, audio, large print, translated",
+      pain: "The Accessible Information Standard is legally mandated and routinely unmet. The letter arrives unreadable.",
+      ev: "a legal duty, widely unmet",
+      stack: [["ElevenLabs",1],["Claude",1],["Vercel",0],["Supabase",0]],
+      impact: 7, novelty: 7, feas: 9, demo: 7, tags: ["elevenlabs","notel"] },
+
+    { name: "You're Still Coming?", sub: "Voice confirm, rebook and barrier-check before a DNA",
+      pain: "16 million GP appointments a year go unattended, often over transport, childcare or a forgotten letter.",
+      ev: "16M DNAs/yr, ~1 in 23 appointments",
+      stack: [["ElevenLabs",1],["Supabase",1],["Vercel",0],["Claude",0]],
+      impact: 7, novelty: 4, feas: 9, demo: 7, tags: ["elevenlabs","supabase"] },
+
+    { name: "Everything In The Cupboard", sub: "Photograph every box → interaction and deprescribing review",
+      pain: "Four prescribers, eleven medicines, nobody holding the whole list. Polypharmacy harm is quietly enormous.",
+      ev: "common in over-65s on 8+ medicines",
+      stack: [["Claude",1],["Supabase",1],["Vercel",0],["ElevenLabs",0]],
+      impact: 8, novelty: 6, feas: 6, demo: 7, tags: ["supabase","notel","juno"] },
+
+    { name: "Who Pays For Mum", sub: "NHS Continuing Healthcare funding navigator",
+      pain: "A brutal assessment process decides whether the NHS or your family pays for care. Most people never appeal.",
+      ev: "life-changing sums, near-zero guidance",
+      stack: [["Claude",1],["Supabase",1],["Vercel",0],["ElevenLabs",0]],
+      impact: 7, novelty: 9, feas: 5, demo: 6, tags: ["supabase","notel"] },
+
+    { name: "Find A Dentist", sub: "Live NHS dental capacity routing",
+      pain: "Most NHS dentists are not taking new adult patients, and whole regions are dental deserts.",
+      ev: "data quality is the whole problem",
+      stack: [["Supabase",1],["Vercel",1],["Claude",0],["ElevenLabs",0]],
+      impact: 6, novelty: 5, feas: 5, demo: 5, tags: ["supabase","notel"] }
+  ];
+
+  var W = { impact: 0.30, demo: 0.30, feas: 0.25, novelty: 0.15 };
+
+  IDEAS.forEach(function (d) {
+    d.total = d.impact * W.impact + d.demo * W.demo + d.feas * W.feas + d.novelty * W.novelty;
+  });
+  IDEAS.sort(function (a, b) { return b.total - a.total; });
+  IDEAS.forEach(function (d, i) {
+    d.rank = i + 1;
+    d.band = i < 5 ? "build" : (i < 10 ? "maybe" : "niche");
+  });
+
+  function band(v) { return v >= 8 ? "hi" : (v >= 6 ? "mid" : "lo"); }
+
+  function scoreCell(v) {
+    return '<td class="num"><span class="sc ' + band(v) + '"><b>' + v + '</b>' +
+           '<i style="--v:' + (v * 10) + '%"></i></span></td>';
+  }
+
+  var tbody = document.querySelector("#board tbody");
+
+  function rowHTML(d) {
+    var tags = d.stack.map(function (s) {
+      return '<span class="tag' + (s[1] ? " core" : "") + '">' + s[0] + '</span>';
+    }).join("");
+    return '<tr data-band="' + d.band + '" data-tags="' + d.tags.join(" ") + '"' +
+           ' data-name="' + d.name + '" data-impact="' + d.impact + '" data-novelty="' + d.novelty +
+           '" data-feas="' + d.feas + '" data-demo="' + d.demo + '" data-total="' + d.total.toFixed(2) + '">' +
+           '<td class="rank">' + d.rank + '</td>' +
+           '<td><span class="name">' + d.name + '</span><span class="name-sub">' + d.sub + '</span></td>' +
+           '<td class="pain">' + d.pain + '<span class="ev">' + d.ev + '</span></td>' +
+           '<td><span class="stack">' + tags + '</span></td>' +
+           scoreCell(d.impact) + scoreCell(d.novelty) + scoreCell(d.feas) + scoreCell(d.demo) +
+           '<td class="num total"><span class="sc"><b>' + d.total.toFixed(2) + '</b>' +
+           '<i style="--v:' + (d.total * 10) + '%"></i></span></td>' +
+           '</tr>';
+  }
+
+  tbody.innerHTML = IDEAS.map(rowHTML).join("");
+
+  /* ---- sorting ---- */
+  var headers = Array.prototype.slice.call(document.querySelectorAll("#board th"));
+  headers.forEach(function (th) {
+    var btn = th.querySelector(".th-btn");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var key = btn.getAttribute("data-sort");
+      var type = btn.getAttribute("data-type");
+      var current = th.getAttribute("aria-sort");
+      var dir = current === "descending" ? "ascending" : "descending";
+      headers.forEach(function (h) { h.removeAttribute("aria-sort"); });
+      th.setAttribute("aria-sort", dir);
+      var arrow = dir === "descending" ? "↓" : "↑";
+      headers.forEach(function (h) {
+        var a = h.querySelector(".arw");
+        if (a) a.textContent = "↕";
+      });
+      btn.querySelector(".arw").textContent = arrow;
+
+      var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
+      rows.sort(function (a, b) {
+        var av = a.getAttribute("data-" + key), bv = b.getAttribute("data-" + key);
+        var cmp = type === "num" ? (parseFloat(av) - parseFloat(bv)) : av.localeCompare(bv);
+        return dir === "descending" ? -cmp : cmp;
+      });
+      rows.forEach(function (r) { tbody.appendChild(r); });
+    });
+  });
+
+  /* ---- filtering ---- */
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var f = chip.getAttribute("data-filter");
+      chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
+      var shown = 0;
+      Array.prototype.slice.call(tbody.querySelectorAll("tr")).forEach(function (r) {
+        if (r.classList.contains("empty-row")) return;
+        var ok = f === "all" || (" " + r.getAttribute("data-tags") + " ").indexOf(" " + f + " ") > -1;
+        r.style.display = ok ? "" : "none";
+        if (ok) shown++;
+      });
+      var existing = tbody.querySelector(".empty-row");
+      if (existing) existing.remove();
+      if (shown === 0) {
+        var tr = document.createElement("tr");
+        tr.className = "empty-row";
+        tr.innerHTML = '<td colspan="9" class="empty">Nothing matches that filter. Pick another.</td>';
+        tbody.appendChild(tr);
+      }
+    });
+  });
+})();
+</script>

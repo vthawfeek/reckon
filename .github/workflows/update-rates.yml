@@ -1,0 +1,47 @@
+name: Update benefit rates
+
+# Keeps data/rates.json current with the official GOV.UK figures.
+# It PROPOSES changes as a pull request — it never merges them automatically.
+# Regulation-critical money must be checked by a human before it reaches users.
+
+on:
+  schedule:
+    - cron: "0 7 1 * *"      # 07:00 on the 1st of every month
+    - cron: "0 7 8 4 *"      # again on 8 April, just after the annual uprating
+  workflow_dispatch: {}       # allow a manual run
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check-rates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check GOV.UK rates against data/rates.json
+        id: check
+        run: node scripts/check-rates.mjs
+
+      - name: Open a pull request if anything changed
+        if: steps.check.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: chore/rates-update
+          title: "Benefit rates changed — needs human verification"
+          commit-message: "chore(data): proposed benefit-rate update from GOV.UK"
+          labels: needs-verification, data
+          body: |
+            An automated check found that one or more figures in `data/rates.json`
+            differ from the current GOV.UK values.
+
+            **Do not merge on trust.** Verify each figure against the official source
+            linked in the file, confirm the effective date, then update `meta.verified`
+            and merge.
+
+            _Opened automatically by `.github/workflows/update-rates.yml`._

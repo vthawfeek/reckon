@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Voice — a trust-first build spec</title>
+
+<style>
+  :root {
+    --paper:      #F3F1EC;
+    --card:       #FBFAF7;
+    --card-2:     #F6F4EE;
+    --ink:        #201B17;
+    --ink-2:      #5A5149;
+    --ink-3:      #8B8177;
+    --line:       #E1DCD1;
+    --line-2:     #ECE8DF;
+    --accent:     #9B4A2F;      /* warm terracotta-clay — a human voice, not a hospital */
+    --accent-ink: #7E3B24;
+    --accent-soft:#F0E2D9;
+    --plum:       #5B4A63;      /* secondary — calm, considered */
+    --go:         #4A6B4A;
+    --warn:       #9A6B1E;
+    --stop:       #9C4038;
+    --shadow:     0 1px 2px rgba(32,27,23,.05), 0 10px 30px -16px rgba(32,27,23,.22);
+    --on-accent:  #FBF6F2;
+
+    --font-display: "Segoe UI Variable Display", "Segoe UI Semibold", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
+
+    --wrap: 1120px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:#14110E; --card:#1D1915; --card-2:#221D18; --ink:#EDE6DD; --ink-2:#B4A99C;
+      --ink-3:#7E7368; --line:#2E271F; --line-2:#241E18; --accent:#D9855F; --accent-ink:#E7A483;
+      --accent-soft:#2C1D15; --plum:#A796AE; --go:#7FA97F; --warn:#CFA155; --stop:#D07C72;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 34px -18px rgba(0,0,0,.75); --on-accent:#1A130E;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper:#14110E; --card:#1D1915; --card-2:#221D18; --ink:#EDE6DD; --ink-2:#B4A99C;
+    --ink-3:#7E7368; --line:#2E271F; --line-2:#241E18; --accent:#D9855F; --accent-ink:#E7A483;
+    --accent-soft:#2C1D15; --plum:#A796AE; --go:#7FA97F; --warn:#CFA155; --stop:#D07C72;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 34px -18px rgba(0,0,0,.75); --on-accent:#1A130E;
+  }
+  :root[data-theme="light"] {
+    --paper:#F3F1EC; --card:#FBFAF7; --card-2:#F6F4EE; --ink:#201B17; --ink-2:#5A5149;
+    --ink-3:#8B8177; --line:#E1DCD1; --line-2:#ECE8DF; --accent:#9B4A2F; --accent-ink:#7E3B24;
+    --accent-soft:#F0E2D9; --plum:#5B4A63; --go:#4A6B4A; --warn:#9A6B1E; --stop:#9C4038;
+    --shadow:0 1px 2px rgba(32,27,23,.05), 0 10px 30px -16px rgba(32,27,23,.22); --on-accent:#FBF6F2;
+  }
+
+  body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.58; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 26px; }
+  @media (max-width: 640px) { .wrap { padding: 0 18px; } }
+
+  h1,h2,h3,h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.12; }
+  h1 { font-size: clamp(2.3rem, 6vw, 3.9rem); font-weight: 700; letter-spacing: -.03em; }
+  h2 { font-size: clamp(1.4rem, 3vw, 1.95rem); font-weight: 700; letter-spacing: -.02em; }
+  h3 { font-size: 1.08rem; font-weight: 700; letter-spacing: -.01em; }
+  h4 { font-size: .75rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3); }
+  p { max-width: 66ch; }
+  strong { font-weight: 650; color: var(--ink); }
+  .eyebrow { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background:
+      radial-gradient(120% 90% at 88% -10%, var(--accent-soft) 0%, transparent 55%); }
+  .hero .wrap { padding: 70px 26px 60px; display: flex; flex-direction: column; gap: 22px; }
+  .hero h1 { max-width: 16ch; }
+  .hero h1 .em { color: var(--accent); }
+  .hero .sub { font-size: clamp(1.05rem, 1.9vw, 1.28rem); color: var(--ink-2); max-width: 54ch; }
+  .hero .sub b { color: var(--ink); font-weight: 600; }
+
+  .wave { display: flex; align-items: flex-end; gap: 3px; height: 46px; margin-top: 4px; opacity: .9; }
+  .wave span { width: 4px; background: var(--accent); border-radius: 2px; animation: b 1.8s ease-in-out infinite; }
+  @keyframes b { 0%,100% { height: 18%; } 50% { height: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .wave span { animation: none; height: 55%; } }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .04em; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); background: var(--card); }
+  .pill b { color: var(--accent); font-weight: 600; }
+
+  section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: 0; }
+  .sec-head { display: flex; flex-direction: column; gap: 9px; margin-bottom: 30px; }
+  .sec-head p { color: var(--ink-2); }
+
+  /* the person */
+  .persona { display: grid; grid-template-columns: 1fr 1.15fr; gap: 30px; align-items: center; }
+  @media (max-width: 760px) { .persona { grid-template-columns: 1fr; gap: 22px; } }
+  .persona-card { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 4px; padding: 26px 28px; box-shadow: var(--shadow); }
+  .persona-card .q { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.35; letter-spacing: -.01em; color: var(--ink); }
+  .persona-card .q .hl { background: linear-gradient(transparent 62%, var(--accent-soft) 62%); padding: 0 2px; }
+  .persona-card .who { margin-top: 18px; font-family: var(--font-mono); font-size: .78rem; color: var(--ink-3); }
+  .persona-body p { color: var(--ink-2); }
+  .persona-body p + p { margin-top: 14px; }
+
+  /* how it works — three steps */
+  .steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; }
+  @media (max-width: 760px) { .steps3 { grid-template-columns: 1fr; } }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 10px; position: relative; box-shadow: var(--shadow); }
+  .step .n { font-family: var(--font-mono); font-size: .8rem; color: var(--accent); font-weight: 600; letter-spacing: .04em; }
+  .step h3 { margin: 0; }
+  .step p { margin: 0; font-size: .92rem; color: var(--ink-2); max-width: none; }
+  .step .cap { margin-top: 4px; font-family: var(--font-mono); font-size: .72rem; color: var(--ink-3); border-top: 1px dashed var(--line); padding-top: 10px; }
+
+  /* trust — the core */
+  .trust-intro { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 22px 26px; margin-bottom: 22px; box-shadow: var(--shadow); }
+  .trust-intro p { max-width: none; color: var(--ink); font-size: 1.02rem; }
+  .trust-intro .big { font-family: var(--font-display); font-size: 1.15rem; color: var(--accent-ink); font-weight: 650; }
+
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--card); }
+  @media (max-width: 700px) { .rules { grid-template-columns: 1fr; } }
+  .rule { padding: 20px 24px; border-bottom: 1px solid var(--line-2); border-right: 1px solid var(--line-2); }
+  .rule:nth-child(2n) { border-right: 0; }
+  .rule h3 { margin: 0 0 6px; display: flex; align-items: baseline; gap: 9px; }
+  .rule h3 .mk { font-family: var(--font-mono); font-size: .8rem; font-weight: 700; }
+  .rule.does h3 .mk { color: var(--go); }
+  .rule.never h3 .mk { color: var(--stop); }
+  .rule p { margin: 0; font-size: .9rem; color: var(--ink-2); max-width: none; }
+
+  /* dataset honesty */
+  .data { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 760px) { .data { grid-template-columns: 1fr; } }
+  .data-facts { border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--card); }
+  .data-facts .row { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--line-2); font-size: .88rem; }
+  .data-facts .row:last-child { border-bottom: 0; }
+  .data-facts .k { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); padding-top: 2px; }
+  .data-facts .v { color: var(--ink); }
+  .data-facts .v b { color: var(--accent-ink); }
+  .data-note { display: flex; flex-direction: column; gap: 14px; }
+  .callout { border-radius: 4px; padding: 16px 18px; font-size: .9rem; }
+  .callout.good { background: var(--accent-soft); border: 1px solid var(--accent); color: var(--ink); }
+  .callout.good b { color: var(--accent-ink); }
+  .callout.warn { background: var(--card); border: 1px solid var(--line); color: var(--ink-2); }
+  .callout.warn b { color: var(--warn); }
+  .callout h4 { margin-bottom: 6px; color: inherit; }
+  .callout.good h4 { color: var(--accent-ink); }
+
+  /* build plan timeline */
+  .timeline { border-left: 2px solid var(--line); margin-left: 8px; padding-left: 0; list-style: none; }
+  .timeline li { position: relative; padding: 0 0 22px 26px; }
+  .timeline li:last-child { padding-bottom: 0; }
+  .timeline li::before { content: ""; position: absolute; left: -7px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--paper); }
+  .timeline li.freeze::before { background: var(--stop); }
+  .timeline .t { font-family: var(--font-mono); font-size: .76rem; color: var(--accent); letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+  .timeline .h { font-weight: 650; color: var(--ink); margin-top: 2px; }
+  .timeline p { margin: 4px 0 0; font-size: .9rem; color: var(--ink-2); max-width: 60ch; }
+  .timeline .who { font-family: var(--font-mono); font-size: .7rem; color: var(--ink-3); }
+
+  /* stack */
+  .stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 12px; }
+  .sp { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 16px 18px; }
+  .sp .name { font-weight: 650; color: var(--ink); }
+  .sp .role { font-size: .85rem; color: var(--ink-2); margin-top: 4px; }
+  .sp .tag { display: inline-block; margin-top: 10px; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 2px 7px; }
+
+  /* demo moment */
+  .demo { background: var(--ink); color: var(--paper); border-radius: 6px; padding: 34px 34px; position: relative; overflow: hidden; }
+  :root[data-theme="light"] .demo, .demo { background: #221C17; }
+  @media (prefers-color-scheme: dark) { .demo { background: #0D0B09; border: 1px solid var(--line); } }
+  :root[data-theme="dark"] .demo { background: #0D0B09; border: 1px solid var(--line); }
+  .demo h2 { color: #F3EDE4; }
+  .demo p { color: #C9BEB0; max-width: 62ch; }
+  .demo .beat { display: grid; grid-template-columns: 68px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.09); }
+  .demo .beat:last-child { border-bottom: 0; }
+  .demo .beat .t { font-family: var(--font-mono); font-size: .74rem; color: var(--accent-ink); }
+  :root[data-theme="dark"] .demo .beat .t, .demo .beat .t { color: #E7A483; }
+  .demo .beat .d { color: #E4DACC; font-size: .95rem; }
+  .demo .beat .d b { color: #fff; }
+
+  .limits { display: flex; flex-direction: column; gap: 10px; }
+  .limits li { list-style: none; padding-left: 22px; position: relative; color: var(--ink-2); font-size: .92rem; }
+  .limits li::before { content: "—"; position: absolute; left: 0; color: var(--accent); }
+
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  footer { padding: 34px 0 58px; color: var(--ink-3); font-size: .82rem; }
+  footer p { max-width: 80ch; }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Build spec · trust-first · one day</span>
+    <div class="wave" aria-hidden="true">
+      <span style="animation-delay:-1.6s"></span><span style="animation-delay:-1.3s"></span>
+      <span style="animation-delay:-1.0s"></span><span style="animation-delay:-.7s"></span>
+      <span style="animation-delay:-.4s"></span><span style="animation-delay:-.1s"></span>
+      <span style="animation-delay:-.9s"></span><span style="animation-delay:-1.2s"></span>
+      <span style="animation-delay:-.5s"></span><span style="animation-delay:-.2s"></span>
+    </div>
+    <h1>Same Voice.<br><span class="em">It notices when you don't sound like you.</span></h1>
+    <p class="sub">A daily ten-second voice check for older women living with a long-term condition. She just says <b>“aaah.”</b> It watches her own voice for change, scores two questionnaires her doctor already trusts, and helps her raise it early, without ever telling her what's wrong.</p>
+    <div class="pills">
+      <span class="pill"><b>Trust</b> · never diagnoses, self-referenced</span>
+      <span class="pill"><b>Simple</b> · one button, no typing, no login</span>
+      <span class="pill"><b>Useful</b> · turns a vague worry into a GP-ready page</span>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="persona">
+      <div class="persona-card">
+        <p class="q">“My voice has been <span class="hl">a bit croaky for weeks</span>. Is it the new inhaler? The reflux? Or is it nothing? I don't want to waste the doctor's time.”</p>
+        <p class="who">Margaret, 74 · COPD + acid reflux · lives alone · has a smartphone she barely uses</p>
+      </div>
+      <div class="persona-body">
+        <h4>Who this is for</h4>
+        <p>Older women carry a disproportionate share of long-term conditions, and several of them — inhaled steroids for asthma and COPD, acid reflux, an underactive thyroid, dry mouth from a dozen medications — quietly change the voice. The change is usually <strong>ordinary and fixable</strong>, but it goes unmentioned for months because it feels too small, or too vague, to bring up.</p>
+        <p>She will not install an app, learn a dashboard, or type symptoms into a box during a flare. She <em>will</em> press one large button, or answer the phone. Voice is not a gimmick here. It is the only interface that meets her where she is.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">How it works</span>
+      <h2>Three things, and nothing else</h2>
+      <p>Simplicity is a feature you have to defend all day. If a step doesn't survive a nervous 74-year-old holding a phone, cut it.</p>
+    </div>
+    <div class="steps3">
+      <div class="step">
+        <span class="n">Step one</span>
+        <h3>Say “aaah” for ten seconds</h3>
+        <p>One big button, or an incoming call she just answers. A sustained vowel — the exact recording the reference dataset uses, so the numbers mean something.</p>
+        <span class="cap">input: 10s vowel /a/ · same protocol as VOICED</span>
+      </div>
+      <div class="step">
+        <span class="n">Step two</span>
+        <h3>Two questions she'd tell a nurse</h3>
+        <p>Answered out loud. Drawn from the Voice Handicap Index and the Reflux Symptom Index — real instruments, not invented ones. “Does your voice tire by evening?” “Any throat-clearing or heartburn?”</p>
+        <span class="cap">input: 2–3 spoken VHI / RSI items</span>
+      </div>
+      <div class="step">
+        <span class="n">Step three</span>
+        <h3>A calm, plain answer</h3>
+        <p>“You sound steady this week.” Or, gently: “Your voice has drifted from your usual. Often that's your inhaler or reflux — worth a word with your GP. Here's a page to show them.”</p>
+        <span class="cap">output: reassurance, or a GP-ready one-pager</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The core · read this twice</span>
+      <h2>Why she trusts it</h2>
+      <p>Trust is not a slide at the end. It is the product architecture. Every decision below exists to make sure the tool is never wrong in a way that scares her, and never pretends to know more than it does.</p>
+    </div>
+
+    <div class="trust-intro">
+      <p><span class="big">It measures her against herself, not against a population.</span> The only question it asks is “has <em>your</em> voice changed from <em>your</em> normal?” That sidesteps every problem with representativeness, ethnicity, accent and age that sinks most voice-health tools, and it is a claim you can actually stand behind by 6pm.</p>
+    </div>
+
+    <div class="rules">
+      <div class="rule does">
+        <h3><span class="mk">✓ It does</span> track change over time</h3>
+        <p>Builds a personal baseline over the first few days, then flags meaningful drift with a deliberately high threshold. A quiet week says nothing.</p>
+      </div>
+      <div class="rule never">
+        <h3><span class="mk">✕ It never</span> names a disease</h3>
+        <p>No “you may have X.” Hard-coded refusal. It describes voice quality and points to the everyday, addressable causes and to the GP.</p>
+      </div>
+      <div class="rule does">
+        <h3><span class="mk">✓ It does</span> lean on real instruments</h3>
+        <p>VHI and RSI are validated, clinician-recognised questionnaires. Scoring them honestly is more trustworthy than any acoustic black box.</p>
+      </div>
+      <div class="rule never">
+        <h3><span class="mk">✕ It never</span> raises alarm by default</h3>
+        <p>Reassurance is the default state. The failure mode you design against is a false scare, because that is the one that loses her for good.</p>
+      </div>
+      <div class="rule does">
+        <h3><span class="mk">✓ It does</span> hand off to a human</h3>
+        <p>Its whole purpose is a better ten minutes with a real clinician: a dated trend and a plain summary she can print or read aloud.</p>
+      </div>
+      <div class="rule never">
+        <h3><span class="mk">✕ It never</span> hides how it works</h3>
+        <p>“Trained on an open, published dataset of 208 voices. It compares you to your own past recordings.” Said plainly, on screen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The data source</span>
+      <h2>Using VOICED honestly</h2>
+      <p>The dataset is a genuine asset, but only if you use it for what it is. Here is exactly what it gives you, and exactly what it does not.</p>
+    </div>
+    <div class="data">
+      <div class="data-facts">
+        <div class="row"><span class="k">Size</span><span class="v"><b>208</b> recordings · 150 with a voice disorder, 58 healthy</span></div>
+        <div class="row"><span class="k">Recording</span><span class="v">Sustained vowel <b>/a/</b>, 5 seconds · 8 kHz · phone mic</span></div>
+        <div class="row"><span class="k">People</span><span class="v">Adults <b>18–70</b>, both sexes</span></div>
+        <div class="row"><span class="k">Conditions</span><span class="v">Voice disorders — dysphonias &amp; reflux-related laryngitis</span></div>
+        <div class="row"><span class="k">The gift</span><span class="v"><b>VHI</b> &amp; <b>RSI</b> scores per subject · plus smoking, alcohol, coffee, occupation</span></div>
+        <div class="row"><span class="k">Licence</span><span class="v">Open Data Commons Attribution v1.0 — usable, just credit it</span></div>
+      </div>
+      <div class="data-note">
+        <div class="callout good">
+          <h4>What it legitimately powers</h4>
+          <p>A matching <b>recording protocol</b> (your input looks like the training data), a <b>reference range</b> to place a sample as typical or atypical voice quality, a simple <b>healthy-vs-strained</b> acoustic model, and the two <b>validated questionnaires</b> at the heart of the product.</p>
+        </div>
+        <div class="callout warn">
+          <h4>What it does not give you — say so</h4>
+          <p>It is <b>not</b> older women, and <b>not</b> a chronic-illness dataset. So you never claim population accuracy or disease detection. This is exactly why the design measures her against <b>her own baseline</b> instead of against these 150 strangers.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The day</span>
+      <h2>09:00 to a live demo, three people</h2>
+      <p>One person on the model and data, one on voice and telephony, one on the app and the GP one-pager. Cut from the bottom, never from the demo.</p>
+    </div>
+    <ul class="timeline">
+      <li>
+        <span class="t">09:00 – 10:30</span>
+        <div class="h">Get VOICED in and extract features <span class="who">· data</span></div>
+        <p>Download the set. With praat-parselmouth or librosa, pull the classic voice-quality features from each vowel: jitter, shimmer, harmonics-to-noise ratio, F0 mean and variability. Load VHI/RSI from the metadata. You now have a feature table.</p>
+      </li>
+      <li>
+        <span class="t">10:30 – 12:00</span>
+        <div class="h">A small, honest model + the baseline logic <span class="who">· data</span></div>
+        <p>Logistic regression: healthy vs disordered. Don't chase accuracy, chase a calibrated “voice-quality score.” Then write the self-referencing layer: store a person's scores, compute drift from their own rolling baseline, set a high flag threshold.</p>
+      </li>
+      <li>
+        <span class="t">10:30 – 13:00</span>
+        <div class="h">The one-button recorder + voice questions <span class="who">· voice</span></div>
+        <p>Capture a 10s vowel in the browser (or over a phone call). Wire an ElevenLabs agent to ask the 2–3 VHI/RSI items aloud and capture spoken answers. Big text, high contrast, one action per screen.</p>
+      </li>
+      <li>
+        <span class="t">13:00 – 15:00</span>
+        <div class="h">Plain-language result + the GP one-pager <span class="who">· app</span></div>
+        <p>Claude turns scores + drift into gentle, non-diagnostic language and the “ordinary causes” nudge (inhaler technique, reflux, dryness). Generate a printable page: dated trend, VHI/RSI, the one question to ask.</p>
+      </li>
+      <li>
+        <span class="t">15:00 – 16:30</span>
+        <div class="h">Seed a history so the trend is real <span class="who">· all</span></div>
+        <p>Record 10–14 days of your own “aaah” — a few deliberately strained — so the trend chart and a live flag actually fire on stage. Store it all in Supabase; subscribe the trend view to it.</p>
+      </li>
+      <li class="freeze">
+        <span class="t">16:30 – 17:30</span>
+        <div class="h">Rehearse the refusal, then freeze <span class="who">· all</span></div>
+        <p>Practise the demo six times. The moment that wins is the tool <b>declining to diagnose</b> and handing over a printed page. Try to make it say something scary; fix it until you can't. Record a fallback video.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Stack</span>
+      <h2>Which sponsor does what</h2>
+      <p>Each one earns its place. No tech bolted on for the logo slide.</p>
+    </div>
+    <div class="stack-grid">
+      <div class="sp"><div class="name">ElevenLabs</div><div class="role">The whole interface — one-button voice capture, the spoken questionnaire, and reading the calm result aloud for someone whose eyes or hands aren't steady.</div><span class="tag">interface + trust</span></div>
+      <div class="sp"><div class="name">Supabase</div><div class="role">Her recordings, features, VHI/RSI history and rolling baseline. Realtime powers the trend view and any carer/GP share.</div><span class="tag">memory + trend</span></div>
+      <div class="sp"><div class="name">Anthropic — Claude</div><div class="role">Turns numbers into gentle, non-diagnostic words; writes the “ordinary causes” nudge and the GP one-pager. Carries the refusal rules.</div><span class="tag">plain language + guardrails</span></div>
+      <div class="sp"><div class="name">Vercel</div><div class="role">Hosts the large-button app and the printable page. AI SDK streams the read-along. Ships in minutes.</div><span class="tag">delivery</span></div>
+      <div class="sp"><div class="name">Juno (aligned)</div><div class="role">Same population — people living with chronic illness. Position Same Voice as the consultation moment that complements a longitudinal companion, not a competitor.</div><span class="tag">positioning</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="demo">
+      <h2>The ninety seconds that win it</h2>
+      <p>Don't narrate architecture. Run the real thing, and let the last beat land in silence.</p>
+      <div class="beat"><span class="t">0:00</span><span class="d">A judge presses one button and says <b>“aaah.”</b> Ten seconds. That's the entire interaction.</span></div>
+      <div class="beat"><span class="t">0:20</span><span class="d">A warm voice asks two short questions. They answer out loud. Nothing is typed.</span></div>
+      <div class="beat"><span class="t">0:40</span><span class="d">Result: <b>“You sound steady.”</b> Then load Margaret's seeded history and show the week her voice drifted.</span></div>
+      <div class="beat"><span class="t">1:00</span><span class="d">The tool says the change is often the inhaler or reflux, <b>declines to guess further,</b> and prints a dated page for her GP.</span></div>
+      <div class="beat"><span class="t">1:20</span><span class="d">One line: <b>“Trained on an open dataset of 208 voices. It compares you to you. It never diagnoses.”</b> Stop talking.</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Say these first</span>
+      <h2>Limitations you volunteer before a judge asks</h2>
+    </div>
+    <ul class="limits">
+      <li>The reference dataset is 208 people aged 18–70, not older women — which is why the product is built on <strong>self-comparison</strong>, not their numbers.</li>
+      <li>Voice as a disease biomarker is <strong>promising research, not validated screening</strong>. This tool deliberately stays on the safe side: prompting a conversation, never making a call.</li>
+      <li>A single “aaah” is a narrow signal. It's a <strong>nudge to seek care</strong>, not a verdict, and it's explicit about that on every screen.</li>
+      <li>Everything shown in the demo is <strong>synthetic or the team's own voices</strong>. No real patient data touched.</li>
+      <li>Naming these yourself is the point: in a trust-first brief, the team that states its own limits reads as the one you'd actually let near a patient.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Sources &amp; credits.</strong> Voice data: VOICED (Voice ICar fEDerico II) database, PhysioNet — 208 samples, sustained vowel /a/, with VHI and RSI metadata, Open Data Commons Attribution Licence v1.0. Vocal-biomarker context: systematic and longitudinal work on voice in heart failure and other conditions indicates the field is promising but not yet validated for screening, which is the basis for this tool's non-diagnostic stance. VHI = Voice Handicap Index; RSI = Reflux Symptom Index, both established clinical questionnaires. All demo data is synthetic. “Same Voice” is a working name.</p>
+  </div>
+</footer>

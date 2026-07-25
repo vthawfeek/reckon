@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kindred — the care & money your family is owed</title>
+
+<style>
+  :root{
+    --paper:#F3F0E8; --card:#FCFAF5; --card-2:#F6F2E9; --ink:#23271F; --ink-2:#565C4E; --ink-3:#888D7C;
+    --line:#E4DECF; --line-2:#EEE9DC; --brand:#2C6250; --brand-ink:#1E4A3B; --brand-soft:#DCE8E1; --on-brand:#F6FBF7;
+    --gold:#A9791A; --gold-soft:#F0E6CB;
+    --yes:#2C7A5E; --yes-soft:#DBEDE2; --check:#B06A22; --check-soft:#F3E2CF; --info:#3B6079; --info-soft:#DEE8EF; --no:#8A8C82; --no-soft:#E9E7DE;
+    --shadow:0 1px 2px rgba(35,39,31,.05), 0 14px 36px -20px rgba(35,39,31,.30);
+    --font:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    --font-d:"Segoe UI Variable Display","Segoe UI Semibold","Segoe UI",-apple-system,sans-serif;
+    --font-m:"Cascadia Mono","Cascadia Code",ui-monospace,Consolas,monospace;
+    --wrap:780px;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --paper:#12140F; --card:#1A1D16; --card-2:#1F221A; --ink:#EAEDE0; --ink-2:#ABB09E; --ink-3:#767B6A;
+    --line:#2A2E22; --line-2:#20241B; --brand:#5FAD92; --brand-ink:#7FC6AC; --brand-soft:#173026; --on-brand:#0E1611;
+    --gold:#D2A652; --gold-soft:#2C2412;
+    --yes:#66B48C; --yes-soft:#15281E; --check:#D08E4A; --check-soft:#2C1F12; --info:#6F9AB8; --info-soft:#15242D; --no:#8A8F80; --no-soft:#22261D;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 40px -22px rgba(0,0,0,.8);
+  }}
+  :root[data-theme="dark"]{
+    --paper:#12140F; --card:#1A1D16; --card-2:#1F221A; --ink:#EAEDE0; --ink-2:#ABB09E; --ink-3:#767B6A;
+    --line:#2A2E22; --line-2:#20241B; --brand:#5FAD92; --brand-ink:#7FC6AC; --brand-soft:#173026; --on-brand:#0E1611;
+    --gold:#D2A652; --gold-soft:#2C2412; --yes:#66B48C; --yes-soft:#15281E; --check:#D08E4A; --check-soft:#2C1F12; --info:#6F9AB8; --info-soft:#15242D; --no:#8A8F80; --no-soft:#22261D;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 40px -22px rgba(0,0,0,.8);
+  }
+  :root[data-theme="light"]{
+    --paper:#F3F0E8; --card:#FCFAF5; --card-2:#F6F2E9; --ink:#23271F; --ink-2:#565C4E; --ink-3:#888D7C;
+    --line:#E4DECF; --line-2:#EEE9DC; --brand:#2C6250; --brand-ink:#1E4A3B; --brand-soft:#DCE8E1; --on-brand:#F6FBF7;
+    --gold:#A9791A; --gold-soft:#F0E6CB; --yes:#2C7A5E; --yes-soft:#DBEDE2; --check:#B06A22; --check-soft:#F3E2CF; --info:#3B6079; --info-soft:#DEE8EF; --no:#8A8C82; --no-soft:#E9E7DE;
+    --shadow:0 1px 2px rgba(35,39,31,.05), 0 14px 36px -20px rgba(35,39,31,.30);
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0; min-height:100vh; background:var(--paper); color:var(--ink); font-family:var(--font); line-height:1.55; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:var(--wrap); margin:0 auto; padding:22px 22px 70px;}
+
+  header.top{display:flex; align-items:center; gap:11px; margin-bottom:26px;}
+  .logo{width:30px; height:30px;}
+  .brandname{font-family:var(--font-d); font-weight:700; font-size:1.2rem; letter-spacing:-.01em; color:var(--brand-ink);}
+  .brandname span{color:var(--gold);}
+  .proto{margin-left:auto; font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:4px 10px;}
+
+  h1{font-family:var(--font-d); font-weight:700; font-size:clamp(1.7rem,4.4vw,2.5rem); letter-spacing:-.025em; line-height:1.12; margin:0 0 12px; text-wrap:balance;}
+  h2{font-family:var(--font-d); font-weight:700; font-size:1.25rem; letter-spacing:-.015em; margin:0 0 6px;}
+  p{margin:0 0 14px; color:var(--ink-2);}
+  p.lead{font-size:1.06rem; max-width:56ch;}
+  strong{color:var(--ink); font-weight:650;}
+
+  .view{display:none;} .view.active{display:block; animation:fade .3s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(5px);} to{opacity:1; transform:none;}}
+
+  .btn{appearance:none; border:0; font-family:var(--font-d); font-weight:650; font-size:1rem; cursor:pointer; background:var(--brand); color:var(--on-brand); padding:14px 24px; border-radius:13px; transition:transform .1s, background .15s; box-shadow:0 6px 16px -9px var(--brand);}
+  .btn:hover{background:var(--brand-ink);} .btn:active{transform:translateY(1px);}
+  .btn.soft{background:var(--brand-soft); color:var(--brand-ink); box-shadow:none;}
+  .btn.ghost{background:transparent; color:var(--brand-ink); box-shadow:none; padding:12px 14px;}
+  .btn.gold{background:var(--gold); color:#fff; box-shadow:0 6px 16px -9px var(--gold);}
+  .btn:focus-visible,.chip:focus-visible,.tog:focus-visible,textarea:focus-visible{outline:2px solid var(--brand); outline-offset:2px;}
+
+  .trustrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px;}
+  .trustrow .t{font-size:.78rem; color:var(--ink-2); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:6px 12px; display:flex; gap:6px; align-items:center;}
+  .trustrow .t b{color:var(--brand-ink);}
+
+  /* welcome hero stat */
+  .heronum{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:14px; padding:18px 22px; margin:8px 0 22px; box-shadow:var(--shadow);}
+  .heronum .n{font-family:var(--font-d); font-weight:700; font-size:1.9rem; color:var(--gold); font-variant-numeric:tabular-nums;}
+  .heronum .l{font-size:.92rem; color:var(--ink-2);}
+
+  /* describe */
+  textarea{width:100%; min-height:150px; resize:vertical; font-family:var(--font); font-size:1rem; line-height:1.55; color:var(--ink); background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:16px 18px;}
+  textarea::placeholder{color:var(--ink-3);}
+  .describe-actions{display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 6px;}
+
+  .understood{background:var(--card-2); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-top:20px;}
+  .understood .ut{font-family:var(--font-d); font-weight:650; font-size:.95rem; margin-bottom:3px; display:flex; align-items:center; gap:8px;}
+  .understood .us{font-size:.82rem; color:var(--ink-3); margin-bottom:14px;}
+  .togs{display:flex; flex-wrap:wrap; gap:9px;}
+  .tog{appearance:none; cursor:pointer; font-family:var(--font); font-size:.88rem; border:1.5px solid var(--line); background:var(--card); color:var(--ink-2); border-radius:11px; padding:9px 13px; display:flex; align-items:center; gap:8px; transition:border-color .12s, background .12s, color .12s;}
+  .tog .mk{width:18px; height:18px; border-radius:6px; border:1.6px solid var(--ink-3); display:flex; align-items:center; justify-content:center; color:#fff; font-size:.72rem; flex:none;}
+  .tog.on{border-color:var(--brand); background:var(--brand-soft); color:var(--brand-ink);}
+  .tog.on .mk{background:var(--brand); border-color:var(--brand);}
+  .tog.shim{animation:shim .5s ease;}
+  @keyframes shim{0%{opacity:.3; transform:translateY(3px);} 100%{opacity:1; transform:none;}}
+
+  /* results */
+  .resulthero{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px 26px; box-shadow:var(--shadow); margin-bottom:8px;}
+  .resulthero .big{font-family:var(--font-d); font-weight:700; font-size:clamp(1.5rem,4vw,2.1rem); letter-spacing:-.02em; color:var(--ink); line-height:1.16; text-wrap:balance;}
+  .resulthero .big em{color:var(--gold); font-style:normal;}
+  .resulthero .cav{margin-top:10px; font-size:.82rem; color:var(--ink-3); display:inline-flex; gap:7px; align-items:center; background:var(--card-2); border:1px solid var(--line); border-radius:9px; padding:6px 11px;}
+
+  .cards{display:flex; flex-direction:column; gap:12px; margin:20px 0;}
+  .ent{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow);}
+  .ent .ehead{display:flex; align-items:flex-start; gap:12px;}
+  .ent h3{font-family:var(--font-d); font-size:1.06rem; margin:0; flex:1;}
+  .ent .amt{font-family:var(--font-d); font-weight:700; color:var(--gold); font-variant-numeric:tabular-nums; white-space:nowrap; font-size:.98rem;}
+  .pill{font-size:.72rem; font-weight:700; font-family:var(--font-d); padding:4px 11px; border-radius:999px; white-space:nowrap; align-self:flex-start;}
+  .p-yes{background:var(--yes-soft); color:var(--yes);} .p-check{background:var(--check-soft); color:var(--check);} .p-info{background:var(--info-soft); color:var(--info);} .p-no{background:var(--no-soft); color:var(--no);}
+  .ent .reason{margin:10px 0 0; font-size:.94rem; color:var(--ink-2);}
+  .ent details{margin-top:10px;}
+  .ent summary{cursor:pointer; font-size:.84rem; color:var(--brand-ink); font-weight:600; list-style:none;}
+  .ent summary::-webkit-details-marker{display:none;}
+  .ent summary::before{content:"› "; }
+  .ent details[open] summary::before{content:"⌄ ";}
+  .ent .why{margin-top:9px; padding:12px 14px; background:var(--card-2); border-radius:10px; font-size:.86rem; color:var(--ink-2); border:1px solid var(--line-2);}
+  .ent .why .src{display:block; margin-top:7px; font-family:var(--font-m); font-size:.72rem; color:var(--ink-3);}
+  .ent .miss{display:inline-block; margin-top:10px; font-size:.76rem; color:var(--check); background:var(--check-soft); border-radius:7px; padding:3px 9px; font-weight:600;}
+  .ent .cta{margin-top:12px;}
+
+  .guard{background:var(--brand-soft); border:1px solid var(--brand); border-radius:14px; padding:18px 22px; margin:22px 0;}
+  .guard h3{font-family:var(--font-d); font-size:1rem; margin:0 0 10px; color:var(--brand-ink);}
+  .guard ul{margin:0; padding-left:18px; font-size:.9rem; color:var(--ink-2);} .guard li{margin:6px 0;} .guard li b{color:var(--brand-ink);}
+
+  /* letter modal */
+  .modal-bg{position:fixed; inset:0; background:rgba(20,22,15,.5); display:none; align-items:flex-start; justify-content:center; z-index:30; padding:20px; overflow:auto;}
+  .modal-bg.open{display:flex;}
+  .modal{background:var(--card); border:1px solid var(--line); border-radius:18px; width:100%; max-width:620px; padding:26px; box-shadow:var(--shadow); animation:fade .25s ease; margin:auto;}
+  .modal .mh{display:flex; align-items:flex-start; gap:10px; margin-bottom:6px;}
+  .modal h2{margin:0; flex:1;}
+  .closeX{appearance:none; border:0; background:var(--card-2); width:34px; height:34px; border-radius:9px; cursor:pointer; color:var(--ink-2); font-size:1.2rem; flex:none;}
+  .modal .msub{font-size:.86rem; color:var(--ink-2); margin-bottom:16px;}
+  .doc{background:var(--card-2); border:1px solid var(--line); border-radius:12px; padding:18px 20px; font-size:.92rem; line-height:1.6; color:var(--ink); max-height:44vh; overflow:auto;}
+  .doc h4{font-family:var(--font-d); font-size:.92rem; margin:16px 0 5px; color:var(--brand-ink);} .doc h4:first-child{margin-top:0;}
+  .doc p{margin:0 0 10px; color:var(--ink-2);}
+  .modal .mact{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;}
+  .editnote{font-size:.78rem; color:var(--ink-3); margin-top:12px; display:flex; gap:7px; align-items:flex-start;}
+
+  .backrow{margin-top:18px;}
+  footer{margin-top:30px; font-size:.76rem; color:var(--ink-3); line-height:1.5; border-top:1px solid var(--line-2); padding-top:16px;}
+  footer b{color:var(--ink-2);}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M9 27 V15 a7 7 0 0 1 14 0 V27" fill="none" stroke="var(--brand)" stroke-width="2.3" stroke-linecap="round"/>
+      <circle cx="16" cy="10" r="4.4" fill="none" stroke="var(--brand)" stroke-width="2.3"/>
+      <circle cx="16" cy="20" r="3" fill="var(--gold)"/>
+    </svg>
+    <span class="brandname">Kin<span>dred</span></span>
+    <span class="proto">Prototype · synthetic example</span>
+  </header>
+
+  <!-- WELCOME -->
+  <section class="view active" id="v-welcome">
+    <h1>The care and money your family is owed, without the maze.</h1>
+    <p class="lead">Tell Kindred about your mum or dad in plain words. It works out what they're entitled to, explains why, and drafts the hard forms for you, so nothing gets left on the table.</p>
+    <div class="heronum">
+      <div class="n">£5.5 billion</div>
+      <div class="l">is left unclaimed by older people every year — <b>because the forms defeat them</b>, not because they don't qualify. Over a million households miss Attendance Allowance alone.</div>
+    </div>
+    <button class="btn" id="go-describe">Start — it takes two minutes</button>
+    <div class="trustrow">
+      <span class="t">🤝 <b>On your side</b> — we sell nothing</span>
+      <span class="t">📖 <b>Every answer</b> shows its rule</span>
+      <span class="t">🔒 Nothing shared or stored</span>
+    </div>
+  </section>
+
+  <!-- DESCRIBE -->
+  <section class="view" id="v-describe">
+    <h2>Tell Kindred about them</h2>
+    <p>Just write how it is — their age, what they struggle with, who helps and how often, roughly what savings they have. Messy is fine; that's the point.</p>
+    <textarea id="story" placeholder="e.g. Mum's 79 and has dementia and bad arthritis. She's lived alone since Dad died. I go round twice a day to help her wash, dress and sort her tablets, and she gets up confused at night so I stay over a few times a week. She only gets her State Pension and has about £6,000 saved."></textarea>
+    <div class="describe-actions">
+      <button class="btn gold" id="read-story">Read what I wrote →</button>
+      <button class="btn ghost" id="use-example">Use Margaret's example</button>
+    </div>
+
+    <div class="understood" id="understood" hidden>
+      <div class="ut">✦ Here's what Kindred understood</div>
+      <div class="us">In the real service an AI reads your words; here, check each point and fix anything it got wrong — your answers drive everything next.</div>
+      <div class="togs" id="togs"></div>
+      <div style="margin-top:18px;"><button class="btn" id="find">Find what they're owed →</button></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="view" id="v-results">
+    <div id="results-body"></div>
+    <div class="backrow"><button class="btn ghost" id="back-edit">‹ Edit the details</button></div>
+  </section>
+
+  <footer>
+    <b>Prototype with a synthetic example.</b> Figures are illustrative 2024/25 rates and must be checked against current rates and eligibility. Kindred is guidance to help you claim and navigate — it is not a benefits decision, and it sells nothing and takes no referral fees. In the live service an AI reads your free text and cites live GOV.UK / local-council rules; here the reasoning runs on a small rules engine over a made-up case.
+  </footer>
+</div>
+
+<!-- letter modal -->
+<div class="modal-bg" id="modal-bg"><div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Drafted application"></div></div>
+
+<script>
+(function(){
+  "use strict";
+  var facts={ age65:false, helpDay:false, helpNight:false, livesAlone:false, cognitive:false, carer35:false, savingsUnder10k:false, onlyPension:false };
+
+  var TOGS=[
+    {k:'age65', label:'Over State Pension age'},
+    {k:'helpDay', label:'Needs help in the daytime'},
+    {k:'helpNight', label:'Needs help / supervision at night'},
+    {k:'cognitive', label:'Has a diagnosed memory condition (e.g. dementia)'},
+    {k:'livesAlone', label:'Lives alone'},
+    {k:'carer35', label:'You care 35+ hours a week'},
+    {k:'savingsUnder10k', label:'Savings under £10,000'},
+    {k:'onlyPension', label:'Income is basically just State Pension'}
+  ];
+
+  function view(id){ document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active', v.id==='v-'+id);}); window.scrollTo({top:0,behavior:'smooth'}); }
+  document.getElementById('go-describe').addEventListener('click', function(){ view('describe'); });
+  document.getElementById('back-edit').addEventListener('click', function(){ view('describe'); });
+
+  var EXAMPLE="Mum — Margaret — is 79 and has dementia as well as bad arthritis. She's lived alone since Dad died three years ago. I'm her daughter and I go round twice a day: I help her wash and dress in the mornings, sort out her tablets, and make her meals. She often gets up confused during the night so I stay over two or three times a week. She's not claiming anything except her State Pension and has around £6,000 in savings.";
+
+  document.getElementById('use-example').addEventListener('click', function(){
+    document.getElementById('story').value=EXAMPLE;
+    extract(EXAMPLE, true);
+  });
+  document.getElementById('read-story').addEventListener('click', function(){
+    var t=document.getElementById('story').value.trim();
+    if(!t){ document.getElementById('story').focus(); return; }
+    extract(t, false);
+  });
+
+  function extract(text, isExample){
+    var s=text.toLowerCase();
+    if(isExample){ facts={age65:true,helpDay:true,helpNight:true,livesAlone:true,cognitive:true,carer35:true,savingsUnder10k:true,onlyPension:true}; }
+    else {
+      facts.age65 = /\b(6[5-9]|[7-9]\d|1[01]\d)\b/.test(s) || /pension|retired|elderly/.test(s);
+      facts.helpDay = /wash|dress|bath|shower|toilet|cook|meal|tablet|medicat|prompt|clean|shop|mobil|help her|help him|care/.test(s);
+      facts.helpNight = /night|wakes|nocturnal|stay over|overnight|gets up/.test(s);
+      facts.cognitive = /dementia|alzheimer|memory|confus|cognitive/.test(s);
+      facts.livesAlone = /alone|on (her|his) own|widow|since (dad|mum|mom|my father|my mother) died|by herself|by himself/.test(s);
+      facts.carer35 = /twice a day|every day|most days|all the time|full[- ]?time|35 hour|constant|round the clock|stay over/.test(s);
+      facts.savingsUnder10k = /£?\s?[0-9](,?\d{3})?\b.*sav|savings? (of )?(around |about )?£?\s?[0-6],?\d{3}|no savings|little savings/.test(s) || /£?\s?[1-9],\d{3}/.test(s);
+      facts.onlyPension = /state pension|just (her|his) pension|only pension|no other income/.test(s);
+    }
+    renderTogs(true);
+    var u=document.getElementById('understood'); u.hidden=false;
+    u.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  function renderTogs(anim){
+    var el=document.getElementById('togs');
+    el.innerHTML=TOGS.map(function(t,i){
+      return '<button class="tog '+(facts[t.k]?'on':'')+(anim?' shim':'')+'" data-k="'+t.k+'" style="animation-delay:'+(i*45)+'ms"><span class="mk">'+(facts[t.k]?'✓':'')+'</span>'+t.label+'</button>';
+    }).join('');
+    el.querySelectorAll('.tog').forEach(function(b){
+      b.addEventListener('click', function(){
+        var k=b.dataset.k; facts[k]=!facts[k];
+        b.classList.toggle('on', facts[k]);
+        b.querySelector('.mk').textContent = facts[k]?'✓':'';
+      });
+    });
+  }
+
+  document.getElementById('find').addEventListener('click', function(){ renderResults(); view('results'); });
+
+  /* ---------- the reasoning engine ---------- */
+  var AA_HIGH=108.55, AA_LOW=72.65, CA=81.90; // illustrative 2024/25 weekly £
+  function yr(w){ return Math.round(w*52); }
+  function gbp(n){ return '£'+n.toLocaleString('en-GB'); }
+
+  function computeEntitlements(){
+    var f=facts, out=[], solid=0;
+
+    // Attendance Allowance
+    if(f.age65 && (f.helpDay || f.helpNight)){
+      var high = f.helpDay && f.helpNight;
+      var wk = high?AA_HIGH:AA_LOW; solid += yr(wk);
+      out.push({ key:'aa', title:'Attendance Allowance', pill:'yes', pillt:'Likely eligible',
+        amt:gbp(yr(wk))+' / yr',
+        reason:'Over pension age and needs help '+(high?'both in the day and at night':(f.helpDay?'during the day':'at night'))+'. Crucially this is <strong>not means-tested</strong> — savings and income are irrelevant.',
+        why:'The '+(high?'higher':'lower')+' rate is for help or supervision needed '+(high?'both day and night':'by day or by night')+'. Illustrative 2024/25: '+gbp(wk)+'/week ('+gbp(yr(wk))+'/yr). You can claim even if no one is paid to help — it is about the help she needs.',
+        src:'Source: GOV.UK — Attendance Allowance',
+        miss:'', draft:true });
+    }
+
+    // Council Tax — Severe Mental Impairment disregard
+    if(f.cognitive && f.age65 && (f.helpDay||f.helpNight)){
+      out.push({ key:'ctsmi', title:'Council Tax — Severe Mental Impairment', pill:'yes', pillt:'Likely — often missed',
+        amt: f.livesAlone?'up to 100% off':'~25% off',
+        reason:'With a diagnosed memory condition and a qualifying benefit, she can be “disregarded” for Council Tax. '+(f.livesAlone?'As she lives alone, that can mean the whole bill is written off.':'That usually means a 25% reduction.'),
+        why:'A person who is “severely mentally impaired” (which a dementia diagnosis can meet) and entitled to a qualifying benefit is disregarded for Council Tax. If she is the only counted adult, the property can be exempt. It can also be backdated.',
+        src:'Source: GOV.UK / your local council — SMI disregard',
+        miss:'Almost nobody is told about this one.', draft:false });
+    }
+
+    // Pension Credit
+    if(f.onlyPension && f.savingsUnder10k && f.age65){
+      out.push({ key:'pc', title:'Pension Credit', pill:'check', pillt:'Worth checking',
+        amt:'gateway benefit',
+        reason:'Low income and savings under £10,000 — she may qualify for Pension Credit, which tops up income and is a <strong>gateway</strong> to Council Tax help, a free TV licence (75+) and cost-of-living payments.',
+        why:'Means-tested. For 2024/25 it can top a single person’s income up to about £218.15/week; savings under £10,000 do not reduce it. Even £1/week of Pension Credit unlocks the other help.',
+        src:'Source: GOV.UK — Pension Credit',
+        miss:'', draft:false });
+    }
+
+    // Carer's Allowance (for the family carer)
+    if(f.carer35 && f.age65 && (f.helpDay||f.helpNight)){
+      out.push({ key:'ca', title:'Carer’s Allowance (for you)', pill:'check', pillt:'Check — has a catch',
+        amt:gbp(yr(CA))+' / yr',
+        reason:'You provide 35+ hours a week and she is set to receive Attendance Allowance, so you may qualify — but read the catch.',
+        why:'Illustrative '+gbp(CA)+'/week. The catch: it usually can’t be paid on top of a full State Pension, and you must earn under about £151/week. If it can’t be paid, claim <strong>Carer’s Credit</strong> to protect your own pension instead.',
+        src:'Source: GOV.UK — Carer’s Allowance & Carer’s Credit',
+        miss:'', draft:false });
+    }
+
+    // Care needs assessment (right)
+    out.push({ key:'na', title:'A free care needs assessment', pill:'info', pillt:'Her legal right',
+      amt:'', reason:'Anyone who appears to need care has a legal right to a free assessment from the council. It’s how you unlock day care, equipment, respite and paid carers, plus a financial assessment of who pays.',
+      why:'Under the Care Act 2014 the local authority must assess needs on request, regardless of finances. Ask adult social care for a “care needs assessment” and a “carer’s assessment” for yourself.',
+      src:'Source: Care Act 2014 / your local council',
+      miss:'', draft:false });
+
+    // NHS CHC signpost
+    if(f.cognitive || (f.helpDay&&f.helpNight)){
+      out.push({ key:'chc', title:'NHS Continuing Healthcare', pill:'info', pillt:'Worth asking about',
+        amt:'', reason:'If her needs become mainly about health, some or all of her care can be <strong>fully NHS-funded</strong> and free — it’s rarely offered, so you often have to ask.',
+        why:'NHS Continuing Healthcare is arranged via a checklist then a full assessment by the ICB. It is not means-tested. Many families are never told it exists.',
+        src:'Source: NHS — Continuing Healthcare',
+        miss:'', draft:false });
+    }
+
+    return { out:out, solid:solid };
+  }
+
+  function renderResults(){
+    var r=computeEntitlements();
+    var body=document.getElementById('results-body');
+    var yesCount=r.out.filter(function(e){return e.pill==='yes';}).length;
+
+    var hero =
+      '<div class="resulthero">'+
+        '<div class="big">Based on what you told us, they’re likely leaving <em>'+(r.solid?'about '+gbp(r.solid)+' a year':'money')+'</em> unclaimed — before we even add the “worth checking” ones.</div>'+
+        '<span class="cav">⚠︎ Estimate on illustrative rates — check current figures before relying on them.</span>'+
+      '</div>';
+
+    var cards='<div class="cards">'+ r.out.map(function(e){
+      return '<div class="ent">'+
+        '<div class="ehead"><h3>'+e.title+'</h3>'+(e.amt?'<span class="amt">'+e.amt+'</span>':'')+'<span class="pill p-'+e.pill+'">'+e.pillt+'</span></div>'+
+        '<p class="reason">'+e.reason+'</p>'+
+        (e.miss?'<span class="miss">↯ '+e.miss+'</span>':'')+
+        '<details><summary>Why Kindred says this</summary><div class="why">'+e.why+'<span class="src">'+e.src+'</span></div></details>'+
+        (e.draft?'<div class="cta"><button class="btn gold" data-draft="'+e.key+'">✍ Draft the application for me →</button></div>':'')+
+      '</div>';
+    }).join('') + '</div>';
+
+    var guard =
+      '<div class="guard"><h3>How Kindred stays honest</h3><ul>'+
+        '<li><b>It shows its working.</b> Every answer names the rule behind it, so you (or an adviser) can check it.</li>'+
+        '<li><b>It flags what it isn’t sure of</b> as “worth checking”, and never states a figure as a decision.</li>'+
+        '<li><b>It sells nothing.</b> No care-home or financial-adviser referral fees — the space is full of “free” advice that isn’t.</li>'+
+        '<li><b>It won’t advise on the regulated parts.</b> Power of Attorney (see a solicitor) and giving away savings before a means-test / “deprivation of assets” (see an independent financial adviser) — it flags these and stops.</li>'+
+      '</ul></div>';
+
+    body.innerHTML = hero + cards + guard;
+    body.querySelectorAll('[data-draft]').forEach(function(b){ b.addEventListener('click', function(){ openLetter(); }); });
+  }
+
+  /* ---------- the drafted AA application (generated from facts) ---------- */
+  function openLetter(){
+    var f=facts;
+    var high=f.helpDay&&f.helpNight;
+    var para=[];
+    para.push({h:'How my condition affects me', p:'I am living with '+(f.cognitive?'dementia, alongside arthritis, ':'a long-term condition ')+'which affects my memory, my mobility and my ability to look after myself safely. My needs are present every day and they are getting harder, not easier.'});
+    if(f.helpDay){ para.push({h:'Help I need during the day', p:'I cannot safely wash, bathe or dress without someone helping and prompting me. I need reminding and supervision to take my medication correctly and at the right times. I need help preparing meals, and I am not safe using the cooker on my own. Without this help I would go without washing, meals or my tablets.'}); }
+    if(f.helpNight){ para.push({h:'Help I need at night', p:'At night I often wake confused and disoriented and try to get up. I need someone there to reassure me, keep me safe, and help me to and from the bathroom, because there is a real risk I will fall or come to harm if left alone.'}); }
+    para.push({h:'Why I need this even though I manage', p:'The law looks at the help I reasonably need, not only the help I currently receive. '+(f.livesAlone?'I live alone, ':'')+'and the reason I have coped so far is that my family fills these gaps'+(f.carer35?', giving up their own time to do so':'')+'. That does not mean the need is not there — it means someone is currently meeting it.'});
+
+    document.getElementById('modal').innerHTML=
+      '<div class="mh"><h2>Attendance Allowance — drafted for you</h2><button class="closeX" id="lclose" aria-label="Close">×</button></div>'+
+      '<div class="msub">Written in the first person, in the language assessors look for — <strong>'+(high?'day and night needs, framed for the higher rate':'described in concrete daily detail')+'</strong>. This is the part a form can’t do for you.</div>'+
+      '<div class="doc" id="doc">'+ para.map(function(x){return '<h4>'+x.h+'</h4><p>'+x.p+'</p>';}).join('') +'</div>'+
+      '<div class="editnote">✎ This is a draft in your words. Read it, change anything that isn’t quite right, and add real examples — then it goes on the form. Kindred never submits anything for you.</div>'+
+      '<div class="mact"><button class="btn" id="copydoc">Copy the draft</button><button class="btn ghost" id="lclose2">Close</button></div>';
+    document.getElementById('modal-bg').classList.add('open');
+    document.getElementById('lclose').addEventListener('click', closeLetter);
+    document.getElementById('lclose2').addEventListener('click', closeLetter);
+    document.getElementById('copydoc').addEventListener('click', function(){
+      var txt=Array.prototype.map.call(document.querySelectorAll('#doc h4, #doc p'), function(n){return n.textContent;}).join('\n');
+      if(navigator.clipboard){ navigator.clipboard.writeText(txt); this.textContent='Copied ✓'; var b=this; setTimeout(function(){b.textContent='Copy the draft';},1600); }
+    });
+  }
+  function closeLetter(){ document.getElementById('modal-bg').classList.remove('open'); }
+  document.getElementById('modal-bg').addEventListener('click', function(e){ if(e.target===this) closeLetter(); });
+})();
+</script>

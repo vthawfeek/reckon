@@ -1,0 +1,36 @@
+{
+  "$schema": "./rates.schema.json",
+  "meta": {
+    "taxYear": "2026/27",
+    "verified": "2026-04-07",
+    "nextReview": "2027-04",
+    "note": "Source of truth for all monetary figures used by Claimwise. The app must read from this file and never hardcode a rate. Updated via .github/workflows/update-rates.yml (proposed automatically, merged by a human).",
+    "primarySource": "https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027"
+  },
+  "attendanceAllowance": {
+    "lowerWeekly": 76.70,
+    "higherWeekly": 114.60,
+    "effectiveFrom": "2026-04-07",
+    "meansTested": false,
+    "source": "https://www.gov.uk/attendance-allowance/what-youll-get"
+  },
+  "carersAllowance": {
+    "weekly": 86.45,
+    "earningsLimitWeekly": 204,
+    "effectiveFrom": "2026-04-07",
+    "note": "Usually cannot be paid on top of a full State Pension; if not payable, Carer's Credit protects the carer's own pension.",
+    "source": "https://www.gov.uk/carers-allowance/what-youll-get"
+  },
+  "pensionCredit": {
+    "singleGuaranteeWeekly": 238.00,
+    "coupleGuaranteeWeekly": 363.25,
+    "effectiveFrom": "2026-04-07",
+    "meansTested": true,
+    "note": "Gateway benefit: even a small award unlocks Council Tax help, a free TV licence at 75+, and cost-of-living support.",
+    "source": "https://www.gov.uk/pension-credit/what-youll-get"
+  },
+  "thresholds": {
+    "savingsFloor": 10000,
+    "note": "Savings below this level do not reduce means-tested help such as Pension Credit."
+  }
+}

@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homeward — post-discharge safety net</title>
+
+<style>
+  :root {
+    --paper:#F4EFE7; --card:#FCFAF6; --card-2:#F7F2EA; --ink:#241F1A; --ink-2:#5E574E; --ink-3:#8C8478;
+    --line:#E5DDD0; --line-2:#EFE9DE; --brand:#3E4E7E; --brand-ink:#2E3C64; --brand-soft:#E2E5F1; --on-brand:#FBF9F4;
+    --honey:#C58A3D;
+    --stable:#3F8E63; --stable-soft:#DEEEE4; --review:#B37A1E; --review-soft:#F4E7CD; --urgent:#B0503E; --urgent-soft:#F3DBD3;
+    --shadow:0 1px 2px rgba(36,31,26,.05), 0 14px 36px -18px rgba(36,31,26,.28);
+    --font:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    --font-d:"Segoe UI Variable Display","Segoe UI Semibold","Segoe UI",-apple-system,sans-serif;
+    --font-m:"Cascadia Mono","Cascadia Code",ui-monospace,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){ :root{
+    --paper:#14120F; --card:#1C1915; --card-2:#211D18; --ink:#EDE7DD; --ink-2:#B0A697; --ink-3:#7C7266;
+    --line:#2C271F; --line-2:#221E18; --brand:#8A99D6; --brand-ink:#A7B3E4; --brand-soft:#1E2236; --on-brand:#12131C;
+    --honey:#D8A65C;
+    --stable:#66B187; --stable-soft:#16281E; --review:#D2A254; --review-soft:#2B2210; --urgent:#D7826E; --urgent-soft:#2E1A14;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 40px -20px rgba(0,0,0,.8);
+  }}
+  :root[data-theme="dark"]{
+    --paper:#14120F; --card:#1C1915; --card-2:#211D18; --ink:#EDE7DD; --ink-2:#B0A697; --ink-3:#7C7266;
+    --line:#2C271F; --line-2:#221E18; --brand:#8A99D6; --brand-ink:#A7B3E4; --brand-soft:#1E2236; --on-brand:#12131C;
+    --honey:#D8A65C; --stable:#66B187; --stable-soft:#16281E; --review:#D2A254; --review-soft:#2B2210; --urgent:#D7826E; --urgent-soft:#2E1A14;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 40px -20px rgba(0,0,0,.8);
+  }
+  :root[data-theme="light"]{
+    --paper:#F4EFE7; --card:#FCFAF6; --card-2:#F7F2EA; --ink:#241F1A; --ink-2:#5E574E; --ink-3:#8C8478;
+    --line:#E5DDD0; --line-2:#EFE9DE; --brand:#3E4E7E; --brand-ink:#2E3C64; --brand-soft:#E2E5F1; --on-brand:#FBF9F4;
+    --honey:#C58A3D; --stable:#3F8E63; --stable-soft:#DEEEE4; --review:#B37A1E; --review-soft:#F4E7CD; --urgent:#B0503E; --urgent-soft:#F3DBD3;
+    --shadow:0 1px 2px rgba(36,31,26,.05), 0 14px 36px -18px rgba(36,31,26,.28);
+  }
+
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font-family:var(--font); color:var(--ink); background:var(--paper); -webkit-font-smoothing:antialiased; line-height:1.5; }
+  .app { max-width:1080px; margin:0 auto; padding:22px 22px 60px; }
+
+  header.top { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+  .brand { display:flex; align-items:center; gap:10px; font-family:var(--font-d); font-weight:700; font-size:1.15rem; letter-spacing:-.01em; color:var(--brand-ink); }
+  .brand .logo { width:30px; height:30px; }
+  .tagline { font-size:.82rem; color:var(--ink-3); }
+  .proto { margin-left:auto; font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:4px 10px; }
+
+  .tabs { display:inline-flex; background:var(--card-2); border:1px solid var(--line); border-radius:12px; padding:4px; gap:2px; margin-bottom:22px; }
+  .tab { appearance:none; border:0; background:transparent; font-family:var(--font-d); font-weight:600; font-size:.92rem; color:var(--ink-2); padding:9px 16px; border-radius:9px; cursor:pointer; transition:background .15s,color .15s; }
+  .tab[aria-selected="true"] { background:var(--card); color:var(--brand-ink); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .tab:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  .badge-new { display:inline-block; min-width:16px; height:16px; padding:0 4px; margin-left:6px; background:var(--urgent); color:#fff; border-radius:8px; font-size:.62rem; line-height:16px; text-align:center; vertical-align:middle; }
+
+  .view { display:none; } .view.active { display:block; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(4px);} to {opacity:1; transform:none;} }
+
+  h2 { font-family:var(--font-d); font-weight:700; font-size:1.3rem; letter-spacing:-.015em; margin:0 0 4px; }
+  .sub { color:var(--ink-2); font-size:.94rem; margin:0 0 20px; max-width:60ch; }
+  .btn { appearance:none; border:0; font-family:var(--font-d); font-weight:650; font-size:1rem; cursor:pointer; background:var(--brand); color:var(--on-brand); padding:13px 22px; border-radius:12px; transition:transform .1s, background .15s; box-shadow:0 6px 16px -8px var(--brand); }
+  .btn:hover { background:var(--brand-ink); } .btn:active { transform:translateY(1px); }
+  .btn.soft { background:var(--brand-soft); color:var(--brand-ink); box-shadow:none; }
+  .btn.ghost { background:transparent; color:var(--brand-ink); box-shadow:none; }
+  .btn:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+
+  /* ---------------- THE CALL ---------------- */
+  .callcol { max-width:440px; margin:0 auto; }
+  .phone { background:var(--card); border:1px solid var(--line); border-radius:26px; box-shadow:var(--shadow); overflow:hidden; }
+  .precall { padding:30px 28px; text-align:center; }
+  .precall .who { font-family:var(--font-d); font-size:1.35rem; font-weight:700; margin:4px 0 2px; }
+  .precall .meta { color:var(--ink-3); font-size:.85rem; font-family:var(--font-m); margin-bottom:20px; }
+  .precall .planchip { display:inline-flex; gap:8px; align-items:center; background:var(--card-2); border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:.85rem; color:var(--ink-2); text-align:left; margin-bottom:22px; }
+  .precall .planchip b { color:var(--ink); }
+
+  .callhead { background:linear-gradient(160deg, var(--brand) 0%, var(--brand-ink) 100%); color:#fff; padding:26px 24px 22px; text-align:center; position:relative; }
+  .callhead .status { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; opacity:.8; }
+  .callhead .agent { font-family:var(--font-d); font-weight:700; font-size:1.16rem; margin-top:3px; }
+  .callhead .disc { font-size:.72rem; opacity:.82; margin-top:2px; }
+  .callhead .timer { position:absolute; top:14px; right:18px; font-family:var(--font-m); font-size:.74rem; opacity:.8; }
+  .wave { display:flex; align-items:center; justify-content:center; gap:4px; height:34px; margin-top:14px; }
+  .wave span { width:4px; height:8px; background:rgba(255,255,255,.85); border-radius:2px; }
+  .wave.on span { animation:vu .8s ease-in-out infinite; }
+  .wave span:nth-child(2){animation-delay:.1s}.wave span:nth-child(3){animation-delay:.2s}.wave span:nth-child(4){animation-delay:.3s}.wave span:nth-child(5){animation-delay:.15s}.wave span:nth-child(6){animation-delay:.25s}.wave span:nth-child(7){animation-delay:.05s}
+  @keyframes vu { 0%,100%{height:8px} 50%{height:26px} }
+
+  .convo { padding:18px 20px 8px; min-height:150px; }
+  .said { font-size:1.06rem; line-height:1.5; color:var(--ink); animation:fade .35s ease; }
+  .said + .said { margin-top:8px; }
+  .turnlabel { font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); margin-bottom:6px; }
+
+  .replies { padding:6px 20px 22px; display:flex; flex-direction:column; gap:9px; }
+  .chip { appearance:none; text-align:left; font-family:var(--font); font-size:.98rem; color:var(--ink); background:var(--card); border:1.5px solid var(--line); border-radius:13px; padding:13px 16px; cursor:pointer; transition:border-color .12s, background .12s; }
+  .chip:hover { border-color:var(--brand); background:var(--brand-soft); }
+  .chip:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  .replies .hint { font-size:.76rem; color:var(--ink-3); font-style:italic; text-align:center; margin-top:2px; }
+
+  .controls { display:flex; align-items:center; justify-content:center; gap:10px; padding:12px; border-top:1px solid var(--line-2); }
+  .icbtn { appearance:none; border:1px solid var(--line); background:var(--card); color:var(--ink-2); font-size:.8rem; border-radius:9px; padding:7px 12px; cursor:pointer; font-family:var(--font); }
+  .icbtn:hover { border-color:var(--brand); color:var(--brand-ink); }
+  .hangup { background:var(--urgent); color:#fff; border-color:var(--urgent); }
+
+  /* end-of-call summary */
+  .callend { padding:24px 22px; }
+  .outcome { border-radius:14px; padding:16px 18px; margin-bottom:14px; }
+  .outcome .lab { font-family:var(--font-m); font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; font-weight:600; }
+  .outcome h3 { margin:2px 0 4px; font-family:var(--font-d); font-size:1.1rem; }
+  .outcome p { margin:0; font-size:.88rem; color:var(--ink-2); }
+  .o-green{background:var(--stable-soft)} .o-green .lab,.o-green h3{color:var(--stable)}
+  .o-amber{background:var(--review-soft)} .o-amber .lab,.o-amber h3{color:var(--review)}
+  .o-red{background:var(--urgent-soft)} .o-red .lab,.o-red h3{color:var(--urgent)}
+  .sent { display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--ink-2); background:var(--card-2); border:1px solid var(--line); border-radius:11px; padding:11px 14px; margin-bottom:16px; }
+  .sent .tick { color:var(--stable); font-weight:700; }
+
+  /* ---------------- CARE TEAM ---------------- */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+  @media (max-width:620px){ .stats{ grid-template-columns:repeat(2,1fr);} }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px 16px; }
+  .stat .n { font-family:var(--font-d); font-size:1.6rem; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .stat .n.u { color:var(--urgent); } .stat .n.a { color:var(--review); }
+  .stat .l { font-size:.78rem; color:var(--ink-3); margin-top:1px; }
+
+  .roster { display:flex; flex-direction:column; gap:9px; }
+  .prow { display:grid; grid-template-columns:10px 1fr auto; gap:14px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px 16px; cursor:pointer; transition:border-color .12s, box-shadow .12s; text-align:left; appearance:none; font-family:var(--font); width:100%; }
+  .prow:hover { border-color:var(--brand); }
+  .prow:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  .prow.new { box-shadow:0 0 0 2px var(--urgent) inset; animation:pop .5s ease; }
+  @keyframes pop { 0%{transform:scale(.99)} 50%{transform:scale(1.01)} 100%{transform:scale(1)} }
+  .stripe { width:5px; height:38px; border-radius:3px; }
+  .s-urgent{background:var(--urgent)} .s-review{background:var(--review)} .s-stable{background:var(--stable)}
+  .pinfo .name { font-family:var(--font-d); font-weight:650; color:var(--ink); font-size:1rem; }
+  .pinfo .reason { font-size:.85rem; color:var(--ink-2); margin-top:2px; }
+  .pinfo .dx { font-size:.74rem; color:var(--ink-3); font-family:var(--font-m); margin-top:3px; }
+  .pill { font-size:.7rem; font-weight:650; padding:4px 10px; border-radius:999px; white-space:nowrap; font-family:var(--font-d); }
+  .p-urgent{background:var(--urgent-soft); color:var(--urgent)} .p-review{background:var(--review-soft); color:var(--review)} .p-stable{background:var(--stable-soft); color:var(--stable)}
+  .pill .t { display:block; font-size:.64rem; font-weight:400; opacity:.8; text-align:right; margin-top:2px; }
+
+  /* drawer */
+  .drawer-bg { position:fixed; inset:0; background:rgba(20,17,14,.45); display:none; align-items:flex-end; justify-content:center; z-index:20; padding:0; }
+  .drawer-bg.open { display:flex; }
+  @media (min-width:720px){ .drawer-bg{ align-items:center; padding:20px; } }
+  .drawer { background:var(--card); border:1px solid var(--line); border-radius:20px 20px 0 0; width:100%; max-width:560px; max-height:88vh; overflow:auto; padding:24px; animation:up .28s ease; }
+  @media (min-width:720px){ .drawer{ border-radius:18px; } }
+  @keyframes up { from{transform:translateY(24px);opacity:.6} to{transform:none;opacity:1} }
+  .drawer h3 { font-family:var(--font-d); font-size:1.2rem; margin:0 0 2px; }
+  .drawer .dmeta { font-family:var(--font-m); font-size:.76rem; color:var(--ink-3); margin-bottom:16px; }
+  .section-t { font-size:.72rem; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-3); font-weight:700; margin:18px 0 8px; }
+  .finding { display:flex; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:.9rem; }
+  .finding:last-child{border-bottom:0}
+  .finding .dot { width:8px; height:8px; border-radius:50%; margin-top:6px; flex:none; }
+  .action { background:var(--brand-soft); border-radius:12px; padding:14px 16px; font-size:.92rem; color:var(--brand-ink); font-weight:600; }
+  .action .lab { font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); font-weight:700; display:block; margin-bottom:3px; }
+  .tline { font-size:.86rem; color:var(--ink-2); }
+  .tline b { color:var(--ink); }
+  .closeX { float:right; appearance:none; border:0; background:var(--card-2); width:32px; height:32px; border-radius:8px; cursor:pointer; color:var(--ink-2); font-size:1.1rem; }
+
+  /* ---------------- THE PLAN ---------------- */
+  .plan-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:760px){ .plan-grid{ grid-template-columns:1fr; } }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:15px; padding:20px 22px; }
+  .panel .ptitle { display:flex; align-items:center; gap:8px; font-family:var(--font-d); font-weight:700; font-size:.98rem; margin-bottom:12px; }
+  .panel .ptitle .k { font-size:.68rem; font-family:var(--font-m); color:var(--ink-3); border:1px solid var(--line); border-radius:6px; padding:2px 7px; text-transform:uppercase; letter-spacing:.04em; }
+  .letter { font-family:var(--font-m); font-size:.8rem; line-height:1.6; color:var(--ink-2); white-space:pre-wrap; background:var(--card-2); border-radius:10px; padding:14px; border:1px solid var(--line-2); }
+  .plainplan h4 { font-family:var(--font-d); font-size:.92rem; margin:14px 0 6px; color:var(--brand-ink); }
+  .plainplan h4:first-child{margin-top:0}
+  .plainplan p { margin:0 0 8px; font-size:.92rem; color:var(--ink-2); }
+  .med { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--line-2); }
+  .med:last-child{border-bottom:0}
+  .med .pillname { font-weight:650; color:var(--ink); font-size:.92rem; }
+  .med .when { font-size:.84rem; color:var(--ink-2); }
+  .med .tagm { font-size:.64rem; font-family:var(--font-d); font-weight:700; padding:2px 7px; border-radius:6px; height:fit-content; }
+  .tag-new{background:var(--brand-soft); color:var(--brand-ink)} .tag-stop{background:var(--urgent-soft); color:var(--urgent)} .tag-chg{background:var(--review-soft); color:var(--review)}
+  .watch { background:var(--urgent-soft); border-radius:11px; padding:12px 14px; margin-top:8px; }
+  .watch .wt { font-family:var(--font-d); font-weight:700; font-size:.85rem; color:var(--urgent); margin-bottom:5px; }
+  .watch ul { margin:0; padding-left:18px; font-size:.87rem; color:var(--ink-2); } .watch li{ margin:3px 0; }
+  .note-gen { font-size:.76rem; color:var(--ink-3); margin-top:12px; display:flex; gap:7px; align-items:center; }
+
+  footer { text-align:center; font-size:.74rem; color:var(--ink-3); margin-top:28px; line-height:1.5; }
+  footer b { color:var(--ink-2); }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important;} }
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 L28 14 V27 a1 1 0 0 1-1 1 H5 a1 1 0 0 1-1-1 V14 Z" fill="none" stroke="var(--brand)" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 27 v-7 a3 3 0 0 1 3-3 h0" fill="none" stroke="var(--honey)" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="14.5" r="2.4" fill="var(--honey)"/></svg>
+      Homeward
+    </div>
+    <span class="tagline">the first fortnight home, watched over</span>
+    <span class="proto">Prototype · synthetic data</span>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Homeward views">
+    <button class="tab" role="tab" aria-selected="true" id="tab-call" data-view="call">The call</button>
+    <button class="tab" role="tab" aria-selected="false" id="tab-team" data-view="team">Care team <span class="badge-new" id="team-badge" hidden>1</span></button>
+    <button class="tab" role="tab" aria-selected="false" id="tab-plan" data-view="plan">The plan</button>
+  </div>
+
+  <!-- ============ CALL ============ -->
+  <section class="view active" id="view-call" role="tabpanel" aria-labelledby="tab-call">
+    <div class="callcol">
+      <div class="phone" id="phone">
+        <!-- pre-call -->
+        <div class="precall" id="precall">
+          <div class="turnlabel">Homeward · scheduled check-in</div>
+          <div class="who">Margaret Doyle, 78</div>
+          <div class="meta">Day 2 after discharge · heart failure</div>
+          <div class="planchip">📋&nbsp;<span>Homeward has already turned Margaret's discharge letter into a plain plan. This call checks she's okay and safe on her new tablets. <b>Tap “Start the call”</b> and answer as Margaret.</span></div>
+          <div><button class="btn" id="start-call">📞 Start the day-2 call</button></div>
+        </div>
+
+        <!-- active call (hidden until start) -->
+        <div id="activecall" hidden>
+          <div class="callhead">
+            <span class="timer" id="timer">00:00</span>
+            <div class="status">Homeward calling · connected</div>
+            <div class="agent">Ada</div>
+            <div class="disc">automated assistant · a nurse reviews every call</div>
+            <div class="wave" id="wave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div class="convo" id="convo"><div class="turnlabel">Ada</div><div id="saidwrap"></div></div>
+          <div class="replies" id="replies"></div>
+          <div class="controls">
+            <button class="icbtn" id="mute">🔊 Ada's voice: on</button>
+            <button class="icbtn hangup" id="hangup">End call</button>
+          </div>
+        </div>
+
+        <!-- end -->
+        <div class="callend" id="callend" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CARE TEAM ============ -->
+  <section class="view" id="view-team" role="tabpanel" aria-labelledby="tab-team">
+    <h2>Care team board</h2>
+    <p class="sub">Everyone Homeward is following after discharge, ranked by who needs a human now. Reception hears no voicemails — the team sees this.</p>
+    <div class="stats" id="stats"></div>
+    <div class="roster" id="roster"></div>
+  </section>
+
+  <!-- ============ PLAN ============ -->
+  <section class="view" id="view-plan" role="tabpanel" aria-labelledby="tab-plan">
+    <h2>From letter to something she can actually use</h2>
+    <p class="sub">The left is what Margaret was handed. The right is what Homeward read out of it — the part no rule or form can do, and what the call is built on.</p>
+    <div class="plan-grid">
+      <div class="panel">
+        <div class="ptitle"><span class="k">Input</span> Discharge summary</div>
+        <div class="letter" id="letter"></div>
+      </div>
+      <div class="panel">
+        <div class="ptitle"><span class="k">Homeward</span> Margaret's plain plan</div>
+        <div class="plainplan" id="plainplan"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="foot">
+    Homeward is a working prototype with a synthetic patient. <b>No call is dialled and nothing is stored.</b><br>
+    Ada speaks with your device's built-in voice. In the live service, the patient just talks; here you tap Margaret's replies.
+  </footer>
+</div>
+
+<!-- drawer -->
+<div class="drawer-bg" id="drawer-bg"><div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Patient detail"></div></div>
+
+<script>
+(function(){
+  "use strict";
+  var root=document.documentElement, reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click', function(){ setView(t.dataset.view); });
+  });
+  function setView(v){
+    document.querySelectorAll('.tab').forEach(function(t){ t.setAttribute('aria-selected', String(t.dataset.view===v)); });
+    document.querySelectorAll('.view').forEach(function(s){ s.classList.toggle('active', s.id==='view-'+v); });
+    if(v==='team'){ document.getElementById('team-badge').hidden=true; }
+  }
+
+  /* ---------- THE PLAN data ---------- */
+  document.getElementById('letter').textContent =
+`DISCHARGE SUMMARY — St Mary's Hospital
+Cardiology · Ward 7B
+
+Pt: DOYLE, Margaret   DOB 14/03/1948
+Dx: Decompensated CCF (HFrEF, EF 38%),
+    ?precip. NSAID use + poor compliance.
+    AKI stage 1 — resolved.
+
+Mgmt: IV furosemide, uptitrated.
+  Commenced ramipril 2.5mg OD,
+  bisoprolol 1.25mg OD. STOP ibuprofen.
+  Furosemide 40mg BD -> 40mg OD on d/c.
+  Daily weights. Safety-net re: fluid overload.
+  GP to recheck U&Es in 1/52. TTOs 5/7.
+F/U: HF nurse referral. Echo 6/52.`;
+
+  var meds=[
+    {name:'Furosemide (water tablet) 40mg', when:'Once every morning', tag:'chg', tagl:'Changed', note:'In hospital this was twice a day — now once a day. Helps clear extra fluid.'},
+    {name:'Ramipril 2.5mg', when:'Once at night', tag:'new', tagl:'New', note:'Protects your heart and eases blood pressure.'},
+    {name:'Bisoprolol 1.25mg', when:'Once a day', tag:'new', tagl:'New', note:'Steadies your heart rate.'},
+    {name:'Ibuprofen', when:'Do not take', tag:'stop', tagl:'Stop', note:'Can make heart failure worse. Use paracetamol for pain.'}
+  ];
+  var pp=document.getElementById('plainplan');
+  pp.innerHTML =
+    '<h4>Why you were in hospital</h4><p>Your heart was struggling to pump, and fluid built up in your body. The right tablets keep that fluid down.</p>'+
+    '<h4>Your tablets now</h4>'+
+    meds.map(function(m){ return '<div class="med"><div style="flex:1"><div class="pillname">'+m.name+'</div><div class="when">'+m.when+' — '+m.note+'</div></div><span class="tagm tag-'+m.tag+'">'+m.tagl+'</span></div>'; }).join('')+
+    '<h4>Every day</h4><p>Weigh yourself at the same time each morning and jot it down.</p>'+
+    '<div class="watch"><div class="wt">Call the ward or 111 if you notice</div><ul>'+
+      '<li>Weight up 2+ lb overnight, or 5 lb in a week</li>'+
+      '<li>More breathless, especially lying flat</li>'+
+      '<li>More swelling in ankles or legs</li>'+
+      '<li>Dizziness or feeling faint</li>'+
+    '</ul></div>'+
+    '<div class="note-gen">✦ Generated by Homeward from the discharge summary, then checked by the ward pharmacist.</div>';
+
+  /* ---------- CARE TEAM roster ---------- */
+  var roster=[
+    {id:'doreen', name:'Doreen Ellis, 82', dx:'Heart failure · Day 3', status:'urgent', reason:'Weight up 2.5kg over 3 days, increasing breathlessness — HF nurse visit arranged.', when:'34 min ago',
+      findings:[['urgent','Weight +2.5kg in 3 days'],['urgent','Breathless on minimal exertion'],['review','Ankle oedema increased']],
+      action:'Heart-failure nurse home visit today (booked 11:40).', transcript:'Reported climbing stairs left her "gasping". Taking all medication. Weight logged daily.'},
+    {id:'jean', name:'Jean Whitfield, 84', dx:'Hip fracture, post-op · Day 1', status:'review', reason:'Pain not controlled overnight; struggling to mobilise to the toilet.', when:'1 hr ago',
+      findings:[['review','Pain 7/10 overnight'],['review','Reduced mobility'],['stable','Wound looks clean']],
+      action:'GP to review analgesia today; physio referral flagged.', transcript:'Managing tablets. Daughter staying over. Worried about falling.'},
+    {id:'margaret', name:'Margaret Doyle, 78', dx:'Heart failure · Day 2', status:'pending', reason:'Day-2 check-in call not yet completed.', when:'scheduled',
+      findings:[], action:'', transcript:''},
+    {id:'raymond', name:'Raymond Okafor, 71', dx:'COPD exacerbation · Day 4', status:'stable', reason:'Breathing steady, inhaler technique good, no fever.', when:'2 hr ago',
+      findings:[['stable','No increased breathlessness'],['stable','Inhaler technique confirmed'],['stable','Finishing steroid course']],
+      action:'Routine day-7 call scheduled.', transcript:'Feels "much more himself". Walking to the shop again.'},
+    {id:'tomasz', name:'Tomasz Nowak, 66', dx:'Pneumonia · Day 6', status:'stable', reason:'Completed antibiotics, appetite back, no red flags.', when:'yesterday',
+      findings:[['stable','Afebrile, cough improving'],['stable','Antibiotics completed'],['stable','Eating and drinking well']],
+      action:'Discharge from Homeward follow-up after day-7 call.', transcript:'Grateful for the check-ins. No concerns.'}
+  ];
+
+  var STATUS={ urgent:{pill:'p-urgent',stripe:'s-urgent',rank:0,label:'Urgent'}, review:{pill:'p-review',stripe:'s-review',rank:1,label:'Needs review'}, stable:{pill:'p-stable',stripe:'s-stable',rank:2,label:'Stable'}, pending:{pill:'p-stable',stripe:'s-stable',rank:1.5,label:'Awaiting call'} };
+
+  function renderTeam(){
+    var order=roster.slice().sort(function(a,b){ return STATUS[a.status].rank - STATUS[b.status].rank; });
+    var u=roster.filter(function(p){return p.status==='urgent';}).length;
+    var a=roster.filter(function(p){return p.status==='review';}).length;
+    document.getElementById('stats').innerHTML=
+      stat(roster.length,'being followed','')+stat(u,'need a nurse now','u')+stat(a,'to review','a')+stat(roster.filter(function(p){return p.status==='stable';}).length,'stable','');
+    document.getElementById('roster').innerHTML = order.map(rowHTML).join('');
+    document.querySelectorAll('.prow').forEach(function(r){ r.addEventListener('click', function(){ openDrawer(r.dataset.id); }); });
+  }
+  function stat(n,l,c){ return '<div class="stat"><div class="n '+c+'">'+n+'</div><div class="l">'+l+'</div></div>'; }
+  function rowHTML(p){
+    var s=STATUS[p.status];
+    return '<button class="prow '+(p._new?'new':'')+'" data-id="'+p.id+'">'+
+      '<span class="stripe '+s.stripe+'"></span>'+
+      '<span class="pinfo"><span class="name">'+p.name+'</span><span class="reason">'+p.reason+'</span><span class="dx">'+p.dx+'</span></span>'+
+      '<span class="pill '+s.pill+'">'+s.label+'<span class="t">'+p.when+'</span></span>'+
+    '</button>';
+  }
+  function openDrawer(id){
+    var p=roster.filter(function(x){return x.id===id;})[0]; if(!p) return;
+    var s=STATUS[p.status];
+    var findings = p.findings.length ? p.findings.map(function(f){ var col=f[0]==='urgent'?'var(--urgent)':f[0]==='review'?'var(--review)':'var(--stable)'; return '<div class="finding"><span class="dot" style="background:'+col+'"></span><span>'+f[1]+'</span></div>'; }).join('') : '<div class="tline" style="color:var(--ink-3)">No call completed yet.</div>';
+    document.getElementById('drawer').innerHTML=
+      '<button class="closeX" id="dclose" aria-label="Close">×</button>'+
+      '<h3>'+p.name+'</h3><div class="dmeta">'+p.dx+' · '+STATUS[p.status].label.toUpperCase()+' · '+p.when+'</div>'+
+      (p.action?'<div class="action"><span class="lab">Suggested next step</span>'+p.action+'</div>':'')+
+      '<div class="section-t">What Homeward heard</div>'+findings+
+      (p.transcript?'<div class="section-t">Call notes</div><div class="tline">'+p.transcript+'</div>':'');
+    document.getElementById('drawer-bg').classList.add('open');
+    document.getElementById('dclose').addEventListener('click', closeDrawer);
+  }
+  function closeDrawer(){ document.getElementById('drawer-bg').classList.remove('open'); }
+  document.getElementById('drawer-bg').addEventListener('click', function(e){ if(e.target===this) closeDrawer(); });
+  renderTeam();
+
+  /* ---------- THE CALL engine ---------- */
+  var flags={ feelingWorse:false, missedMeds:false, missedDiuretic:false, medsConfused:false, swelling:'none', breathless:'none', weightUp:false };
+  var muted=false, timerInt, t0;
+
+  var GRAPH={
+    greet:{ say:["Hello — is that Margaret?","Lovely. It's Ada, the automated assistant from the Homeward team at St Mary's. A real nurse looks over everything I pick up. Is now an okay moment for a quick check-in, now you're home?"],
+      replies:[ ['Yes, go ahead','feeling'], ["I'm in the middle of something",'busy'] ] },
+    busy:{ say:["Of course, no trouble at all. I'll try again this evening. If anything worries you before then, ring the ward on the card in your folder, or call 111. Take care, Margaret."], end:'callback' },
+    feeling:{ say:["First — how are you feeling in yourself today, compared with when you came home?"],
+      replies:[ ['Better, thanks',function(){}, 'meds'], ['About the same',function(){}, 'meds'], ['Not as good, really',function(){flags.feelingWorse=true;}, 'meds'] ] },
+    meds:{ say:["You had a few tablet changes. The water tablet, furosemide, each morning — and a new one, ramipril, at night. How are you getting on with them?"],
+      replies:[ ['Taking them all',function(){}, 'swelling'], ["I've missed a couple",function(){flags.missedMeds=true;}, 'missed'], ["I'm a bit muddled by them",function(){flags.medsConfused=true;}, 'confused'] ] },
+    missed:{ say:["That's really common in the first week, and thank you for being honest. Which have you been missing — the morning water tablet, the night one, or both?"],
+      replies:[ ['The water tablet',function(){flags.missedDiuretic=true;}, 'swelling'], ['The night one',function(){}, 'swelling'], ['Both, some days',function(){flags.missedDiuretic=true;}, 'swelling'] ] },
+    confused:{ say:["No problem at all. I'll ask our pharmacist to give you a ring today and go through them slowly, one by one. Nothing to worry about."],
+      replies:[ ['Thank you, that would help',function(){}, 'swelling'] ] },
+    swelling:{ say:["Now a couple of things we watch closely after a heart admission. Have you noticed any more swelling in your ankles or legs than when you left hospital?"],
+      replies:[ ['No, about the same',function(){flags.swelling='none';}, 'breath'], ['A little more',function(){flags.swelling='mild';}, 'breath'], ['Quite a bit more',function(){flags.swelling='marked';}, 'breath'] ] },
+    breath:{ say:["And your breathing — are you any more short of breath than usual, especially lying flat at night?"],
+      replies:[ ['No, that’s fine',function(){flags.breathless='none';}, 'weight'], ['A little',function(){flags.breathless='mild';}, 'weight'], ['Yes, noticeably worse',function(){flags.breathless='worse';}, 'weight'] ] },
+    weight:{ say:["Last one — have you managed to weigh yourself? Any jump up, like two or three pounds since yesterday?"],
+      replies:[ ["Haven't weighed / no change",function(){flags.weightUp=false;}, 'outcome'], ["Yes, it’s up a bit",function(){flags.weightUp=true;}, 'outcome'] ] }
+  };
+
+  function computeOutcome(){
+    var f=flags;
+    var red = f.breathless==='worse' || f.swelling==='marked' || (f.missedDiuretic && f.swelling!=='none') || (f.swelling==='mild' && f.breathless==='mild' && f.weightUp) || (f.weightUp && f.breathless==='mild');
+    if(red) return 'red';
+    var amber = f.swelling==='mild'||f.breathless==='mild'||f.weightUp||f.missedMeds||f.medsConfused||f.feelingWorse;
+    return amber?'amber':'green';
+  }
+
+  var CLOSE={
+    red:{ say:["Thank you for telling me all of that, Margaret — you did exactly the right thing. Those signs together are worth looking at today. I'm going to ask one of our heart-failure nurses to call you within the hour, and please keep taking your water tablet as prescribed. Is the number ending four-one-two still the best one for you?","Someone will be in touch very soon. And if your breathing suddenly gets much worse, don't wait for us — call 999."] },
+    amber:{ say:["Thank you, Margaret. Nothing there is an emergency, but I'd like the team to keep a closer eye. I'll arrange for a nurse to check in with you tomorrow, and pass on the note about your tablets. Keep resting and drinking as normal. If you feel worse before then, ring the ward or 111."] },
+    green:{ say:["That all sounds really reassuring — you're doing everything right. I'll give you another ring in a few days. If anything changes, more breathless, more swelling, or dizzy, or you're just not sure, call the ward or 111 any time. Look after yourself, Margaret."] }
+  };
+
+  /* speech */
+  function speak(text){
+    if(muted || !('speechSynthesis' in window)) return;
+    try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(text); u.rate=.97; u.pitch=1.02; speechSynthesis.speak(u);
+      var w=document.getElementById('wave'); w.classList.add('on'); u.onend=function(){ w.classList.remove('on'); };
+    }catch(e){}
+  }
+
+  function renderNode(key){
+    var node=GRAPH[key]||CLOSE[key];
+    var wrap=document.getElementById('saidwrap');
+    wrap.innerHTML = node.say.map(function(s){ return '<div class="said">'+s+'</div>'; }).join('');
+    speak(node.say.join('  '));
+    var rep=document.getElementById('replies');
+    if(node.replies){
+      rep.innerHTML = node.replies.map(function(r,i){ return '<button class="chip" data-i="'+i+'">'+r[0]+'</button>'; }).join('')+'<div class="hint">tap Margaret’s reply</div>';
+      rep.querySelectorAll('.chip').forEach(function(b){
+        b.addEventListener('click', function(){
+          var r=node.replies[+b.dataset.i];
+          if(typeof r[1]==='function'){ r[1](); }
+          var next = (r.length===3)? r[2] : r[1];
+          go(next);
+        });
+      });
+    } else {
+      rep.innerHTML=''; // terminal
+    }
+  }
+
+  function go(key){
+    if(key==='outcome'){ var o=computeOutcome(); endCall(o); return; }
+    if(key==='busy'){ renderNode('busy'); setTimeout(function(){ endCall('callback'); }, muted?900:5200); return; }
+    if(CLOSE[key]){ renderNode(key); return; }
+    renderNode(key);
+  }
+
+  var OUT={
+    red:{cls:'o-red',lab:'Escalated to the team',h:'A nurse will call within the hour',p:'Ada flagged worsening heart-failure signs and arranged an urgent call-back. Margaret was advised to keep taking her diuretic and to call 999 if her breathing suddenly worsens.'},
+    amber:{cls:'o-amber',lab:'Flagged for review',h:'A nurse check-in booked for tomorrow',p:'Ada noted some early concerns and a medication issue, and scheduled a closer follow-up rather than waiting for the routine day-7 call.'},
+    green:{cls:'o-green',lab:'Checked in — all well',h:'Margaret is safe and on track',p:'No red flags today. Medications on track. Homeward will call again on day 7, and Margaret knows exactly when to call for help.'},
+    callback:{cls:'o-amber',lab:'Call-back requested',h:"We'll try Margaret again this evening",p:'Margaret was busy. Homeward will re-attempt the check-in later today and keep her in the follow-up list.'}
+  };
+
+  function endCall(outcome){
+    if('speechSynthesis' in window && !muted){ /* let closing line finish */ }
+    clearInterval(timerInt);
+    // small delay so the closing line can be read
+    var delay = (outcome==='callback')?0:(muted?300:0);
+    // update roster
+    var m=roster.filter(function(x){return x.id==='margaret';})[0];
+    if(outcome==='red'){ m.status='urgent'; m.reason='Worsening breathlessness with increased oedema'+(flags.missedDiuretic?'; missed furosemide doses':'')+' — urgent nurse call-back arranged.'; m.when='just now';
+      m.findings=[]; if(flags.breathless==='worse')m.findings.push(['urgent','Breathless, worse lying flat']); if(flags.swelling==='marked')m.findings.push(['urgent','Marked increase in leg swelling']); else if(flags.swelling==='mild')m.findings.push(['review','Ankle swelling a little worse']); if(flags.weightUp)m.findings.push(['review','Weight up since yesterday']); if(flags.missedDiuretic)m.findings.push(['urgent','Missing water tablet (furosemide)']); if(!m.findings.length)m.findings.push(['urgent','Combination of early decompensation signs']);
+      m.action='Heart-failure nurse to phone within 1 hour. Continue diuretic. 999 safety-net given.'; m.transcript='Ada detected a cluster of heart-failure warning signs during the day-2 call and escalated in real time.'; }
+    else if(outcome==='amber'){ m.status='review'; m.reason=(flags.medsConfused?'Muddled by new medicines':flags.missedMeds?'Missed some doses':'Early, mild concerns')+' — closer follow-up arranged.'; m.when='just now';
+      m.findings=[]; if(flags.feelingWorse)m.findings.push(['review','Feels not as good as at discharge']); if(flags.swelling==='mild')m.findings.push(['review','Slightly more ankle swelling']); if(flags.breathless==='mild')m.findings.push(['review','A little more breathless']); if(flags.weightUp)m.findings.push(['review','Weight up a little']); if(flags.missedMeds)m.findings.push(['review','Missed some medication doses']); if(flags.medsConfused)m.findings.push(['review','Confused about new medicines']); if(!m.findings.length)m.findings.push(['review','Minor concern noted']);
+      m.action='Nurse check-in tomorrow'+(flags.medsConfused||flags.missedMeds?'; pharmacist to review medicines':'')+'.'; m.transcript='Day-2 call completed. No emergency, but Ada brought the follow-up forward.'; }
+    else if(outcome==='green'){ m.status='stable'; m.reason='Day-2 check-in complete — no red flags, medications on track.'; m.when='just now';
+      m.findings=[['stable','No increased breathlessness'],['stable','No increased swelling'],['stable','Taking all medications'],['stable','Knows when to call for help']]; m.action='Routine day-7 call scheduled.'; m.transcript='Reassuring day-2 call. Margaret confident with her plan.'; }
+    else { m.status='pending'; m.reason='Busy on day-2 attempt — call-back requested for this evening.'; m.when='just now'; m.findings=[]; m.action='Re-attempt day-2 call this evening.'; m.transcript=''; }
+    m._new=true;
+    renderTeam();
+    document.getElementById('team-badge').hidden=false;
+
+    var info=OUT[outcome];
+    document.getElementById('activecall').hidden=true;
+    var ce=document.getElementById('callend'); ce.hidden=false;
+    ce.innerHTML=
+      '<div class="turnlabel">Call ended · '+fmt((Date.now()-t0)/1000)+'</div>'+
+      '<div class="outcome '+info.cls+'"><span class="lab">'+info.lab+'</span><h3>'+info.h+'</h3><p>'+info.p+'</p></div>'+
+      '<div class="sent"><span class="tick">✓</span> Structured summary sent to the care team board — no voicemail, no chasing.</div>'+
+      '<div style="display:flex; gap:10px; flex-wrap:wrap">'+
+        '<button class="btn" id="goteam">See the care team board →</button>'+
+        '<button class="btn ghost" id="again">Run the call again</button>'+
+      '</div>'+
+      '<p style="font-size:.78rem; color:var(--ink-3); margin-top:14px">Try it again and answer differently — mention more breathlessness, or a missed water tablet, and watch Ada escalate instead of reassure.</p>';
+    document.getElementById('goteam').addEventListener('click', function(){ setView('team'); });
+    document.getElementById('again').addEventListener('click', resetCall);
+  }
+
+  function fmt(s){ s=Math.max(0,Math.floor(s)); return ('0'+Math.floor(s/60)).slice(-2)+':'+('0'+(s%60)).slice(-2); }
+
+  function startTimer(){ t0=Date.now(); timerInt=setInterval(function(){ document.getElementById('timer').textContent=fmt((Date.now()-t0)/1000); },1000); }
+
+  function resetCall(){
+    flags={ feelingWorse:false, missedMeds:false, missedDiuretic:false, medsConfused:false, swelling:'none', breathless:'none', weightUp:false };
+    var m=roster.filter(function(x){return x.id==='margaret';})[0];
+    m.status='pending'; m.reason='Day-2 check-in call not yet completed.'; m.when='scheduled'; m.findings=[]; m.action=''; m.transcript=''; m._new=false; renderTeam();
+    if('speechSynthesis' in window) speechSynthesis.cancel();
+    document.getElementById('callend').hidden=true;
+    document.getElementById('activecall').hidden=true;
+    document.getElementById('precall').hidden=false;
+  }
+
+  document.getElementById('start-call').addEventListener('click', function(){
+    document.getElementById('precall').hidden=true;
+    document.getElementById('activecall').hidden=false;
+    startTimer();
+    renderNode('greet');
+  });
+  document.getElementById('hangup').addEventListener('click', function(){ endCall(computeOutcomeIfStarted()); });
+  function computeOutcomeIfStarted(){ // hang up early -> best guess from flags so far, defaulting to callback if nothing asked
+    if(flags.swelling==='none'&&flags.breathless==='none'&&!flags.weightUp&&!flags.missedMeds&&!flags.medsConfused&&!flags.feelingWorse) return 'callback';
+    return computeOutcome();
+  }
+  document.getElementById('mute').addEventListener('click', function(){
+    muted=!muted; this.textContent = muted?'🔇 Ada’s voice: off':'🔊 Ada’s voice: on';
+    if(muted && 'speechSynthesis' in window) speechSynthesis.cancel();
+  });
+})();
+</script>

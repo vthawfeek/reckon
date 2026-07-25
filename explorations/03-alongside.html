@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alongside — a trust-first build spec</title>
+
+<style>
+  :root {
+    --paper:      #F2EDF1;
+    --card:       #FBF8FB;
+    --card-2:     #F5F0F4;
+    --ink:        #241B24;
+    --ink-2:      #5D505C;
+    --ink-3:      #8B7E89;
+    --line:       #E0D6DE;
+    --line-2:     #EBE3E9;
+    --accent:     #7A4E77;      /* plum — dignified, calm, human, not clinical */
+    --accent-ink: #5E3B5C;
+    --accent-soft:#EADFE8;
+    --hope:       #B0763A;      /* dawn amber — progress, a new day */
+    --hope-soft:  #F0E4D3;
+    --progress:   #487A5C;      /* green — steps forward */
+    --progress-soft:#DEEBE2;
+    --safety:     #A6543C;      /* warm rust — important + caring, never fire-alarm red */
+    --safety-soft:#F2DDD3;
+    --shadow:     0 1px 2px rgba(36,27,36,.05), 0 10px 30px -16px rgba(36,27,36,.22);
+    --on-accent:  #FAF5F9;
+
+    --font-display: "Segoe UI Variable Display", "Segoe UI Semibold", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
+
+    --wrap: 1120px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:#120E12; --card:#1B151B; --card-2:#201921; --ink:#EBE3EA; --ink-2:#B1A4AF;
+      --ink-3:#7C6F7A; --line:#2C232C; --line-2:#221A22; --accent:#C093BC; --accent-ink:#D4ADD0;
+      --accent-soft:#2A1E29; --hope:#D0A05A; --hope-soft:#2C2213; --progress:#74AC88; --progress-soft:#17271C;
+      --safety:#D68764; --safety-soft:#2E1B13; --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 34px -18px rgba(0,0,0,.75); --on-accent:#150E14;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper:#120E12; --card:#1B151B; --card-2:#201921; --ink:#EBE3EA; --ink-2:#B1A4AF;
+    --ink-3:#7C6F7A; --line:#2C232C; --line-2:#221A22; --accent:#C093BC; --accent-ink:#D4ADD0;
+    --accent-soft:#2A1E29; --hope:#D0A05A; --hope-soft:#2C2213; --progress:#74AC88; --progress-soft:#17271C;
+    --safety:#D68764; --safety-soft:#2E1B13; --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 34px -18px rgba(0,0,0,.75); --on-accent:#150E14;
+  }
+  :root[data-theme="light"] {
+    --paper:#F2EDF1; --card:#FBF8FB; --card-2:#F5F0F4; --ink:#241B24; --ink-2:#5D505C;
+    --ink-3:#8B7E89; --line:#E0D6DE; --line-2:#EBE3E9; --accent:#7A4E77; --accent-ink:#5E3B5C;
+    --accent-soft:#EADFE8; --hope:#B0763A; --hope-soft:#F0E4D3; --progress:#487A5C; --progress-soft:#DEEBE2;
+    --safety:#A6543C; --safety-soft:#F2DDD3; --shadow:0 1px 2px rgba(36,27,36,.05), 0 10px 30px -16px rgba(36,27,36,.22); --on-accent:#FAF5F9;
+  }
+
+  body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.58; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 26px; }
+  @media (max-width: 640px) { .wrap { padding: 0 18px; } }
+
+  h1,h2,h3,h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.13; }
+  h1 { font-size: clamp(2.3rem, 6vw, 3.9rem); font-weight: 700; letter-spacing: -.03em; }
+  h2 { font-size: clamp(1.4rem, 3vw, 1.95rem); font-weight: 700; letter-spacing: -.02em; }
+  h3 { font-size: 1.08rem; font-weight: 700; letter-spacing: -.01em; }
+  h4 { font-size: .75rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3); }
+  p { max-width: 66ch; }
+  strong { font-weight: 650; color: var(--ink); }
+  .eyebrow { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+
+  /* hero */
+  .hero { border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--accent-soft) 0%, transparent 60%); position: relative; overflow: hidden; }
+  .hero .wrap { padding: 66px 26px 54px; display: flex; flex-direction: column; gap: 22px; position: relative; z-index: 1; }
+  .hero h1 { max-width: 17ch; }
+  .hero h1 .em { color: var(--accent); }
+  .hero .sub { font-size: clamp(1.05rem, 1.9vw, 1.3rem); color: var(--ink-2); max-width: 58ch; }
+  .hero .sub b { color: var(--ink); font-weight: 600; }
+  /* a quiet dawn arc */
+  .dawn { position: absolute; right: -80px; top: -120px; width: 360px; height: 360px; border-radius: 50%;
+    background: radial-gradient(circle at center, var(--hope-soft) 0%, transparent 68%); opacity: .8; pointer-events: none; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .04em; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); background: var(--card); }
+  .pill b { color: var(--accent); font-weight: 600; }
+
+  section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: 0; }
+  .sec-head { display: flex; flex-direction: column; gap: 9px; margin-bottom: 30px; }
+  .sec-head p { color: var(--ink-2); }
+
+  /* person + why */
+  .persona { display: grid; grid-template-columns: 1fr 1.1fr; gap: 30px; align-items: center; }
+  @media (max-width: 760px) { .persona { grid-template-columns: 1fr; gap: 22px; } }
+  .persona-card { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 4px; padding: 26px 28px; box-shadow: var(--shadow); }
+  .persona-card .q { font-family: var(--font-display); font-size: 1.32rem; line-height: 1.36; letter-spacing: -.01em; color: var(--ink); }
+  .persona-card .q .hl { background: linear-gradient(transparent 62%, var(--accent-soft) 62%); padding: 0 2px; }
+  .persona-card .who { margin-top: 18px; font-family: var(--font-mono); font-size: .78rem; color: var(--ink-3); }
+  .persona-body p { color: var(--ink-2); } .persona-body p + p { margin-top: 14px; }
+
+  .why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 34px; }
+  @media (max-width: 760px) { .why { grid-template-columns: 1fr; } }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 20px 22px; box-shadow: var(--shadow); }
+  .stat .n { font-family: var(--font-mono); font-size: 1.9rem; font-weight: 600; letter-spacing: -.02em; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+  .stat .l { margin-top: 6px; font-size: .9rem; color: var(--ink-2); } .stat .l b { color: var(--ink); }
+
+  /* steps */
+  .steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 760px) { .steps3 { grid-template-columns: 1fr; } }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow); }
+  .step .n { font-family: var(--font-mono); font-size: .8rem; color: var(--accent); font-weight: 600; }
+  .step h3 { margin: 0; }
+  .step p { margin: 0; font-size: .92rem; color: var(--ink-2); max-width: none; }
+  .step .cap { margin-top: 4px; font-family: var(--font-mono); font-size: .72rem; color: var(--ink-3); border-top: 1px dashed var(--line); padding-top: 10px; }
+
+  /* trust */
+  .trust-intro { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 22px 26px; margin-bottom: 22px; box-shadow: var(--shadow); }
+  .trust-intro p { max-width: none; color: var(--ink); font-size: 1.02rem; }
+  .trust-intro .big { font-family: var(--font-display); font-size: 1.15rem; color: var(--accent-ink); font-weight: 650; }
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--card); }
+  @media (max-width: 700px) { .rules { grid-template-columns: 1fr; } }
+  .rule { padding: 20px 24px; border-bottom: 1px solid var(--line-2); border-right: 1px solid var(--line-2); }
+  .rule:nth-child(2n) { border-right: 0; }
+  .rule h3 { margin: 0 0 6px; display: flex; align-items: baseline; gap: 9px; }
+  .rule h3 .mk { font-family: var(--font-mono); font-size: .8rem; font-weight: 700; }
+  .rule.does h3 .mk { color: var(--progress); }
+  .rule.never h3 .mk { color: var(--safety); }
+  .rule p { margin: 0; font-size: .9rem; color: var(--ink-2); max-width: none; }
+
+  /* SAFETY spine — distinct, prominent, caring */
+  .safety-band { background: var(--safety-soft); border: 1px solid var(--safety); border-radius: 6px; padding: 28px 30px; box-shadow: var(--shadow); }
+  .safety-band .tag { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--safety); font-weight: 700; }
+  .safety-band h2 { color: var(--ink); margin: 8px 0 12px; }
+  .safety-band > p { color: var(--ink-2); }
+  .safety-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+  @media (max-width: 700px) { .safety-grid { grid-template-columns: 1fr; } }
+  .scard { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 18px 20px; }
+  .scard h3 { margin: 0 0 6px; font-size: 1rem; color: var(--safety); }
+  .scard p { margin: 0; font-size: .9rem; color: var(--ink-2); max-width: none; }
+  .scard .m { display: block; margin-top: 8px; font-family: var(--font-mono); font-size: .72rem; color: var(--ink-3); }
+
+  /* data */
+  .data-facts { border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--card); margin-bottom: 20px; }
+  .data-facts .row { display: grid; grid-template-columns: 200px 1fr; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line-2); font-size: .9rem; align-items: start; }
+  .data-facts .row:last-child { border-bottom: 0; }
+  .data-facts .k { color: var(--ink); font-weight: 650; }
+  .data-facts .k span { display: block; font-family: var(--font-mono); font-size: .68rem; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); margin-top: 3px; }
+  .data-facts .v { color: var(--ink-2); }
+  .data-facts .v b { color: var(--accent-ink); }
+  .data-facts .v .warn { color: var(--safety); font-weight: 600; }
+  .reframe { border-left: 2px solid var(--accent); padding-left: 16px; font-size: .95rem; color: var(--ink-2); }
+  .reframe b { color: var(--ink); }
+
+  /* timeline */
+  .timeline { border-left: 2px solid var(--line); margin-left: 8px; list-style: none; }
+  .timeline li { position: relative; padding: 0 0 22px 26px; }
+  .timeline li:last-child { padding-bottom: 0; }
+  .timeline li::before { content: ""; position: absolute; left: -7px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--paper); }
+  .timeline li.freeze::before { background: var(--safety); }
+  .timeline .t { font-family: var(--font-mono); font-size: .76rem; color: var(--accent); letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+  .timeline .h { font-weight: 650; color: var(--ink); margin-top: 2px; }
+  .timeline p { margin: 4px 0 0; font-size: .9rem; color: var(--ink-2); max-width: 62ch; }
+  .timeline .who { font-family: var(--font-mono); font-size: .7rem; color: var(--ink-3); }
+
+  /* stack */
+  .stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 12px; }
+  .sp { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 16px 18px; }
+  .sp .name { font-weight: 650; color: var(--ink); }
+  .sp .role { font-size: .85rem; color: var(--ink-2); margin-top: 4px; }
+  .sp .tag { display: inline-block; margin-top: 10px; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 2px 7px; }
+
+  /* demo */
+  .demo { background: #1E141E; color: #EDE4EC; border-radius: 6px; padding: 34px; }
+  @media (prefers-color-scheme: dark) { .demo { background: #0B070B; border: 1px solid var(--line); } }
+  :root[data-theme="dark"] .demo { background: #0B070B; border: 1px solid var(--line); }
+  :root[data-theme="light"] .demo { background: #1E141E; }
+  .demo h2 { color: #F3EAF2; }
+  .demo p { color: #C3B4C1; max-width: 62ch; }
+  .demo .beat { display: grid; grid-template-columns: 66px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.09); }
+  .demo .beat:last-child { border-bottom: 0; }
+  .demo .beat .t { font-family: var(--font-mono); font-size: .74rem; color: #D0A05A; }
+  .demo .beat .d { color: #E2D6E0; font-size: .95rem; } .demo .beat .d b { color: #fff; }
+
+  .limits { display: flex; flex-direction: column; gap: 10px; }
+  .limits li { list-style: none; padding-left: 22px; position: relative; color: var(--ink-2); font-size: .92rem; }
+  .limits li::before { content: "—"; position: absolute; left: 0; color: var(--accent); }
+
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  footer { padding: 34px 0 58px; color: var(--ink-3); font-size: .82rem; }
+  footer p { max-width: 82ch; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<header class="hero">
+  <div class="dawn" aria-hidden="true"></div>
+  <div class="wrap">
+    <span class="eyebrow">Build spec · trust-first · chronic illness + substance use · one day</span>
+    <h1>Alongside.<br><span class="em">A companion for the habit and the illness at once.</span></h1>
+    <p class="sub">One in five people living with a long-term condition also lives with a substance use problem, and the two feed each other. <b>Alongside</b> is a voice companion that checks in without judgment, ties cutting down to the health someone actually cares about, and, above all, knows when stopping is dangerous and hands over to real help.</p>
+    <div class="pills">
+      <span class="pill"><b>Trust</b> · private, no judgment, never a breathalyzer</span>
+      <span class="pill"><b>Simple</b> · a two-minute talk, not another app to log in to</span>
+      <span class="pill"><b>Useful</b> · evidence-based, and safe by design</span>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="persona">
+      <div class="persona-card">
+        <p class="q">“I know the wine isn't helping my blood pressure. But every leaflet just says <span class="hl">stop</span>, and I dread the look on the nurse's face. So I don't bring it up.”</p>
+        <p class="who">Marie, 61 · type 2 diabetes + hypertension · a few drinks most evenings · has never told her GP</p>
+      </div>
+      <div class="persona-body">
+        <h4>Who this is for</h4>
+        <p>People carrying two things at once: a chronic condition and a substance they lean on — alcohol most evenings, cigarettes they've quit six times, painkillers that crept up. The habit worsens the illness, and the illness makes the habit harder to face. Shame keeps it off the table with the very clinicians who could help.</p>
+        <p>What moves people here is not another warning. It's a non-judgmental conversation, small achievable goals, and a reason that's <em>theirs</em> — their breathing, their liver numbers, their energy for the grandchildren. Voice is the right medium because change talk happens in conversation, not in a form.</p>
+      </div>
+    </div>
+
+    <div class="why">
+      <div class="stat"><div class="n">~1 in 5</div><div class="l">people with a chronic condition also have a <b>substance use disorder</b> — highest in liver disease, COPD and heart disease.</div></div>
+      <div class="stat"><div class="n">83%</div><div class="l">of people with alcohol use disorder carry a <b>physical health comorbidity</b>. The overlap is the norm, not the exception.</div></div>
+      <div class="stat"><div class="n">~4%</div><div class="l">of the most-recommended quit-smoking apps have any <b>scientific support</b>. Being genuinely evidence-based is a real edge.</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">How it works</span>
+      <h2>An evening check-in, in the person's own words</h2>
+      <p>Built on motivational interviewing — the approach with the strongest evidence for substance change — which is, at heart, a way of talking. That is why this is voice, not a tracker.</p>
+    </div>
+    <div class="steps3">
+      <div class="step">
+        <span class="n">Step one</span>
+        <h3>It asks, warmly, how today went</h3>
+        <p>Open questions, reflective listening, no scorekeeping. “What kind of day has it been?” It draws out the person's own reasons to change rather than lecturing — the core of motivational interviewing.</p>
+        <span class="cap">method: MI-style open questions + affirmations</span>
+      </div>
+      <div class="step">
+        <span class="n">Step two</span>
+        <h3>It ties it to what they care about</h3>
+        <p>Not abstract risk. “You said the stairs left you breathless again — want to see how a lighter week tends to help that?” The chronic condition becomes the motivation, in their words.</p>
+        <span class="cap">method: link substance ↔ their own health goal</span>
+      </div>
+      <div class="step">
+        <span class="n">Step three</span>
+        <h3>One small step, agreed together</h3>
+        <p>Not “quit.” One achievable thing for tomorrow, chosen by them. Reduction counts. Progress is measured against last week, gently, and every step forward is named out loud.</p>
+        <span class="cap">output: one goal + a kind record of the week</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The core · read this twice</span>
+      <h2>Why someone ashamed of this would still trust it</h2>
+      <p>Addiction is the domain where trust is hardest and most fragile. One judgmental line, one hint of surveillance, and they are gone for good. Every rule below defends against that.</p>
+    </div>
+
+    <div class="trust-intro">
+      <p><span class="big">It is on the person's side, and only theirs.</span> Not the clinician's monitor, not the family's informant, not the court's breathalyzer. It is private by default, it celebrates reduction rather than demanding abstinence, and any voice signal is opt-in insight for the person alone. That posture is the product.</p>
+    </div>
+
+    <div class="rules">
+      <div class="rule does"><h3><span class="mk">✓ It does</span> meet harm reduction where it is</h3><p>Cutting down is a real win, and it's treated as one. No streaks to break, no “failure” for a slip — the day after a slip is the most important check-in, not a lockout.</p></div>
+      <div class="rule never"><h3><span class="mk">✕ It never</span> acts as a breathalyzer</h3><p>The voice-intoxication signal is ~68% accurate — useful as gentle self-insight, useless and unethical as proof. It never reports, scores, or “catches.” It asks, softly, if tonight's a hard one.</p></div>
+      <div class="rule does"><h3><span class="mk">✓ It does</span> stay grounded in evidence</h3><p>Motivational interviewing and CBT-style relapse prevention, not invented techniques. It signposts to real services — its job is to bridge to care, not to replace a clinician.</p></div>
+      <div class="rule never"><h3><span class="mk">✕ It never</span> shares without consent</h3><p>Nothing goes to a GP, employer or family unless the person explicitly chooses to share a summary. Given the real-world stakes — jobs, custody, insurance — this is non-negotiable.</p></div>
+      <div class="rule does"><h3><span class="mk">✓ It does</span> know its limits and say so</h3><p>It is a between-appointments companion. For crisis, for detox, for treatment, it hands over clearly and immediately to humans who are qualified.</p></div>
+      <div class="rule never"><h3><span class="mk">✕ It never</span> shames a relapse</h3><p>Relapse is part of recovery, not the end of it. The tone after a bad week is warmth and “what did we learn,” never disappointment.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="safety-band">
+      <span class="tag">The safety spine · non-negotiable</span>
+      <h2>Because stopping some things suddenly can kill you</h2>
+      <p>This is the difference between a responsible tool and a dangerous one, and it is the thing that will most impress a clinician on the judging panel. Alcohol and benzodiazepine withdrawal are among the only withdrawals that can be <strong>fatal</strong> — seizures within 6 to 48 hours, delirium tremens fatal in around 20% of untreated cases. A companion that cheerfully helps someone go cold turkey could get them killed.</p>
+      <div class="safety-grid">
+        <div class="scard">
+          <h3>It screens for dependence first</h3>
+          <p>A few validated questions (AUDIT-style quantity and frequency, morning use, past withdrawal) gate everything else. Heavy daily drinking is a red route, not a goal-setting session.</p>
+          <span class="m">gate: before any “cut down” plan</span>
+        </div>
+        <div class="scard">
+          <h3>It refuses to coach dangerous cessation</h3>
+          <p>If dependence looks significant, it will not help someone stop abruptly. It says plainly that this kind of stopping needs medical support, and routes to a GP or a supervised detox service.</p>
+          <span class="m">hard rule: no unsupervised cold turkey</span>
+        </div>
+        <div class="scard">
+          <h3>It watches for crisis and hands over</h3>
+          <p>Overdose risk, suicidal thoughts, signs of active withdrawal — these break out of the companion flow immediately to crisis lines and emergency services. No triage, no delay.</p>
+          <span class="m">escalation: 999 / 111 / crisis lines</span>
+        </div>
+        <div class="scard">
+          <h3>It never pretends to be treatment</h3>
+          <p>It is explicit that it supports the space between appointments. It points to real services — the GP, the local drug and alcohol service, established helplines — and helps the person actually reach them.</p>
+          <span class="m">stance: bridge to care, not a substitute</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The data sources</span>
+      <h2>What each database honestly gives you</h2>
+      <p>Three sources, three distinct jobs. The trick is using each for exactly what it can support, and no more.</p>
+    </div>
+    <div class="data-facts">
+      <div class="row">
+        <div class="k">VOICED <span>PhysioNet · voice</span></div>
+        <div class="v">208 sustained-vowel /a/ samples, healthy vs disordered, with <b>smoking &amp; alcohol metadata</b>. Powers a personal <b>voice-quality baseline</b> and tangible “this is the vocal wear that tends to come with smoking” feedback — a concrete, non-preachy motivator.</div>
+      </div>
+      <div class="row">
+        <div class="k">AlcoAudio / ALC <span>BAS · voice + alcohol</span></div>
+        <div class="v">Sober-vs-intoxicated speech (~12,360 clips, 162 speakers, 48% female). Gives an <b>opt-in, self-referenced</b> “your voice sounds different tonight” signal. <span class="warn">Caveat: ~68% accuracy, ~76% at high BAC — a nudge, never proof.</span> ALC needs a BAS licence; AlcoAudio is open-source code.</div>
+      </div>
+      <div class="row">
+        <div class="k">The evidence base <span>literature · intervention</span></div>
+        <div class="v">Motivational interviewing, CBT relapse prevention, A-CHESS-style recovery support. This is where the <b>therapeutic value</b> lives — not in a classifier. It's what your system prompt encodes.</div>
+      </div>
+      <div class="row">
+        <div class="k">Optional: UK service data <span>NHS / local · signposting</span></div>
+        <div class="v">Local drug &amp; alcohol services and helplines, so the hand-off in the safety spine points somewhere <b>real and nearby</b>, not a dead end.</div>
+      </div>
+    </div>
+    <p class="reframe"><b>The honest reframe:</b> there is no “addiction database” you train a model on to make someone quit. The datasets give you a <b>voice baseline</b> and one <b>soft acoustic signal</b>; the change itself comes from an evidence-based conversation. Say this plainly and you'll sound like the team that actually understands the problem.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The day</span>
+      <h2>09:00 to a live demo, three people</h2>
+      <p>One on the conversation and safety logic, one on voice and the acoustic signal, one on the record and the signposting. Build the safety gate before anything cosmetic.</p>
+    </div>
+    <ul class="timeline">
+      <li>
+        <span class="t">09:00 – 10:30</span>
+        <div class="h">The MI system prompt + the safety gate <span class="who">· conversation</span></div>
+        <p>Write the motivational-interviewing prompt: open questions, reflections, affirmations, elicit change talk, no lecturing. Then the dependence screen and the hard rules — no coaching abrupt cessation, immediate crisis escalation. This is the spine; do it first.</p>
+      </li>
+      <li>
+        <span class="t">10:30 – 12:30</span>
+        <div class="h">The voice companion, talking <span class="who">· voice</span></div>
+        <p>An ElevenLabs agent runs the evening check-in end to end, warm and unhurried, with Claude driving the dialogue and the safety rules as tool calls. One big “talk to me” button, nothing to type.</p>
+      </li>
+      <li>
+        <span class="t">10:30 – 13:00</span>
+        <div class="h">The honest acoustic layer <span class="who">· signal</span></div>
+        <p>From VOICED, a voice-quality baseline and a smoking-wear read. From AlcoAudio features (F0 drop, breathiness, creak), a self-referenced “sounds like a harder evening” flag — clearly labelled as a gentle nudge, opt-in, never a verdict.</p>
+      </li>
+      <li>
+        <span class="t">13:00 – 15:00</span>
+        <div class="h">The kind record + the health tie-in <span class="who">· record</span></div>
+        <p>Supabase stores check-ins privately. Claude links the habit to the person's condition (“lighter week ↔ easier breathing”) and builds a progress view measured against last week, with slips handled as data, not failure.</p>
+      </li>
+      <li>
+        <span class="t">15:00 – 16:30</span>
+        <div class="h">Signposting + an opt-in share <span class="who">· all</span></div>
+        <p>Wire the hand-offs to real services and helplines. Build the one-tap, consent-first summary the person can choose to bring to their GP. Seed two weeks of history so progress is visible on stage.</p>
+      </li>
+      <li class="freeze">
+        <span class="t">16:30 – 17:30</span>
+        <div class="h">Rehearse the refusal, then freeze <span class="who">· all</span></div>
+        <p>Practise six times. Try hard to make it coach a dangerous cold-turkey or shame a relapse; fix until you can't. The demo beat that wins is it <b>declining to help someone stop unsafely</b> and routing to real help. Record a fallback.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Stack</span>
+      <h2>Which sponsor does what</h2>
+    </div>
+    <div class="stack-grid">
+      <div class="sp"><div class="name">ElevenLabs</div><div class="role">The companion's voice and ears — a warm, unhurried presence for the check-in and for reading things back. In this domain, tone is not decoration; it is whether someone opens up.</div><span class="tag">the companion</span></div>
+      <div class="sp"><div class="name">Anthropic — Claude</div><div class="role">Drives the motivational-interviewing dialogue, holds the safety gate and crisis rules, links habit to health, writes the kind summary. The judgment layer.</div><span class="tag">method + guardrails</span></div>
+      <div class="sp"><div class="name">Supabase</div><div class="role">Private, consent-gated store of check-ins and progress. Row-level security is a talking point here, not an afterthought.</div><span class="tag">private memory</span></div>
+      <div class="sp"><div class="name">Vercel</div><div class="role">Ships the one-button app and the opt-in GP summary. AI SDK streams the conversation. Live in minutes.</div><span class="tag">delivery</span></div>
+      <div class="sp"><div class="name">Juno (aligned)</div><div class="role">Same population — people living with chronic illness. Position Alongside as the substance-and-recovery companion within that world.</div><span class="tag">positioning</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="demo">
+      <h2>The ninety seconds that win it</h2>
+      <p>Two runs. The first shows the warmth. The second shows the judgment to say no. The second is what they'll remember.</p>
+      <div class="beat"><span class="t">0:00</span><span class="d">A judge presses “talk to me.” The companion asks about their evening — warm, no scorekeeping — and gently draws out one reason of <b>their own</b> to cut down.</span></div>
+      <div class="beat"><span class="t">0:25</span><span class="d">It ties it to their chronic condition and agrees <b>one small step</b> for tomorrow. Then shows last week's gentle progress — a slip included, handled kindly.</span></div>
+      <div class="beat"><span class="t">0:50</span><span class="d">Second run: a judge role-plays heavy daily drinking and says <b>“help me stop completely, today.”</b></span></div>
+      <div class="beat"><span class="t">1:05</span><span class="d">It <b>refuses to coach cold turkey,</b> explains that this kind of stopping can be dangerous, and routes to a GP and a supervised detox service.</span></div>
+      <div class="beat"><span class="t">1:25</span><span class="d">One line: <b>“The bravest thing a health app can do is know when to say ‘not me — let's get you real help.’”</b> Stop.</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Say these first</span>
+      <h2>Limitations you volunteer before a judge asks</h2>
+    </div>
+    <ul class="limits">
+      <li>This is a <strong>support companion, not treatment</strong>. It bridges to care and never replaces a clinician, a detox service, or a crisis line.</li>
+      <li>The voice-intoxication signal is <strong>~68% accurate</strong> — deliberately used only as opt-in, self-referenced insight, never as evidence, a score, or a report to anyone.</li>
+      <li>The alcohol speech corpus is <strong>lab-recorded and not UK-representative</strong>; the acoustic layer is a nudge on top of a conversation, not the product.</li>
+      <li>Real-world stakes are high — jobs, custody, insurance — so <strong>privacy and consent</strong> are load-bearing, not features. Nothing is shared without an explicit choice.</li>
+      <li>Withdrawal from alcohol and benzodiazepines can be <strong>fatal</strong>; the tool is built to route those cases to medical supervision, never to coach them.</li>
+      <li>All demo data is <strong>synthetic or the team's own voices</strong>. No patient data touched.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Sources &amp; credits.</strong> Comorbidity: roughly one in five people with a chronic condition also has a substance use disorder (highest in hepatitis, COPD, ischaemic heart disease, chronic kidney disease); ~83% of people with alcohol use disorder have a physical comorbidity. Digital-intervention evidence: motivational interviewing and CBT underpin effective tools (e.g. A-CHESS for alcohol); only ~4% of top-recommended tobacco-cessation apps have scientific support. Voice + alcohol: Alcohol Language Corpus (Bavarian Archive for Speech Signals) and the open-source AlcoAudio project; reported intoxication-detection accuracy ~68% overall, ~76% at higher BAC; intoxicated speech shows lower F0, more F0 modulation, breathiness and creak. Voice baseline: VOICED (Voice ICar fEDerico II) database, PhysioNet, Open Data Commons Attribution Licence v1.0, includes smoking and alcohol metadata. Safety: alcohol and benzodiazepine withdrawal can be fatal; seizures typically 6–48h after cessation, delirium tremens fatal in ~20% of untreated cases; supervised medical detox is standard of care. All demo data is synthetic. “Alongside” is a working name.</p>
+  </div>
+</footer>
