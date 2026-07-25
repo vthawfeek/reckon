@@ -1,6 +1,20 @@
 # Reckon
 
-**Find the care and benefits an older person is owed — by talking, not filling in forms.**
+### Find the care and benefits an older person is owed — and be told honestly when *not* to claim.
+
+**▶ Try it: https://vthawfeek.github.io/reckon/app/reckon.html** · 🎬 **[1-minute demo](#)** *(add link)* · 📊 [The evidence](docs/why-unclaimed.md) · 🗺️ [The plan](docs/plan.md)
+
+---
+
+Every benefits tool tells you to claim more. **Reckon is the only one that tells you when to stop.**
+
+- It **refuses to encourage a claim that would fail.** Attendance Allowance needs the care need to have lasted **6 months** — ask too early and you get a refusal, and a refusal is one of the documented reasons people never try again. Reckon says *"not yet, and here's the date to come back."*
+- It **warns you when claiming makes you poorer.** Carer's Allowance pays the carer **£86.45/week** — and usually stops the person being cared for receiving the **£86.05/week** severe disability amount in their Pension Credit. A net gain of **40p a week**, and negative once Council Tax Reduction goes. Straight from [GOV.UK](https://www.gov.uk/carers-allowance/effect-on-other-benefits). No other tool we found says this.
+- It **records the claims it got wrong.** One counter-fact we drafted ("Attendance Allowance doesn't affect care charges") turned out to be false. It's [in the repo](data/rules.json), marked `refuted`, with the corrected wording — rather than quietly deleted.
+
+Every rule carries a source, a date and a verification status in [`data/rules.json`](data/rules.json). Nothing not marked `verified` is shown to a user.
+
+---
 
 **£24.1 billion** of income-related benefits and social tariffs goes unclaimed across Great Britain every year — and because that figure excludes disability benefits, the true total is **likely to exceed £30 billion** ([Policy in Practice, 2025](https://policyinpractice.co.uk/wp-content/uploads/2025/09/MO25-24bnUnclaimed-PolicyinPractice-Sept25.pdf)). Older people carry a large share of it: **£5.2bn of Attendance Allowance** missed by **1.1 million pension-age households**, plus **£2.5bn of Pension Credit** and **£1.1bn of Housing Benefit** ([DWP official statistics, FYE 2024](https://www.gov.uk/government/statistics/income-related-benefits-estimates-of-take-up-financial-year-ending-2024)).
 
@@ -14,9 +28,23 @@ Full evidence and root-cause analysis: [`docs/why-unclaimed.md`](docs/why-unclai
 
 ## Live demo
 
-- **Run the app:** [`app/reckon.html`](app/reckon.html) — a single HTML file, open it in any modern browser (Chrome/Edge for voice input).
-- **Landing page:** [`index.html`](index.html) (this becomes the GitHub Pages site).
-- Interactive preview (Claude Artifact, may require access): https://claude.ai/code/artifact/7ec06e1d-7efc-4673-8a3e-4ebddf5475c2
+| | |
+|---|---|
+| **The app** | **https://vthawfeek.github.io/reckon/app/reckon.html** |
+| **Landing page** | https://vthawfeek.github.io/reckon/ |
+| **1-minute demo video** | *(add link)* |
+| **Run it locally** | Open [`app/reckon.html`](app/reckon.html) in any modern browser — one file, no build, no backend. Chrome or Edge for voice input. |
+
+Nothing is stored, sent or shared: the app has no backend, so every answer stays in the tab.
+Refresh and it's gone.
+
+**What to try in 60 seconds:** pick *My mum* → England → answer **Yes** to age, day help, night help, six months,
+memory condition, lives alone, 35 hours of care → press the big number. Then read the
+**Carer's Allowance** card, which is the bit that tells you *not* to do something.
+
+### Real users
+
+How we found people, what they said, and what it changed: [`docs/users.md`](docs/users.md).
 
 ---
 

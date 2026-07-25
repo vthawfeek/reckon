@@ -45,7 +45,8 @@
   .vtoggle{margin-left:auto; appearance:none; border:1px solid var(--line); background:var(--card); color:var(--ink-2); font-size:.76rem; border-radius:999px; padding:6px 12px; cursor:pointer; display:flex; align-items:center; gap:6px;}
   .vtoggle:hover{border-color:var(--brand); color:var(--brand-ink);}
 
-  .progress{height:5px; background:var(--line-2); border-radius:3px; overflow:hidden; margin:6px 2px 0;}
+  /* hidden (not removed) so showing it never shifts the layout */
+  .progress{height:5px; background:var(--line-2); border-radius:3px; overflow:hidden; margin:6px 2px 0; visibility:hidden;}
   .progress .bar{height:100%; background:var(--brand); width:0%; border-radius:3px; transition:width .35s ease;}
 
   .stage{flex:1; display:flex; flex-direction:column; padding:14px 0 26px;}
@@ -67,10 +68,11 @@
   .heronum{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:14px; padding:16px 20px; margin:2px 0 22px; box-shadow:var(--shadow);}
   .heronum .n{font-family:var(--font-d); font-weight:700; font-size:1.7rem; color:var(--gold); font-variant-numeric:tabular-nums;}
   .heronum .l{font-size:.9rem; color:var(--ink-2);}
-  .startspacer{flex:1;}
-  .trustrow{display:flex; flex-direction:column; gap:7px; margin-top:16px;}
-  .trustrow .t{font-size:.82rem; color:var(--ink-2); display:flex; gap:8px; align-items:center;}
+  .startspacer{flex:1; min-height:8px;}
+  .trustrow{display:flex; flex-direction:column; gap:9px; margin:0 0 20px;}
+  .trustrow .t{font-size:.86rem; color:var(--ink-2); display:flex; gap:9px; align-items:flex-start; line-height:1.4;}
   .trustrow .t b{color:var(--brand-ink);}
+  .startnote{font-size:.82rem; color:var(--ink-3); text-align:center; margin:12px 0 0;}
 
   /* one-question screen */
   .qtop{font-family:var(--font-m); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); margin-bottom:14px;}
@@ -93,13 +95,18 @@
   .opt:hover{border-color:var(--brand); background:var(--brand-soft);}
   .opt.small{font-size:.95rem; padding:13px;}
   .backlink{margin-top:16px; text-align:center;}
-  .backlink button{appearance:none; border:0; background:none; color:var(--ink-3); font-size:.85rem; cursor:pointer; text-decoration:underline; text-underline-offset:3px;}
+  /* generous target and readable contrast — this audience should never have to aim */
+  .backlink button{appearance:none; border:0; background:none; color:var(--ink-2); font-size:.95rem; cursor:pointer; text-decoration:underline; text-underline-offset:4px; padding:12px 18px; border-radius:10px;}
+  .backlink button:hover{color:var(--brand-ink); background:var(--card-2);}
+  .backlink button:focus-visible{outline:2px solid var(--brand); outline-offset:2px;}
 
   /* results */
   .resulthero{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 24px; box-shadow:var(--shadow); margin-bottom:6px;}
   .resulthero .big{font-family:var(--font-d); font-weight:700; font-size:clamp(1.4rem,4vw,1.85rem); letter-spacing:-.02em; line-height:1.2; text-wrap:balance;}
   .resulthero .big em{color:var(--gold); font-style:normal;}
   .cav{margin-top:10px; font-size:.8rem; color:var(--ink-3); display:inline-flex; gap:7px; align-items:center; background:var(--card-2); border:1px solid var(--line); border-radius:9px; padding:6px 11px;}
+  .cav.spaced{margin-top:14px;}
+  .goldnote{color:var(--gold); font-weight:600;}
 
   .cards{display:flex; flex-direction:column; gap:11px; margin:18px 0;}
   .ent{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:17px 19px; box-shadow:var(--shadow);}
@@ -120,7 +127,8 @@
   .guard h3{font-family:var(--font-d); font-size:.98rem; margin:0 0 9px; color:var(--brand-ink);}
   .guard ul{margin:0; padding-left:18px; font-size:.88rem; color:var(--ink-2);} .guard li{margin:6px 0;} .guard li b{color:var(--brand-ink);}
 
-  .datastamp{font-family:var(--font-m); font-size:.72rem; color:var(--ink-3); background:var(--card-2); border:1px solid var(--line); border-radius:10px; padding:11px 14px; display:flex; gap:9px; align-items:flex-start; margin-bottom:8px;}
+  /* plain language, not a monospace wall — this is reassurance, not machine output */
+  .datastamp{font-size:.8rem; line-height:1.5; color:var(--ink-2); background:var(--card-2); border:1px solid var(--line); border-radius:10px; padding:12px 15px; display:flex; gap:10px; align-items:flex-start; margin-bottom:8px;}
   .datastamp b{color:var(--brand-ink);}
   .datastamp .live{width:8px; height:8px; border-radius:50%; background:var(--yes); margin-top:5px; flex:none;}
 
@@ -191,6 +199,7 @@
   .vkey{display:flex; gap:16px; flex-wrap:wrap; margin-top:10px; font-size:.78rem; color:var(--ink-2);}
   .vkey span{display:flex; align-items:center; gap:6px;}
   .vkey i{width:12px; height:12px; border-radius:3px; display:inline-block;}
+  .vkey i.solid{background:var(--viz-fill);} .vkey i.soft{background:var(--viz-soft);}
 
   /* ordered plan */
   .plan{list-style:none; counter-reset:pl; margin:0; padding:0;}
@@ -242,20 +251,20 @@
     <!-- WELCOME -->
     <section class="view active" id="v-welcome">
       <h1>Find the care support your family is owed.</h1>
-      <p class="lead">Answer a few simple questions — by voice or tap — and Reckon works out what they can claim, explains the rule behind it, and helps you build the application in their own words.</p>
+      <p class="lead">A few plain questions — by voice or tap. Reckon works out what they can claim and shows the official rule behind every answer.</p>
       <div class="heronum">
         <div class="n">£5.2&nbsp;billion</div>
-        <div class="l">of Attendance Allowance is missed by <b>1.1 million</b> pension-age households. Asked why, <b>about two-thirds said they assumed they wouldn't qualify</b> — only 2% blamed the form.</div>
+        <div class="l">of Attendance Allowance goes unclaimed. Asked why, <b>two-thirds said they assumed they wouldn't qualify</b> — only 2% blamed the form.</div>
       </div>
-      <p style="font-size:.88rem;">Most people who miss out are not defeated by paperwork. They rule themselves out — usually because they own their home, have some savings, or feel they manage. <strong>None of those stop an Attendance Allowance claim: it ignores savings and income entirely.</strong></p>
       <div class="startspacer"></div>
       <div class="trustrow">
+        <span class="t">💡 <b>Owning a home or having savings</b> doesn't stop the main one</span>
         <span class="t">🎙️ <b>Just talk</b> — or tap, whatever's easier</span>
         <span class="t">📖 <b>Every answer</b> shows the official rule behind it</span>
         <span class="t">🔒 Nothing is shared, sold, or stored</span>
       </div>
-      <div style="height:16px"></div>
       <button class="btn" id="start">Start</button>
+      <p class="startnote">Takes about 3 minutes. You can go back at any point, and “I don't know” is always a safe answer.</p>
     </section>
 
     <!-- QUESTION (reused) -->
@@ -371,7 +380,12 @@
   });
   document.getElementById('restart').addEventListener('click', function(){ facts={}; step=-1; renderStep(); });
 
-  function view(id){ document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active', v.id==='v-'+id);}); window.scrollTo({top:0,behavior:'smooth'}); }
+  function view(id){
+    document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active', v.id==='v-'+id);});
+    // the bar only means something while there are questions left to answer
+    var pg=document.querySelector('.progress'); if(pg) pg.style.visibility = (id==='q') ? 'visible' : 'hidden';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
   function setBar(){
     var asked=askedList(), pos=asked.indexOf(step), total=asked.length+1;
     var done = step===-1 ? 0 : (pos<0 ? 0 : pos+1);
@@ -669,8 +683,8 @@
       }
     });
     s+='</svg>';
-    var key='<div class="vkey"><span><i style="background:var(--viz-fill)"></i>The amount we can defend</span>'+
-      (hi>lo?'<span><i style="background:var(--viz-soft)"></i>Possible, but not yet established</span>':'')+'</div>';
+    var key='<div class="vkey"><span><i class="solid"></i>The amount we can defend</span>'+
+      (hi>lo?'<span><i class="soft"></i>Possible, but not yet established</span>':'')+'</div>';
     return '<div class="viz"><h4>What is being missed</h4><p class="vsub">A year of Attendance Allowance, at the lower rate and at the higher rate.</p>'+s+key+'</div>';
   }
   // square at the baseline, 4px rounded at the top (the data end)
@@ -736,7 +750,7 @@
         (sub?'<div class="per">'+sub+'</div>':'')+
         '<div class="go"><span class="chev">›</span> Tap to see how this was worked out, and the evidence for it</div>'+
       '</button>'+
-      '<span class="cav" style="margin-top:12px">⚠︎ An expectation based on current '+RATES.meta.taxYear+' rates, not a benefits decision.</span>';
+      '<span class="cav spaced">⚠︎ An expectation based on current '+RATES.meta.taxYear+' rates, not a benefits decision.</span>';
 
     /* ---- the detail, built once, shown on press ---- */
     det.innerHTML = buildDetail(r, range);
@@ -936,7 +950,7 @@
 
     document.getElementById('modal').innerHTML=
       '<div class="mh"><h2>Attendance Allowance — your draft</h2><button class="closeX" id="lclose" aria-label="Close">×</button></div>'+
-      '<div class="msub">Structured the way assessors read it, in the first person — <strong>'+(high?'covering day and night needs, which is what separates the two rates':'built around concrete daily detail')+'</strong>. The <span style="color:var(--gold); font-weight:600;">gold blanks are yours to fill</span>: Reckon will not invent an example on your behalf.</div>'+
+      '<div class="msub">Structured the way assessors read it, in the first person — <strong>'+(high?'covering day and night needs, which is what separates the two rates':'built around concrete daily detail')+'</strong>. The <span class="goldnote">gold blanks are yours to fill</span>: Reckon will not invent an example on your behalf.</div>'+
       '<div class="doc" id="doc">'+para.map(function(x){return '<h4>'+x.h+'</h4><p>'+x.p+'</p>'+(x.g?'<div class="guide">'+x.g+'</div>':'');}).join('')+'</div>'+
       '<div class="warnbox"><b>⚠ Why the blanks are not filled in for you.</b> This form is a legal declaration. A claim built on invented detail — even plausible, well-meant detail — can be treated as a false statement and can end in a demand for the money back. Reckon states only what you told it. The rest has to be true, and only you know it.</div>'+
       '<div class="editnote">✎ Fill the blanks, then read it aloud once. If a sentence is not true, cut it. Reckon never submits anything for you.</div>'+
