@@ -10,8 +10,7 @@ A wrong rate is worse than a stale one. So the pipeline is deliberately **not** 
 silent auto-updater:
 
 1. **`data/rates.json` is the single source of truth.** Every figure carries its
-   value, `effectiveFrom` date and official `source` URL. The app reads from it and
-   never hardcodes a rate.
+   value, `effectiveFrom` date and official `source` URL.
 2. **A scheduled job proposes changes.** [`.github/workflows/update-rates.yml`](../.github/workflows/update-rates.yml)
    runs monthly (and again just after the April uprating). It calls
    [`scripts/check-rates.mjs`](../scripts/check-rates.mjs), which compares the file
@@ -22,6 +21,25 @@ silent auto-updater:
    unchecked.
 4. **The UI shows the "verified" date**, so the app can never quietly quote an
    out-of-date amount.
+
+## What is actually built today
+
+Two honest caveats, because a page about staying accurate should not itself
+overstate:
+
+- **The fetch step is a scaffold.** `fetchOfficialRates()` in
+  [`scripts/check-rates.mjs`](../scripts/check-rates.mjs) returns `null`, so the
+  workflow currently runs, finds nothing to compare, and proposes nothing. The
+  comparison, PR and human-verification machinery around it is real and wired up;
+  the GOV.UK parsing is the missing piece. Until it lands, **figures are updated by
+  hand.**
+- **The prototype embeds a mirror, it does not read the file.** The app is
+  deliberately one HTML file you can open from disk, and a browser blocks
+  `fetch()` of a local JSON file under `file://`. So [`app/reckon.html`](../app/reckon.html)
+  carries a copy of the figures. Two copies of a money figure is a genuine risk, so
+  the rule is: **change `data/rates.json` first, then make the mirror match it
+  exactly.** Serving the app over HTTP and reading the JSON directly is tracked in
+  [`plan.md`](plan.md).
 
 ## What still needs a human beyond rates
 

@@ -80,7 +80,7 @@
   <div class="wrap">
     <nav>
       <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 27V15a7 7 0 0 1 14 0v12" fill="none" stroke="var(--brand)" stroke-width="2.3" stroke-linecap="round"/><circle cx="16" cy="10" r="4.4" fill="none" stroke="var(--brand)" stroke-width="2.3"/><circle cx="16" cy="20" r="3" fill="var(--gold)"/></svg>
-      <span class="brandname">Claim<span>wise</span></span>
+      <span class="brandname">Reck<span>on</span></span>
       <span class="sp"></span>
       <a href="app/reckon.html">Launch app</a>
       <a href="README.md">README</a>
@@ -89,14 +89,14 @@
 
   <header class="hero"><div class="wrap">
     <h1>The care and money your family is owed, without the maze.</h1>
-    <p>Answer a few plain questions — by voice or tap — and Reckon works out what an older person can claim, explains the official rule behind every answer, and drafts the hard forms for you.</p>
+    <p>Most people who miss out never believed they qualified in the first place. Reckon answers that first — then works out what an older person can actually claim, explains the official rule behind every answer, and helps you build the application in their own words.</p>
     <div class="cta">
       <a class="btn" href="app/reckon.html">Launch the app →</a>
       <a class="btn ghost" href="#journey">See how we got here</a>
     </div>
     <div class="stat">
-      <div class="n">£5.5&nbsp;billion</div>
-      <div class="l">is left unclaimed by older people every year — because the forms defeat them, not because they don't qualify. Over 1.1&nbsp;million households miss Attendance Allowance alone.</div>
+      <div class="n">£5.2&nbsp;billion</div>
+      <div class="l">of Attendance Allowance is missed by <strong>1.1&nbsp;million</strong> pension-age households every year. When DWP asked non-claimants why, <strong>about two-thirds said they assumed they wouldn't qualify</strong> — only 2% blamed the form. <a href="docs/why-unclaimed.md">The evidence →</a></div>
     </div>
   </div></header>
 
@@ -105,16 +105,16 @@
     <h2>Three steps, one at a time</h2>
     <p class="lead">Designed for older and stressed users: one big question per screen, read aloud, answered by voice or tap.</p>
     <div class="steps">
-      <div class="step"><div class="k">01</div><h3>Tell it about them</h3><p>Age, what they struggle with, who helps and how often. Speak or tap — messy is fine.</p></div>
-      <div class="step"><div class="k">02</div><h3>See what they're owed</h3><p>Attendance Allowance, the missed Council Tax disregard, Pension Credit, Carer's Allowance — each with the rule behind it.</p></div>
-      <div class="step"><div class="k">03</div><h3>Get the form drafted</h3><p>A first-person Attendance Allowance narrative in the language assessors look for. You review, edit and submit it.</p></div>
+      <div class="step"><div class="k">01</div><h3>Tell it about them</h3><p>Age, what they struggle with, who helps and how often. Speak or tap — messy is fine, and "I don't know" is always a safe answer.</p></div>
+      <div class="step"><div class="k">02</div><h3>See what they're owed</h3><p>Attendance Allowance, the missed Council Tax disregard, Pension Credit, Carer's Allowance — each with the rule behind it, and each with how sure Reckon actually is.</p></div>
+      <div class="step"><div class="k">03</div><h3>Build the application</h3><p>A first-person Attendance Allowance draft, structured the way assessors read it — built only from what you told us, with the gaps marked for you to fill.</p></div>
     </div>
   </div></section>
 
   <section id="data"><div class="wrap">
     <div class="eyebrow">Real data, kept current</div>
     <h2>It never quotes a stale figure</h2>
-    <p class="lead">Rates change every April. Reckon reads them from a dated, sourced data layer (<code>data/rates.json</code>); a scheduled job checks GOV.UK monthly and opens a pull request when a figure moves — verified by a human before it ships.</p>
+    <p class="lead">Rates change every April. Every figure lives in a dated, sourced data layer (<code>data/rates.json</code>) with its effective date and official source URL. A scheduled job is wired to compare it against GOV.UK monthly and open a pull request when a figure moves — proposed by machine, verified by a human, never merged on trust. <strong>Prototype status:</strong> the fetch step in <code>scripts/check-rates.mjs</code> is still a scaffold, so today the figures are updated by hand.</p>
     <table class="rates">
       <thead><tr><th>Entitlement</th><th>2026/27 rate</th><th>Source</th></tr></thead>
       <tbody>

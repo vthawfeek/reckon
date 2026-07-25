@@ -1,0 +1,287 @@
+{
+  "meta": {
+    "purpose": "Source of truth for the RULES Reckon asserts, as data/rates.json is for the figures. Every rule carries its statement, official source URL, verification date and a status. Nothing may be shown to a user unless status is 'verified'. See docs/plan.md sections 6 and 14.",
+    "verified": "2026-07-25",
+    "verifiedBy": "primary-source check against GOV.UK; secondary sources named where GOV.UK is silent or incomplete",
+    "taxYear": "2026/27",
+    "statusValues": {
+      "verified": "Confirmed against a primary source quoted in this file. Safe to assert to a user with the citation.",
+      "partial": "Core of the rule confirmed, but a named part of it is still unconfirmed. Assert only the confirmed part.",
+      "refuted": "Checked and found to be FALSE as previously drafted. Must not be asserted. Replacement wording given.",
+      "unverified": "Not yet checked. Must not be asserted."
+    },
+    "warning": "GOV.UK's public-facing pages are written for claimants, not advisers, and in at least one case here (the Pension Credit severe disability addition) they state an entitlement WITHOUT its disqualifying conditions. Do not treat a claimant-facing GOV.UK page as complete. Check the adviser/technical guidance before asserting a rule."
+  },
+
+  "attendanceAllowance": {
+    "id": "AA",
+    "status": "verified",
+    "meansTested": false,
+    "meansTestedStatement": "Attendance Allowance is not means-tested - what you earn or how much you have in savings will not affect what you get.",
+    "rates": {
+      "lowerWeekly": 76.70,
+      "lowerTest": "Frequent help or constant supervision during the day, or supervision at night",
+      "higherWeekly": 114.60,
+      "higherTest": "Help or supervision throughout both day and night, or a medical professional has said you're nearing the end of life"
+    },
+    "qualifyingPeriod": {
+      "months": 6,
+      "statement": "you have needed that help for at least 6 months",
+      "exception": "Different rules apply if you are nearing the end of life - the award can be faster and at the higher rate.",
+      "productNote": "GAP: Reckon does not currently ask how long help has been needed. Someone helped for 2 months would be told 'likely eligible' and refused. This must become a question before any encouragement to apply."
+    },
+    "needNotReceipt": {
+      "status": "partial",
+      "statement": "The eligibility test is stated as 'your disability or health condition is severe enough for you to need help caring for yourself or someone to supervise you' - framed as need, not as help actually received.",
+      "caveat": "GOV.UK's eligibility page does NOT explicitly say 'you can claim even if nobody is currently helping you'. The need-not-receipt principle is well established in guidance and case law but is not quotable from this page. Assert it as 'the test is the help you need' and do not attribute the stronger 'even if no one helps you' wording to GOV.UK.",
+      "source": "https://www.gov.uk/attendance-allowance/eligibility"
+    },
+    "dateOfClaim": {
+      "status": "verified",
+      "byPhone": "your claim will start on the date of your call (if you return the form within 6 weeks)",
+      "online": "your claim will start on the date you make your claim",
+      "byPost": "your claim will start on the date the Department for Work and Pensions (DWP) receives it",
+      "productNote": "Money-bearing deadline. Ringing for the form first protects the date; the 6-week return window must appear in the action plan with a reminder.",
+      "source": "https://www.gov.uk/attendance-allowance/how-to-claim"
+    },
+    "effectOnOtherBenefits": {
+      "status": "verified",
+      "statement": "You could get extra Pension Credit, Housing Benefit or Council Tax Reduction if you get Attendance Allowance - check with the helpline or office dealing with your benefit.",
+      "productNote": "This is the AA -> Pension Credit interaction confirmed from the AA side. It is the single most valuable sequencing fact in the product.",
+      "source": "https://www.gov.uk/attendance-allowance/what-youll-get"
+    },
+    "source": "https://www.gov.uk/attendance-allowance/what-youll-get"
+  },
+
+  "pensionCredit": {
+    "id": "PC",
+    "status": "verified",
+    "guarantee": {
+      "singleWeekly": 238.00,
+      "coupleWeekly": 363.25
+    },
+    "capital": {
+      "status": "verified",
+      "upperLimit": null,
+      "upperLimitStatement": "There is NO upper capital limit for Pension Credit. Capital does not disqualify.",
+      "disregard": 10000,
+      "deemedIncomeStatement": "If you have £10,000 or less in savings and investments this will not affect your Pension Credit. If you have more than £10,000, every £500 over £10,000 counts as £1 income a week.",
+      "technicalWording": "£1 a week for each £500 or part of £500 over that amount",
+      "overturnUse": "Defeats the 'I've got savings' belief. There is no cut-off - savings produce a deemed income, they do not bar a claim.",
+      "source": "https://www.gov.uk/pension-credit/eligibility"
+    },
+    "homeDisregard": {
+      "status": "verified",
+      "statement": "The value of the home (property, garage and outbuildings) is ignored unless any part of the property could be reasonably sold off separately",
+      "overturnUse": "Defeats the 'I own my home' belief - the single most common self-exclusion reason.",
+      "source": "https://www.gov.uk/government/publications/pension-credit-technical-guidance/a-detailed-guide-to-pension-credit-for-advisers-and-others"
+    },
+    "severeDisabilityAddition": {
+      "status": "verified",
+      "singleWeekly": 86.05,
+      "coupleHigherWeekly": 172.10,
+      "coupleLowerWeekly": 86.05,
+      "conditionsSingle": "they live alone (except in certain specific circumstances), they get a qualifying disability benefit, and no-one is paid Carer's Allowance, or in Scotland, Carer Support Payment, or the Carer Element in Universal Credit for looking after them",
+      "conditionsCouple": "they both get a qualifying disability benefit, no-one else lives with them (except in certain specific circumstances), and no-one is paid Carer's Allowance, or in Scotland, Carer Support Payment, or the Carer Element in Universal Credit for looking after either of them",
+      "livingAloneTreatment": "A person is still treated as living alone if the person they live with is registered blind, or gets Attendance Allowance, PIP daily living (any rate), or the middle or higher rate of the DLA care component.",
+      "qualifyingBenefits": [
+        "Attendance Allowance",
+        "DLA care component (middle or highest rate)",
+        "PIP daily living component",
+        "Armed Forces Independence Payment",
+        "Adult Disability Payment daily living component",
+        "Pension Age Disability Payment",
+        "Scottish Adult DLA care component (middle or highest rate)"
+      ],
+      "criticalNote": "GOV.UK's claimant-facing page https://www.gov.uk/pension-credit/what-youll-get lists the £86.05 addition and its qualifying benefits but does NOT state the live-alone condition or the Carer's Allowance disqualification. A tool built from that page alone would tell people they qualify when they do not, and would miss the Carer's Allowance trap entirely.",
+      "source": "https://www.gov.uk/government/publications/pension-credit-technical-guidance/a-detailed-guide-to-pension-credit-for-advisers-and-others"
+    },
+    "carerAddition": {
+      "status": "verified",
+      "weekly": 48.15,
+      "conditions": "Receiving Carer's Allowance or Carer Support Payment, or having claimed Carer's Allowance but not being paid it because of the overlapping benefit rule.",
+      "source": "https://www.gov.uk/pension-credit/what-youll-get"
+    },
+    "savingsCredit": {
+      "status": "verified",
+      "singleMaxWeekly": 17.96,
+      "coupleMaxWeekly": 20.10,
+      "condition": "You reached State Pension age before 6 April 2016",
+      "andCondition": "you saved some money for retirement, for example a personal or workplace pension",
+      "productNote": "Only relevant to people who reached State Pension age before 6 April 2016 - i.e. broadly those born before roughly 1951/1954. Do not offer it to newer pensioners.",
+      "source": "https://www.gov.uk/pension-credit/what-youll-get"
+    },
+    "eligibilityBasics": {
+      "statement": "You must live in England, Scotland or Wales and have reached State Pension age to qualify for Pension Credit.",
+      "note": "Northern Ireland is administered separately - Reckon must not apply these rules to NI.",
+      "source": "https://www.gov.uk/pension-credit/eligibility"
+    }
+  },
+
+  "carersAllowance": {
+    "id": "CA",
+    "status": "verified",
+    "weekly": 86.45,
+    "earningsLimitWeekly": 204,
+    "earningsStatement": "your earnings are £204 or less a week after tax, National Insurance and expenses",
+    "hoursPerWeek": 35,
+    "statePensionOverlap": {
+      "status": "verified",
+      "statement": "If your pension is £86.45 a week or more, you will not get a Carer's Allowance payment.",
+      "partialPayment": "If the State Pension is below £86.45/week, Carer's Allowance tops it up to that amount.",
+      "note": "This is the overlapping benefit rule. The correct fallback when it bites is Carer's Credit."
+    },
+    "qualifyingBenefitsOfCaredForPerson": [
+      "PIP daily living component",
+      "DLA care component (middle or highest rate)",
+      "Scottish Adult DLA care component (middle or highest rate)",
+      "Attendance Allowance",
+      "Pension Age Disability Payment",
+      "Constant Attendance Allowance (at specified rates, with Industrial Injuries or War Disablement Pension)",
+      "Armed Forces Independence Payment",
+      "Child Disability Payment care component (middle or highest rate)",
+      "Adult Disability Payment daily living component (standard or enhanced)"
+    ],
+    "HIGH_HARM_INTERACTION": {
+      "status": "verified",
+      "severity": "highest in product",
+      "statement": "When you get Carer's Allowance, the person you care for will usually stop getting: a severe disability premium paid with their benefits [or] an extra amount for severe disability paid with Pension Credit.",
+      "alsoStatement": "They might also stop getting reduced Council Tax.",
+      "arithmetic": "Carer's Allowance is £86.45/week to the carer. The Pension Credit severe disability addition it displaces is £86.05/week to the cared-for person. Where the cared-for person was receiving that addition, the transaction is worth about £0.40/week to the two of them combined - and can be NET NEGATIVE once a lost Council Tax Reduction is counted.",
+      "whenItBites": "Only where the cared-for person is actually receiving the severe disability addition (or a severe disability premium), which requires them to live alone (or be treated as such) and to have nobody already paid Carer's Allowance for them. If they live with the carer, they were probably not getting it anyway.",
+      "productRule": "Reckon must NEVER recommend Carer's Allowance from a single card without checking whether the cared-for person receives the severe disability addition or premium. Where it is unknown, the recommendation must be 'do not claim until this is checked', with a route to an adviser.",
+      "source": "https://www.gov.uk/carers-allowance/effect-on-other-benefits"
+    },
+    "source": "https://www.gov.uk/carers-allowance/eligibility"
+  },
+
+  "carersCredit": {
+    "id": "CC",
+    "status": "verified",
+    "whatItIs": "A National Insurance credit that helps with gaps in your National Insurance record. It is not a cash payment.",
+    "age": "aged 16 or over and under State Pension age",
+    "hoursPerWeek": 20,
+    "hoursStatement": "looking after one or more people for at least 20 hours a week",
+    "criticalDistinction": "20 hours, NOT the 35 hours required for Carer's Allowance. A carer who fails the Carer's Allowance hours test, or who is blocked by the State Pension overlapping rule, may still get Carer's Credit. Reckon's question set currently asks only about 35 hours and therefore cannot detect this group.",
+    "careCertificateRoute": "If the person you're caring for does not get one of these benefits, you may still be able to get Carer's Credit. When you apply, fill in the 'Care Certificate' part of the application form and get a health or social care professional to sign it.",
+    "qualifyingBenefitsOfCaredForPerson": [
+      "DLA care component (middle or highest rate)",
+      "Scottish Adult DLA care component (middle or highest rate)",
+      "Attendance Allowance",
+      "Constant Attendance Allowance",
+      "PIP daily living part",
+      "Armed Forces Independence Payment",
+      "Child Disability Payment care component (middle or highest rate)",
+      "Adult Disability Payment daily living component (standard or enhanced)",
+      "Pension Age Disability Payment"
+    ],
+    "note": "Carers who do not qualify for Carer's Allowance or Carer Support Payment may qualify for Carer's Credit.",
+    "unresolved": "Whether Carer's Credit is awarded automatically to people already receiving Carer's Allowance is not stated on either page checked. Do not assert either way.",
+    "source": "https://www.gov.uk/carers-credit/eligibility"
+  },
+
+  "councilTaxSevereMentalImpairment": {
+    "id": "CT-SMI",
+    "status": "partial",
+    "ageRequirement": {
+      "status": "verified",
+      "finding": "NONE. No age requirement applies.",
+      "productNote": "Confirms the Phase 0 change removing the pension-age gate was correct. A working-age person with a learning disability on PIP daily living can qualify."
+    },
+    "definition": "a severe impairment of intelligence and social functioning which appears to be permanent",
+    "certification": "a certificate confirming this impairment from a registered medical practitioner. This is usually the person's GP or consultant",
+    "qualifyingConditionsCommonlyMet": [
+      "Dementia (including Alzheimer's)",
+      "Parkinson's disease",
+      "Stroke",
+      "Learning disability"
+    ],
+    "qualifyingBenefits": {
+      "status": "partial",
+      "confirmedSubset": [
+        "Attendance Allowance",
+        "Universal Credit including the limited capability for work element",
+        "PIP daily living component (either rate)"
+      ],
+      "caveat": "This is the list given by the Alzheimer's Society. The full statutory list in the Council Tax (Discount Disregards) Order 1992 is longer and includes further qualifying benefits (for example DLA care component at the middle or highest rate, and several incapacity-related benefits). MUST be completed from the statutory instrument before Reckon tells anyone they do or do not hold a qualifying benefit."
+    },
+    "effect": {
+      "livesAlone": "Full exemption - no payment is due (Class U exemption).",
+      "livesWithOneOtherAdult": "The person is disregarded; the property is not exempt, and the remaining adult gets the 25% single person's discount."
+    },
+    "backdating": {
+      "england": {
+        "status": "verified",
+        "finding": "Varies by council. Some backdate to April 1993 where eligibility ran that far; others cap at a maximum of six years from the date of requesting it.",
+        "productNote": "Per-council discretion. Reckon must tell the user to ask explicitly and in writing, and must not promise a period."
+      },
+      "wales": {
+        "status": "verified",
+        "finding": "Backdating for those with a severe mental impairment is standard across all local authorities. It can be backdated to the date of diagnosis."
+      },
+      "scotland": {
+        "status": "unverified",
+        "finding": "Not covered by the source checked. Must not be asserted."
+      }
+    },
+    "WALES_CHANGE_2026": {
+      "status": "verified",
+      "finding": "From April 2026 in Wales the disregard is renamed 'Significant cognitive impairment' (SCI), with the medical test being 'a severe and permanent mental condition or neurological change that impacts on the brain's ability to function'.",
+      "productNote": "Reckon must use the Welsh terminology and test for Welsh postcodes from April 2026. Using 'severe mental impairment' in Wales is now out of date."
+    },
+    "source": "https://www.alzheimers.org.uk/get-support/legal-financial/discounts-disregards-exemptions-council-tax"
+  },
+
+  "mandatoryReconsideration": {
+    "id": "MR",
+    "status": "verified",
+    "deadline": "You usually need to ask for mandatory reconsideration within one month of the date of the decision.",
+    "lateRequests": "Accepted with a good reason, for example if you've been in hospital or had a bereavement.",
+    "absoluteLimit": "Not stated on the page checked.",
+    "productNote": "Money-bearing deadline. Any case where a decision has been received must surface this within one month, with a reminder.",
+    "source": "https://www.gov.uk/mandatory-reconsideration"
+  },
+
+  "careCharging": {
+    "id": "CHARGE",
+    "status": "refuted",
+    "REFUTED_CLAIM": "An earlier draft of the Overturn table in docs/plan.md stated that Attendance Allowance 'does not affect what the council charges for care'. That is FALSE and must not be used.",
+    "correctPosition": {
+      "nonResidentialCare": "A local authority CAN take Attendance Allowance into account as income when calculating what you pay towards care and support at home.",
+      "disabilityRelatedExpenditure": "Where a council counts Attendance Allowance, DLA care component or PIP daily living as income, it must disregard disability-related expenditure - regular extra costs arising from the disability, such as specialist equipment, a cleaner or a gardener.",
+      "minimumIncomeGuarantee2026_27": {
+        "singlePensionCreditAgeWeekly": 241.45,
+        "singleAged25ToBelowPensionCreditAgeWeekly": 120.40,
+        "note": "The MIG is the income a person must be left with after charges."
+      },
+      "claimingItIsStillUsuallyRight": "Attendance Allowance is not means-tested, and GOV.UK confirms an award can INCREASE Pension Credit, Housing Benefit and Council Tax Reduction. The charging interaction only arises where the council already arranges and charges for care."
+    },
+    "approvedOverturnWording": "Attendance Allowance is not means-tested and is not a hand-out from a fixed pot - claiming it takes nothing from anyone else, and it can increase Pension Credit, Housing Benefit and Council Tax Reduction. One honest caveat: if the council already arranges and charges for care at home, it can count Attendance Allowance as income in that assessment - though it must also allow for disability-related costs. Worth having checked if that applies.",
+    "sources": [
+      "https://www.gov.uk/government/publications/social-care-charging-for-local-authorities-2026-to-2027/social-care-charging-for-care-and-support-2026-to-2027-local-authority-circular",
+      "https://www.ageuk.org.uk/information-advice/care/paying-for-care/financial-assessment/"
+    ]
+  },
+
+  "nationCoverage": {
+    "note": "Reckon now asks which nation the person lives in. What is actually verified differs sharply by nation, and the app must keep saying so rather than implying UK-wide authority.",
+    "england": "Benefit rules verified. Care Act 2014 cited for the needs assessment. NHS Continuing Healthcare process verified in outline.",
+    "wales": "Benefit rules verified (reserved). Council Tax disregard renamed Significant Cognitive Impairment from April 2026 with a different medical test - handled. Social care statute NOT verified; equivalent of CHC is 'Continuing NHS Healthcare' - process not verified.",
+    "scotland": "Benefit rules verified (reserved), though several Scottish replacements exist (Carer Support Payment, Pension Age Disability Payment, Adult Disability Payment) and are NOT yet modelled. SMI backdating position unknown. Equivalent of CHC is 'Hospital Based Complex Clinical Care' - process not verified.",
+    "northernIreland": "OUT OF SCOPE and handled as such. Separate social security administration; domestic rates instead of Council Tax. The app suppresses Pension Credit and the Council Tax disregard, and shows a leading caveat.",
+    "SCOTLAND_GAP": "Carer Support Payment has replaced Carer's Allowance for most people in Scotland, and Pension Age Disability Payment is replacing Attendance Allowance. Reckon currently shows the England/Wales names and rates to Scottish users. This is the largest known correctness gap in the product and should be closed before any Scottish distribution."
+  },
+
+  "openItems": [
+    "CT-SMI: complete the qualifying-benefit list from the Council Tax (Discount Disregards) Order 1992.",
+    "CT-SMI: establish the Scotland backdating position.",
+    "SCOTLAND: model Carer Support Payment, Pension Age Disability Payment and Adult Disability Payment rather than showing the England/Wales equivalents.",
+    "NATIONS: verify the social care assessment statute for Wales, Scotland and Northern Ireland (the Care Act 2014 is England-only and is currently the only one cited).",
+    "NATIONS: verify the Continuing Healthcare equivalent and process outside England.",
+    "NI: verify Attendance Allowance administration via nidirect, and the domestic rates disability reduction scheme, if Northern Ireland is ever brought into scope.",
+    "AA: find a citable primary source for 'you can claim even if nobody currently helps you' (the need-not-receipt principle) rather than relying on the eligibility page's framing.",
+    "Carer's Credit: establish whether it is awarded automatically alongside Carer's Allowance.",
+    "Care charging: confirm from the Care and Support (Charging and Assessment of Resources) Regulations 2014 / Annex C of the Care Act statutory guidance rather than from council policies, and establish whether the 25% disability-benefit disregard seen in some council policies is statutory or local practice.",
+    "Residential care: confirm the rule that AA stops after 4 weeks in local-authority-funded permanent residential care."
+  ]
+}

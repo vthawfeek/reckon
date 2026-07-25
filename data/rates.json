@@ -10,8 +10,10 @@
   "attendanceAllowance": {
     "lowerWeekly": 76.70,
     "higherWeekly": 114.60,
+    "qualifyingPeriodMonths": 6,
     "effectiveFrom": "2026-04-07",
     "meansTested": false,
+    "qualifyingPeriodNote": "The help must have been needed for at least 6 months, with an exception for people nearing the end of life. See data/rules.json.",
     "source": "https://www.gov.uk/attendance-allowance/what-youll-get"
   },
   "carersAllowance": {
@@ -24,9 +26,15 @@
   "pensionCredit": {
     "singleGuaranteeWeekly": 238.00,
     "coupleGuaranteeWeekly": 363.25,
+    "severeDisabilityAdditionWeekly": 86.05,
+    "severeDisabilityAdditionCoupleHigherWeekly": 172.10,
+    "carerAdditionWeekly": 48.15,
+    "savingsCreditMaxSingleWeekly": 17.96,
+    "savingsCreditMaxCoupleWeekly": 20.10,
     "effectiveFrom": "2026-04-07",
     "meansTested": true,
     "note": "Gateway benefit: even a small award unlocks Council Tax help, a free TV licence at 75+, and cost-of-living support.",
+    "severeDisabilityAdditionNote": "Conditions are NOT on the claimant-facing GOV.UK page: the person must live alone (with exceptions), get a qualifying disability benefit, and have NOBODY paid Carer's Allowance for them. See data/rules.json.",
     "source": "https://www.gov.uk/pension-credit/what-youll-get"
   },
   "thresholds": {
