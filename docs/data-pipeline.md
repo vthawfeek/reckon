@@ -1,6 +1,6 @@
 # Keeping the figures current
 
-Claimwise gives people numbers that affect their money, so the numbers have to be
+Reckon gives people numbers that affect their money, so the numbers have to be
 right **and** current. UK benefit rates are uprated every April (in line with the
 previous September's CPI). Here is how the project stays honest about that.
 

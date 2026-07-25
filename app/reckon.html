@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claimwise — find the care support you're owed</title>
+<title>Reckon — find the care support you're owed</title>
 
 <style>
   :root{
@@ -159,7 +159,7 @@
     <!-- WELCOME -->
     <section class="view active" id="v-welcome">
       <h1>Find the care support your family is owed.</h1>
-      <p class="lead">Answer a few simple questions — by voice or tap — and Claimwise works out what they can claim, explains why, and drafts the hard forms for you.</p>
+      <p class="lead">Answer a few simple questions — by voice or tap — and Reckon works out what they can claim, explains why, and drafts the hard forms for you.</p>
       <div class="heronum">
         <div class="n">£5.5&nbsp;billion</div>
         <div class="l">goes unclaimed by older people each year — <b>because the forms defeat them</b>, not because they don't qualify.</div>
@@ -216,7 +216,7 @@
   };
 
   document.getElementById('foot').innerHTML =
-    '<b>Prototype.</b> Reasoning and the drafted form run on a real rules engine over a made-up case; in the live service an AI reads your speech and cites live GOV.UK / council rules. Figures are current <b>'+RATES.meta.taxYear+'</b> rates and are guidance, not a benefits decision. Claimwise sells nothing and takes no referral fees.';
+    '<b>Prototype.</b> Reasoning and the drafted form run on a real rules engine over a made-up case; in the live service an AI reads your speech and cites live GOV.UK / council rules. Figures are current <b>'+RATES.meta.taxYear+'</b> rates and are guidance, not a benefits decision. Reckon sells nothing and takes no referral fees.';
 
   /* ===== voice ===== */
   var Rec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -271,7 +271,7 @@
     if(step===-1){
       top.textContent='Who are we checking for?';
       qt.textContent='Who are we checking for?';
-      qh.textContent='So Claimwise can talk about the right person.';
+      qh.textContent='So Reckon can talk about the right person.';
       mic.style.display='none';
       opts.className='opts';
       opts.innerHTML=[['mum','My mum'],['dad','My dad'],['partner','My partner'],['self','Myself'],['other','Someone else']].map(function(r){
@@ -386,10 +386,10 @@
     var cards='<div class="cards">'+r.out.map(function(e){
       return '<div class="ent"><div class="ehead"><h3>'+e.title+'</h3>'+(e.amt?'<span class="amt">'+e.amt+'</span>':'')+'<span class="pill p-'+e.pill+'">'+e.pillt+'</span></div>'+
         '<p class="reason">'+e.reason+'</p>'+(e.miss?'<span class="miss">↯ '+e.miss+'</span>':'')+
-        '<details><summary>Why Claimwise says this</summary><div class="why">'+e.why+'<span class="src">'+e.src+'</span></div></details>'+
+        '<details><summary>Why Reckon says this</summary><div class="why">'+e.why+'<span class="src">'+e.src+'</span></div></details>'+
         (e.draft?'<div class="cta"><button class="btn gold" data-draft="1">✍ Draft the application for me →</button></div>':'')+'</div>';
     }).join('')+'</div>';
-    var guard='<div class="guard"><h3>How Claimwise stays honest</h3><ul>'+
+    var guard='<div class="guard"><h3>How Reckon stays honest</h3><ul>'+
       '<li><b>It shows its working.</b> Every answer names the official rule, so you or an adviser can check it.</li>'+
       '<li><b>It flags what it isn’t sure of</b> as “worth checking”, and never states a figure as a decision.</li>'+
       '<li><b>It sells nothing</b> — no care-home or adviser referral fees.</li>'+
@@ -410,7 +410,7 @@
       '<div class="mh"><h2>Attendance Allowance — drafted for you</h2><button class="closeX" id="lclose" aria-label="Close">×</button></div>'+
       '<div class="msub">Written in the first person, in the language assessors look for — <strong>'+(high?'day and night needs, framed for the higher rate':'concrete daily detail')+'</strong>. This is the part a form can’t do for you.</div>'+
       '<div class="doc" id="doc">'+para.map(function(x){return '<h4>'+x.h+'</h4><p>'+x.p+'</p>';}).join('')+'</div>'+
-      '<div class="editnote">✎ A draft in your words. Read it, correct anything, add real examples — then it goes on the form. Claimwise never submits anything for you.</div>'+
+      '<div class="editnote">✎ A draft in your words. Read it, correct anything, add real examples — then it goes on the form. Reckon never submits anything for you.</div>'+
       '<div class="mact"><button class="btn" id="copydoc">Copy the draft</button><button class="btn ghost" id="lclose2">Close</button></div>';
     document.getElementById('modal-bg').classList.add('open');
     document.getElementById('lclose').addEventListener('click', closeLetter);

@@ -4,7 +4,7 @@
     "taxYear": "2026/27",
     "verified": "2026-04-07",
     "nextReview": "2027-04",
-    "note": "Source of truth for all monetary figures used by Claimwise. The app must read from this file and never hardcode a rate. Updated via .github/workflows/update-rates.yml (proposed automatically, merged by a human).",
+    "note": "Source of truth for all monetary figures used by Reckon. The app must read from this file and never hardcode a rate. Updated via .github/workflows/update-rates.yml (proposed automatically, merged by a human).",
     "primarySource": "https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027"
   },
   "attendanceAllowance": {
