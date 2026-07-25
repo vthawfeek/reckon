@@ -146,6 +146,84 @@
   footer{font-size:.72rem; color:var(--ink-3); line-height:1.5; border-top:1px solid var(--line-2); padding:14px 2px 26px;}
   footer b{color:var(--ink-2);}
   @media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important;}}
+
+  /* ===== the reveal: the answer as one big number you press ===== */
+  .bigamount{appearance:none; cursor:pointer; width:100%; text-align:left; background:var(--card); border:2px solid var(--gold); border-radius:20px; padding:26px 24px; box-shadow:var(--shadow); transition:transform .1s, background .15s; display:block;}
+  .bigamount:hover{background:var(--gold-soft);} .bigamount:active{transform:translateY(1px);}
+  .bigamount:focus-visible{outline:3px solid var(--brand); outline-offset:3px;}
+  .bigamount .cap{font-size:.9rem; color:var(--ink-2); margin-bottom:6px;}
+  /* hero figure: same sans as everything else, proportional figures, one per view */
+  .bigamount .fig{font-family:var(--font-d); font-weight:700; font-size:clamp(2.9rem,12vw,4rem); line-height:1; letter-spacing:-.03em; color:var(--gold); font-variant-numeric:proportional-nums;}
+  .bigamount .per{font-family:var(--font-d); font-size:1.1rem; color:var(--ink-2); font-weight:650;}
+  .bigamount .go{margin-top:14px; font-size:.92rem; font-weight:650; color:var(--brand-ink); display:flex; align-items:center; gap:7px;}
+  .bigamount .go .chev{transition:transform .2s;}
+  .bigamount[aria-expanded="true"] .go .chev{transform:rotate(90deg);}
+  .bigamount.plain{border-color:var(--line);} .bigamount.plain .fig{font-size:clamp(1.5rem,6vw,2rem); color:var(--ink);}
+
+  #detail[hidden]{display:none;}
+  .detailhead{font-family:var(--font-d); font-weight:700; font-size:1.15rem; margin:26px 0 4px; letter-spacing:-.01em;}
+  .detailsub{font-size:.86rem; color:var(--ink-3); margin:0 0 12px;}
+
+  /* answers + breakdown tables */
+  .tbl{width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:.88rem;}
+  .tbl th{text-align:left; background:var(--card-2); font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); padding:9px 13px; font-weight:700;}
+  .tbl td{padding:10px 13px; border-top:1px solid var(--line-2); color:var(--ink-2); vertical-align:top;}
+  .tbl td.q{color:var(--ink);} .tbl td.a{font-weight:650; color:var(--ink); white-space:nowrap;}
+  .tbl td.num{font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:650; color:var(--ink);}
+
+  /* evidence shown beside the claim, not hidden behind a toggle */
+  .ev{margin-top:10px; border-left:3px solid var(--brand); background:var(--card-2); border-radius:0 10px 10px 0; padding:11px 14px;}
+  .ev .evh{font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; color:var(--brand-ink); font-weight:700; margin-bottom:5px;}
+  .ev .evb{font-size:.84rem; color:var(--ink-2); line-height:1.55;}
+  .ev .evs{display:block; margin-top:7px; font-family:var(--font-m); font-size:.7rem; color:var(--ink-3);}
+
+  /* ===== charts (tokens validated against this app's card surfaces) ===== */
+  .viz{--viz-fill:#2C6250; --viz-soft:#6FAF95; --viz-surface:#FCFAF5; --viz-grid:#E4DECF; --viz-axis:#C9C2B0; --viz-ink:#23271F; --viz-mut:#888D7C;}
+  @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz{--viz-fill:#5FAD92; --viz-soft:#35705C; --viz-surface:#1A1D16; --viz-grid:#2A2E22; --viz-axis:#3A3F31; --viz-ink:#EAEDE0; --viz-mut:#767B6A;}}
+  :root[data-theme="dark"] .viz{--viz-fill:#5FAD92; --viz-soft:#35705C; --viz-surface:#1A1D16; --viz-grid:#2A2E22; --viz-axis:#3A3F31; --viz-ink:#EAEDE0; --viz-mut:#767B6A;}
+  :root[data-theme="light"] .viz{--viz-fill:#2C6250; --viz-soft:#6FAF95; --viz-surface:#FCFAF5; --viz-grid:#E4DECF; --viz-axis:#C9C2B0; --viz-ink:#23271F; --viz-mut:#888D7C;}
+  .viz{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px 12px; margin:12px 0;}
+  .viz h4{font-family:var(--font-d); font-size:.95rem; margin:0 0 2px; color:var(--ink);}
+  .viz .vsub{font-size:.79rem; color:var(--ink-3); margin:0 0 10px;}
+  .viz svg{display:block; width:100%; height:auto; overflow:visible;}
+  .viz .vlabel{font-size:11px; fill:var(--viz-mut);}
+  .viz .vval{font-size:12px; font-weight:650; fill:var(--viz-ink);}
+  .vkey{display:flex; gap:16px; flex-wrap:wrap; margin-top:10px; font-size:.78rem; color:var(--ink-2);}
+  .vkey span{display:flex; align-items:center; gap:6px;}
+  .vkey i{width:12px; height:12px; border-radius:3px; display:inline-block;}
+
+  /* ordered plan */
+  .plan{list-style:none; counter-reset:pl; margin:0; padding:0;}
+  .plan li{counter-increment:pl; position:relative; padding:0 0 0 42px; margin:0 0 16px;}
+  .plan li::before{content:counter(pl); position:absolute; left:0; top:0; width:28px; height:28px; border-radius:50%; background:var(--brand-soft); color:var(--brand-ink); font-family:var(--font-d); font-weight:700; font-size:.85rem; display:flex; align-items:center; justify-content:center;}
+  .plan .pt{font-family:var(--font-d); font-weight:650; font-size:.98rem; color:var(--ink); line-height:1.35; display:flex; gap:9px; align-items:baseline; flex-wrap:wrap;}
+  .plan .pd{font-size:.68rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; background:var(--gold-soft); color:var(--gold); border-radius:999px; padding:3px 9px; white-space:nowrap;}
+  .plan .pb{font-size:.86rem; color:var(--ink-2); margin-top:4px; line-height:1.55;}
+
+  /* ===== printable report ===== */
+  #printarea{display:none;}
+  .rep{max-width:760px; margin:0 auto;}
+  .rep-head{border-bottom:2px solid var(--brand); padding-bottom:14px; margin-bottom:18px;}
+  .rep-brand{font-family:var(--font-d); font-weight:800; color:var(--brand-ink); font-size:1.05rem; letter-spacing:-.01em;}
+  .rep h1{font-family:var(--font-d); font-size:1.7rem; margin:8px 0 6px; letter-spacing:-.02em;}
+  .rep h2{font-family:var(--font-d); font-size:1.12rem; margin:26px 0 8px; letter-spacing:-.01em; color:var(--brand-ink);}
+  .rep-meta{font-size:.8rem; color:var(--ink-3); margin:0; font-family:var(--font-m);}
+  .rep-hero{background:var(--card); border:1px solid var(--line); border-left:5px solid var(--gold); border-radius:14px; padding:20px 22px; margin:16px 0;}
+  .rep-hero .cap{font-size:.86rem; color:var(--ink-2);}
+  .rep-hero .fig{font-family:var(--font-d); font-weight:700; font-size:2.6rem; line-height:1.05; color:var(--gold); font-variant-numeric:proportional-nums;}
+  .rep-hero.plain .fig{font-size:1.4rem; color:var(--ink);}
+  .rep-hero .per{font-size:1rem; color:var(--ink-2);}
+  .rep-note{font-size:.78rem; color:var(--ink-3); margin:8px 0 0;}
+  .rep-foot{margin-top:28px; padding-top:14px; border-top:1px solid var(--line); font-size:.76rem; color:var(--ink-3); line-height:1.55;}
+  .rep-actions{display:flex; gap:10px; flex-wrap:wrap; margin:18px 0 4px;}
+  .rep-actions .btn{width:auto; flex:1; min-width:150px; font-size:.95rem; padding:14px 18px;}
+  @media print{
+    body{background:#fff;}
+    .frame, .modal-bg{display:none !important;}
+    #printarea{display:block !important;}
+    .viz, .ent, .tbl, .ev{break-inside:avoid;}
+    a{text-decoration:none; color:inherit;}
+  }
 </style>
 
 <div class="frame">
@@ -197,7 +275,8 @@
 
     <!-- RESULTS -->
     <section class="view" id="v-results">
-      <div id="results-body"></div>
+      <div id="reveal"></div>
+      <div id="detail" hidden></div>
       <div class="backlink"><button id="restart">Start again</button></div>
     </section>
   </div>
@@ -206,6 +285,7 @@
 </div>
 
 <div class="modal-bg" id="modal-bg"><div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Drafted application"></div></div>
+<div id="printarea"></div>
 
 <script>
 (function(){
@@ -274,7 +354,7 @@
     {key:'onlyPension',ask:function(){return 'Is '+S.poss+' income mainly just the State Pension?';}, help:'A low income may mean Pension Credit — a gateway to lots of other help.'}
   ];
 
-  var facts={}, step=-1; // -1 = relationship
+  var facts={}, step=-1, relLabel=''; // -1 = relationship
 
   /* Navigation skips questions whose `when` does not pass, in both directions, so a
      conditional question can never be reached by pressing Back. */
@@ -313,7 +393,7 @@
       opts.innerHTML=[['mum','My mum'],['dad','My dad'],['partner','My partner'],['self','Myself'],['other','Someone else']].map(function(r){
         return '<button class="opt small" data-rel="'+r[0]+'">'+r[1]+'</button>';
       }).join('');
-      opts.querySelectorAll('.opt').forEach(function(b){ b.addEventListener('click', function(){ S=SUBJECTS[b.dataset.rel]; step = shouldAsk(0) ? 0 : nextAsked(0); renderStep(); }); });
+      opts.querySelectorAll('.opt').forEach(function(b){ b.addEventListener('click', function(){ S=SUBJECTS[b.dataset.rel]; relLabel=b.textContent; step = shouldAsk(0) ? 0 : nextAsked(0); renderStep(); }); });
       speak('Who are we checking for?');
       return;
     }
@@ -386,7 +466,13 @@
   function is(k){ return facts[k]==='yes'; }
   function notNo(k){ return facts[k]==='yes' || facts[k]==='notsure'; }
   function yr(w){ return Math.round(w*52); }
-  function gbp(n){ return '£'+n.toLocaleString('en-GB'); }
+  // Whole pounds print bare (£3,988); anything with pence keeps both digits, so a
+  // weekly rate never renders as "£76.7" and look like a typo in a money figure.
+  function gbp(n){
+    var whole = Math.abs(n - Math.round(n)) < 1e-9;
+    return '£'+n.toLocaleString('en-GB', whole ? {maximumFractionDigits:0}
+                                                : {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
 
   function computeEntitlements(){
     var out=[], solid=0, aa=RATES.attendanceAllowance;
@@ -408,6 +494,7 @@
           reason:'The help is needed — but Attendance Allowance normally requires that the need has lasted <strong>at least 6 months</strong>. Applying before then is refused, so the right move is to wait, and to start recording what help is needed from today.',
           why:'GOV.UK states the condition as “you have needed that help for at least 6 months”. There is one important exception: if a medical professional has said the person is nearing the end of life, they can claim straight away and at the higher rate. Start a dated note now of what help is needed each day — when the six months is up, that record is exactly the evidence the form asks for, and it is what decides which of the two rates is awarded.',
           src:'Source: GOV.UK — Attendance Allowance eligibility (rules verified '+RATES.meta.rulesVerified+')',
+          lo:0, hi:yr(aa.higherWeekly), later:true,
           miss:'Do not apply yet. A refusal now is one of the things that stops people claiming later, when they would have won.', draft:false});
       } else {
       if(definite && !unsure6) solid += yr(aa.lowerWeekly);
@@ -421,6 +508,7 @@
           : 'Over State Pension age — but you weren’t sure whether help or supervision is actually needed, and that is the fact this whole entitlement turns on. Worth establishing, because it is <strong>not means-tested</strong>: savings, income and owning a home are all ignored.',
         why:'There are two rates. The lower rate ('+gbp(aa.lowerWeekly)+'/week) is for “frequent help or constant supervision during the day, or supervision at night”. The higher rate ('+gbp(aa.higherWeekly)+'/week) is for “help or supervision throughout both day and night”, or where a medical professional has said the person is nearing the end of life. The need must also have lasted <strong>at least 6 months</strong>. Which rate is awarded depends on how often help is reasonably needed and whether supervision is needed to avoid substantial danger — so this is an expectation, not a decision. The test is the help reasonably <strong>needed</strong>, not the help already received: managing because family fills the gap does not remove the need.<br><br><strong>Two things worth knowing before you start.</strong> Ring for the form rather than printing one — the claim then runs from the date of your call, provided the form is returned within 6 weeks. And if a claim is refused, you have <strong>one month</strong> from the decision to ask for a mandatory reconsideration; later than that needs a good reason.<br><br>An award can also <strong>increase</strong> Pension Credit, Housing Benefit or Council Tax Reduction — so re-check those once it is in payment.',
         src:'Source: GOV.UK — Attendance Allowance (rates '+RATES.meta.taxYear+', rules verified '+RATES.meta.rulesVerified+')',
+        lo: (definite && !unsure6) ? yr(aa.lowerWeekly) : 0, hi: yr(aa.higherWeekly),
         miss: unsure6 ? 'You weren’t sure whether the help has been needed for six months. That is a hard gate — establish it before applying, because an early claim is simply refused.'
                       : ((nightU||dayU) ? 'You said “not sure” about '+((nightU&&dayU)?'daytime and night-time':(nightU?'night-time':'daytime'))+' help. Keep a note for two weeks of what actually needs doing and when — that is what decides '+(definite?'the rate':'whether there is a claim at all')+', and it is the evidence the form asks for.' : ''),
         draft: definite && !unsure6});
@@ -528,35 +616,289 @@
     return {out:out, solid:solid, nothingFound:nothingFound};
   }
 
+  /* ===== answers, so the report can show what the result was built from ===== */
+  function answerLabel(q, v){
+    if(q.options){ for(var i=0;i<q.options.length;i++){ if(q.options[i][0]===v) return q.options[i][1]; } return v; }
+    return v==='yes'?'Yes':(v==='no'?'No':(v==='notsure'?'I don’t know':v));
+  }
+  function answerLog(){
+    var rows=[{q:'Who this is for', a:relLabel||'—'}];
+    for(var i=0;i<QUESTIONS.length;i++){
+      var q=QUESTIONS[i];
+      if(!(q.key in facts)) continue;
+      if(q.when && !q.when()) continue;      // skipped later; don't report a stale answer
+      rows.push({q:q.ask(), a:answerLabel(q, facts[q.key])});
+    }
+    return rows;
+  }
+
+  /* ===== charts: inline SVG, one hue, no libraries =====
+     Tokens are validated against this app's card surfaces (see .viz in the stylesheet):
+     solid = the amount we can defend, soft = the part that is possible but unestablished. */
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  // square at the baseline, 4px rounded at the data end
+  function barPath(x,y,w,h,round){
+    var r=Math.min(4, Math.max(0,w)/2, h/2);
+    if(w<=0.5) return '';
+    if(!round || w < r*2) return 'M'+x+','+y+'h'+w+'v'+h+'h'+(-w)+'z';
+    return 'M'+x+','+y+'h'+(w-r)+'a'+r+','+r+' 0 0 1 '+r+','+r+'v'+(h-2*r)+'a'+r+','+r+' 0 0 1 '+(-r)+','+r+'h'+(r-w)+'z';
+  }
+  function chartCompare(lo, hi){
+    // Two categories, one hue. The second bar carries the uncertainty as a second
+    // segment separated by a 2px surface gap — legend below, values direct-labelled.
+    var W=520, plotW=352, x0=0, bh=22, max=Math.max(hi,1);
+    var sc=function(v){ return Math.max(0, v/max*plotW); };
+    var loW=sc(lo), hiW=sc(hi), gap=2;
+    var rows=[
+      {label:'Being claimed now', y:18, solid:0, soft:0, val:'£0'},
+      {label:'If '+(S.self?'you':'they')+' claim', y:78, solid:loW, soft:Math.max(0,hiW-loW-(loW>0?gap:0)), val: lo>0 ? (gbp(lo)+'–'+gbp(hi)) : ('up to '+gbp(hi))}
+    ];
+    var s='<svg viewBox="0 0 '+W+' 118" role="img" aria-label="Comparison of what is being claimed now against what could be claimed">';
+    s+='<line x1="'+x0+'" y1="8" x2="'+x0+'" y2="110" stroke="var(--viz-axis)" stroke-width="1"/>';
+    rows.forEach(function(rw){
+      s+='<text class="vlabel" x="'+x0+'" y="'+(rw.y-6)+'">'+esc(rw.label)+'</text>';
+      if(rw.solid<=0 && rw.soft<=0){
+        s+='<line x1="'+x0+'" y1="'+rw.y+'" x2="'+x0+'" y2="'+(rw.y+bh)+'" stroke="var(--viz-axis)" stroke-width="2"/>';
+        s+='<text class="vval" x="'+(x0+8)+'" y="'+(rw.y+bh-5)+'">'+esc(rw.val)+'</text>';
+      } else {
+        var tip=x0;
+        if(rw.solid>0){ s+='<path d="'+barPath(x0,rw.y,rw.solid,bh,rw.soft<=0)+'" fill="var(--viz-fill)"/>'; tip=x0+rw.solid; }
+        if(rw.soft>0){ var sx=(rw.solid>0? x0+rw.solid+gap : x0);
+          s+='<path d="'+barPath(sx,rw.y,rw.soft,bh,true)+'" fill="var(--viz-soft)"/>'; tip=sx+rw.soft; }
+        s+='<text class="vval" x="'+(tip+8)+'" y="'+(rw.y+bh-5)+'">'+esc(rw.val)+'</text>';
+      }
+    });
+    s+='</svg>';
+    var key='<div class="vkey"><span><i style="background:var(--viz-fill)"></i>The amount we can defend</span>'+
+      (hi>lo?'<span><i style="background:var(--viz-soft)"></i>Possible, but not yet established</span>':'')+'</div>';
+    return '<div class="viz"><h4>What is being missed</h4><p class="vsub">A year of Attendance Allowance, at the lower rate and at the higher rate.</p>'+s+key+'</div>';
+  }
+  // square at the baseline, 4px rounded at the top (the data end)
+  function colPath(x, bl, w, h){
+    var r=Math.min(4, w/2, h/2);
+    if(h<=0.5) return '';
+    if(h < r*2) return 'M'+x+','+bl+'v'+(-h)+'h'+w+'v'+h+'z';
+    return 'M'+x+','+bl+'v'+(-(h-r))+'a'+r+','+r+' 0 0 1 '+r+','+(-r)+'h'+(w-2*r)+'a'+r+','+r+' 0 0 1 '+r+','+r+'v'+(h-r)+'z';
+  }
+  function chartDelay(annual){
+    // Honest arithmetic: the claim runs from the date it is made, so a month not
+    // claimed is a month gone. One hue, one series, endpoint labelled only.
+    var W=520, H=150, plotW=470, plotH=96, top=10, bl=top+plotH, per=annual/12, max=annual;
+    var slot=plotW/12, bw=Math.min(22, slot-10);
+    var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Money lost for each month the claim is delayed, over twelve months">';
+    [0,0.5,1].forEach(function(f){
+      var y=bl-f*plotH;
+      s+='<line x1="0" y1="'+y+'" x2="'+plotW+'" y2="'+y+'" stroke="'+(f===0?'var(--viz-axis)':'var(--viz-grid)')+'" stroke-width="1"/>';
+      s+='<text class="vlabel" x="'+(plotW+8)+'" y="'+(y+4)+'">'+gbp(Math.round(max*f))+'</text>';
+    });
+    for(var m=1;m<=12;m++){
+      var v=per*m, h=Math.max(1, v/max*plotH), x=(m-1)*slot+(slot-bw)/2;
+      s+='<path d="'+colPath(x, bl, bw, h)+'" fill="var(--viz-fill)"/>';
+      if(m===12) s+='<text class="vval" x="'+(x+bw/2)+'" y="'+(bl-h-7)+'" text-anchor="middle">'+gbp(Math.round(v))+'</text>';
+      if(m===1||m===3||m===6||m===9||m===12) s+='<text class="vlabel" x="'+(x+bw/2)+'" y="'+(bl+15)+'" text-anchor="middle">'+m+'</text>';
+    }
+    s+='<text class="vlabel" x="'+(plotW/2)+'" y="'+(bl+32)+'" text-anchor="middle">months before the claim is made</text>';
+    s+='</svg>';
+    return '<div class="viz"><h4>What waiting costs</h4><p class="vsub">Attendance Allowance is paid from the date of the claim, not from the date the need began — so a month not claimed is roughly '+gbp(Math.round(per))+' gone for good.</p>'+s+'</div>';
+  }
+
+  var LAST=null; // the computed result, kept for the report
+
+  function moneyRange(out){
+    var lo=0, hi=0;
+    out.forEach(function(e){ if(typeof e.hi==='number'){ lo+=(e.lo||0); hi+=e.hi; } });
+    return {lo:lo, hi:hi};
+  }
+
   function renderResults(){
-    var r=computeEntitlements(), body=document.getElementById('results-body');
-    var who = S.self?'you’re':(S.name+' is'), cap = S.self?'you':S.name;
-    var headline = r.solid
-      ? 'Based on your answers, '+who+' likely missing <em>at least '+gbp(r.solid)+' a year</em> — and possibly more, depending on how the rate is assessed.'
-      : (r.nothingFound
-        ? 'Based on your answers, there is probably <em>nothing to claim right now</em> — but here is what would change that, and what '+cap+' '+(S.self?'are':'is')+' entitled to ask for regardless.'
-        : 'There is <em>likely something here</em> — but your answers weren’t definite enough to put a figure on it yet. Below is what to establish, and why it is worth the trouble.');
-    var hero='<div class="resulthero"><div class="big">'+headline+'</div>'+
-      '<span class="cav">⚠︎ An expectation based on current '+RATES.meta.taxYear+' rates, not a decision. Reckon shows how sure it is on each one — confirm before relying on it.</span></div>';
-    var stamp='<div class="datastamp"><span class="live"></span><span><b>Figures verified '+RATES.meta.verified+'</b> against '+RATES.meta.source+'. Rates change every April, so every figure carries the date it was checked and the source it came from — a person verifies each one before it ships. Next review '+RATES.meta.nextReview+'.</span></div>';
-    var cards='<div class="cards">'+r.out.map(function(e){
+    var r=computeEntitlements();
+    var cap = S.self?'you':S.name;
+    var range = moneyRange(r.out);
+    LAST = {r:r, range:range, answers:answerLog(), when:new Date()};
+
+    /* ---- the reveal: the number as one big press-me button ---- */
+    var rev=document.getElementById('reveal'), det=document.getElementById('detail');
+    var figure, capline, sub;
+    if(r.solid){
+      capline='Based on your answers, '+(S.self?'you are':cap+' is')+' missing at least';
+      figure=gbp(r.solid); sub='a year'+(range.hi>range.lo?' — possibly up to '+gbp(range.hi):'');
+    } else if(r.nothingFound){
+      capline='Based on your answers'; figure='Probably nothing to claim yet';
+      sub='but there is something worth asking for — and something to watch for';
+    } else {
+      capline='Based on your answers'; figure='There is likely something here';
+      sub='but your answers weren’t definite enough to put a figure on it yet';
+    }
+    rev.innerHTML =
+      '<button class="bigamount'+(r.solid?'':' plain')+'" id="bigamount" aria-expanded="false" aria-controls="detail">'+
+        '<div class="cap">'+capline+'</div>'+
+        '<div class="fig">'+figure+'</div>'+
+        (sub?'<div class="per">'+sub+'</div>':'')+
+        '<div class="go"><span class="chev">›</span> Tap to see how this was worked out, and the evidence for it</div>'+
+      '</button>'+
+      '<span class="cav" style="margin-top:12px">⚠︎ An expectation based on current '+RATES.meta.taxYear+' rates, not a benefits decision.</span>';
+
+    /* ---- the detail, built once, shown on press ---- */
+    det.innerHTML = buildDetail(r, range);
+    det.hidden = true;
+
+    var btn=document.getElementById('bigamount');
+    btn.addEventListener('click', function(){
+      var open = det.hidden;
+      det.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if(open) setTimeout(function(){ det.scrollIntoView({behavior:'smooth', block:'start'}); }, 30);
+    });
+    det.querySelectorAll('[data-draft]').forEach(function(b){ b.addEventListener('click', openLetter); });
+    var dl=document.getElementById('dl-report'); if(dl) dl.addEventListener('click', downloadReport);
+    var pf=document.getElementById('dl-pdf'); if(pf) pf.addEventListener('click', printReport);
+
+    view('results');
+    if(r.solid) speak('Based on your answers, '+cap+' could be owed at least '+gbp(r.solid)+' a year that isn’t being claimed. Press the amount on screen to see how it was worked out.');
+    else if(r.nothingFound) speak('Based on your answers, there is probably nothing to claim right now. Press the button on screen to see what would change that.');
+    else speak('There is likely something here, but your answers weren’t definite enough to put a figure on it. Press the button on screen to see what to find out.');
+  }
+
+  function evidenceBlock(e){
+    return '<div class="ev"><div class="evh">The rule this rests on</div><div class="evb">'+e.why+
+      '<span class="evs">'+e.src+'</span></div></div>';
+  }
+
+  function buildDetail(r, range){
+    var stamp='<div class="datastamp"><span class="live"></span><span><b>Figures verified '+RATES.meta.verified+'</b> against '+RATES.meta.source+'; <b>rules verified '+RATES.meta.rulesVerified+'</b> against GOV.UK. Rates change every April, so every figure carries the date it was checked and the source it came from.</span></div>';
+
+    var charts='';
+    if(range.hi>0) charts = chartCompare(range.lo, range.hi) + (range.lo>0 ? chartDelay(range.lo) : '');
+
+    var answers='<div class="detailhead">What you told Reckon</div>'+
+      '<p class="detailsub">Every conclusion below is built only from these answers.</p>'+
+      '<table class="tbl"><thead><tr><th>Question</th><th>Your answer</th></tr></thead><tbody>'+
+      LAST.answers.map(function(a){ return '<tr><td class="q">'+esc(a.q)+'</td><td class="a">'+esc(a.a)+'</td></tr>'; }).join('')+
+      '</tbody></table>';
+
+    var cards='<div class="detailhead">The breakdown, with the evidence</div>'+
+      '<p class="detailsub">Each one shows how sure Reckon is, and the official rule it rests on.</p>'+
+      '<div class="cards">'+r.out.map(function(e){
       return '<div class="ent"><div class="ehead"><h3>'+e.title+'</h3>'+(e.amt?'<span class="amt">'+e.amt+'</span>':'')+'<span class="pill p-'+e.pill+'">'+e.pillt+'</span></div>'+
         '<p class="reason">'+e.reason+'</p>'+(e.miss?'<span class="miss">↯ '+e.miss+'</span>':'')+
-        '<details><summary>Why Reckon says this</summary><div class="why">'+e.why+'<span class="src">'+e.src+'</span></div></details>'+
-        (e.draft?'<div class="cta"><button class="btn gold" data-draft="1">✍ Draft the application for me →</button></div>':'')+'</div>';
+        evidenceBlock(e)+
+        (e.draft?'<div class="cta"><button class="btn gold" data-draft="1">✍ Help me write the application →</button></div>':'')+'</div>';
     }).join('')+'</div>';
+
     var guard='<div class="guard"><h3>How Reckon stays honest</h3><ul>'+
       '<li><b>It shows its working.</b> Every answer names the official rule, so you or an adviser can check it.</li>'+
-      '<li><b>It flags what it isn’t sure of</b> as “worth checking”, and never states a figure as a decision.</li>'+
+      '<li><b>It flags what it isn’t sure of</b>, and never states a figure as a decision.</li>'+
       '<li><b>It will tell you when the answer is no.</b> Being refused puts people off claiming for good, so Reckon would rather say “not yet” than send you into a refusal.</li>'+
       '<li><b>It never invents a fact about you.</b> Drafts contain only what you told it; everything else is left blank for you to fill.</li>'+
       '<li><b>It sells nothing</b> — no care-home or adviser referral fees.</li>'+
-      '<li><b>It stops at the regulated line:</b> Power of Attorney (see a solicitor) and giving away savings before a means-test (see an independent adviser). It flags these and won’t guess.</li></ul></div>';
-    body.innerHTML=hero+stamp+cards+guard;
-    body.querySelectorAll('[data-draft]').forEach(function(b){ b.addEventListener('click', openLetter); });
-    if(r.solid) speak('Based on your answers, '+cap+' could be owed at least '+gbp(r.solid)+' a year that isn’t being claimed. Each one shows how sure Reckon is, and the rule behind it.');
-    else if(r.nothingFound) speak('Based on your answers, there is probably nothing to claim right now. I’ve explained what would change that.');
-    else speak('There is likely something here, but your answers weren’t definite enough to put a figure on it. I’ve explained what to find out.');
+      '<li><b>It stops at the regulated line:</b> Power of Attorney (see a solicitor) and giving away savings before a means-test (see an independent adviser).</li></ul></div>';
+
+    var actions='<div class="detailhead">Take it with you</div>'+
+      '<p class="detailsub">A full report — your answers, the breakdown, the evidence and the next steps — to keep, print, or hand to an adviser.</p>'+
+      '<div class="rep-actions">'+
+        '<button class="btn" id="dl-report">⭳ Download the report</button>'+
+        '<button class="btn ghost" id="dl-pdf">🖨 Save as PDF</button>'+
+      '</div>';
+
+    return stamp + charts + answers + cards + nextSteps(r) + guard + actions;
+  }
+
+  /* ===== the ordered plan — the bit nobody hands you ===== */
+  function nextSteps(r){
+    var has=function(k){ return r.out.some(function(e){ return e.key===k; }); };
+    var aa=r.out.filter(function(e){ return e.key==='aa'; })[0];
+    var aaBlocked = aa && aa.later, steps=[];
+
+    if(aa && !aaBlocked){
+      steps.push({t:'Ring the Attendance Allowance helpline and ask for a claim form', d:'Do this first',
+        b:'The claim runs from the date of your call — but only if the form is returned within <strong>6 weeks</strong>. Downloading and printing the form instead loses that protected date.'});
+      steps.push({t:'Keep a daily note for two weeks while the form is in the post', d:'2 weeks',
+        b:'What help was needed, at what time, and what would have happened without it. Decisions turn on frequency and consequence, not on the diagnosis — and this is the evidence the form asks for.'});
+      steps.push({t:'Fill in the form from your notes, then check it against them', d:'',
+        b:'Reckon can start the wording for you, but only you can supply the real examples. Nothing should go on the form that is not true.'});
+    } else if(aaBlocked){
+      steps.push({t:'Start a dated note today of the help needed', d:'Start now',
+        b:'The six-month clock is about how long the need has existed. A dated record is what proves it later — and it becomes the evidence for the form.'});
+      steps.push({t:'Ring for the claim form once the need has lasted six months', d:'At 6 months',
+        b:'Applying earlier is refused, and a refusal is one of the things that stops people claiming again. If a doctor says the person is nearing the end of life, different rules apply and you can claim straight away.'});
+    }
+    if(has('ctsmi')){
+      steps.push({t:'Ask the GP to sign the Council Tax impairment certificate', d:'',
+        b:'This is a short form from the council, signed by the GP or consultant. It is the part that stalls, so ask early.'});
+      steps.push({t:'Apply to the council — and ask for backdating <em>in writing</em>', d:'Ask explicitly',
+        b:'Backdating is where the money is, and it is often not offered unless you ask. Put the request in writing and keep a copy.'});
+    }
+    if(has('pc')) steps.push({t:'Check Pension Credit — then check it again after any Attendance Allowance award', d:'Re-check later',
+      b:'Even a small award opens the door to Council Tax help, a free TV licence at 75+ and cost-of-living support. An Attendance Allowance award can change the calculation entirely.'});
+    if(has('ca')) steps.push({t:'Before claiming Carer’s Allowance, have the household checked as a whole', d:'⚠ Do not skip',
+      b:'Carer’s Allowance can stop the person being cared for receiving the severe disability amount in their Pension Credit — '+gbp(RATES.pensionCredit.severeDisabilityWeekly)+'/week against the '+gbp(RATES.carersAllowance.weekly)+'/week gained. Citizens Advice or Age UK can check this in minutes.'});
+    if(has('cc')) steps.push({t:'Apply for Carer’s Credit', d:'',
+      b:'It needs only 20 hours a week of caring, has no earnings limit, and does not affect the other person’s benefits. It protects the carer’s own State Pension.'});
+    steps.push({t:'Ask the council for a care needs assessment — and a carer’s assessment', d:'Free, and a right',
+      b:'Free to ask for, whatever the savings, and it does not commit you to anything. The carer’s assessment is a separate right and is very often not offered.'});
+    steps.push({t:'If any claim is refused, challenge it within one month', d:'1 month',
+      b:'Ask for a “mandatory reconsideration”. Later than a month needs a good reason. A large share of refusals are overturned, so a refusal is not the end of it.'});
+
+    return '<div class="detailhead">What to do, in order</div>'+
+      '<p class="detailsub">The order matters — some of these unlock the others, and two of them have deadlines that cost money.</p>'+
+      '<ol class="plan">'+steps.map(function(s){
+        return '<li><div class="pt">'+s.t+(s.d?'<span class="pd">'+s.d+'</span>':'')+'</div><div class="pb">'+s.b+'</div></li>';
+      }).join('')+'</ol>';
+  }
+
+  /* ===== the report: same content, standalone, printable ===== */
+  function reportBody(){
+    if(!LAST) return '';
+    var r=LAST.r, range=LAST.range;
+    var d=LAST.when.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+    var subject = S.self ? 'you' : S.name;   // "your mum" / "your partner" / "you"
+    var head='<div class="rep-head"><div class="rep-brand">Reckon</div>'+
+      '<h1>What '+esc(subject)+' may be owed</h1>'+
+      '<p class="rep-meta">Prepared '+esc(d)+' · '+RATES.meta.taxYear+' rates verified '+RATES.meta.verified+' · rules verified '+RATES.meta.rulesVerified+'</p></div>';
+    var hero = r.solid
+      ? '<div class="rep-hero"><div class="cap">Likely being missed, at least</div><div class="fig">'+gbp(r.solid)+'</div><div class="per">a year'+(range.hi>range.lo?' — possibly up to '+gbp(range.hi):'')+'</div></div>'
+      : '<div class="rep-hero plain"><div class="fig">'+(r.nothingFound?'Probably nothing to claim yet':'Likely something here, but not yet certain')+'</div></div>';
+    var charts = range.hi>0 ? (chartCompare(range.lo, range.hi) + (range.lo>0 ? chartDelay(range.lo) : '')) : '';
+    var answers='<h2>What this is based on</h2><table class="tbl"><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody>'+
+      LAST.answers.map(function(a){ return '<tr><td class="q">'+esc(a.q)+'</td><td class="a">'+esc(a.a)+'</td></tr>'; }).join('')+'</tbody></table>';
+    var table='<h2>The breakdown</h2><table class="tbl"><thead><tr><th>What</th><th>Worth</th><th>How sure</th></tr></thead><tbody>'+
+      r.out.map(function(e){
+        return '<tr><td class="q">'+esc(e.title)+'</td><td class="num">'+esc(e.amt||'—')+'</td><td>'+esc(e.pillt)+'</td></tr>';
+      }).join('')+'</tbody></table>'+
+      '<p class="rep-note">Items shown as “—” are worth money but the amount depends on your Council Tax band or your income, so no figure is given rather than a guessed one.</p>';
+    var ev='<h2>The evidence, item by item</h2>'+r.out.map(function(e){
+      return '<div class="ent"><div class="ehead"><h3>'+esc(e.title)+'</h3>'+(e.amt?'<span class="amt">'+esc(e.amt)+'</span>':'')+'<span class="pill p-'+e.pill+'">'+esc(e.pillt)+'</span></div>'+
+        '<p class="reason">'+e.reason+'</p>'+evidenceBlock(e)+'</div>';
+    }).join('');
+    var foot='<div class="rep-foot"><p><strong>Reckon is an independent prototype.</strong> It is not affiliated with, endorsed by or connected to GOV.UK, the DWP, the NHS or any local authority. Everything here is an expectation based on the answers given and the rules as published — it is guidance, not a benefits decision, and it is no substitute for the official source or a qualified adviser such as Citizens Advice or Age UK.</p>'+
+      '<p>Reckon sells nothing and takes no referral fees.</p></div>';
+    return '<div class="rep">'+head+hero+charts+answers+table+ev+nextSteps(r)+foot+'</div>';
+  }
+
+  function printReport(){
+    document.getElementById('printarea').innerHTML = reportBody();
+    window.print();
+  }
+
+  function downloadReport(){
+    // Reuse the app's own stylesheet so the saved file looks like what you saw.
+    var css = document.querySelector('style') ? document.querySelector('style').textContent : '';
+    var d = LAST.when.toISOString().slice(0,10);
+    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8">'+
+      '<meta name="viewport" content="width=device-width, initial-scale=1">'+
+      '<title>Reckon report — '+d+'</title><style>'+css+
+      '\nbody{padding:24px;} .rep{max-width:760px; margin:0 auto;} #printarea{display:block;}'+
+      '\n@media print{ body{padding:0;} }</style></head><body>'+
+      reportBody()+
+      '</body></html>';
+    var blob = new Blob([html], {type:'text/html;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'reckon-report-'+d+'.html';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    var b=document.getElementById('dl-report');
+    if(b){ b.textContent='Saved ✓ — open it, then print to PDF if you want one'; setTimeout(function(){ b.textContent='⭳ Download the report'; }, 4000); }
   }
 
   /* ===== drafted AA application ===== */
