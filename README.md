@@ -4,7 +4,7 @@
 
 **£24.1 billion** of income-related benefits and social tariffs goes unclaimed across Great Britain every year — and because that figure excludes disability benefits, the true total is **likely to exceed £30 billion** ([Policy in Practice, 2025](https://policyinpractice.co.uk/wp-content/uploads/2025/09/MO25-24bnUnclaimed-PolicyinPractice-Sept25.pdf)). Older people carry a large share of it: **£5.2bn of Attendance Allowance** missed by **1.1 million pension-age households**, plus **£2.5bn of Pension Credit** and **£1.1bn of Housing Benefit** ([DWP official statistics, FYE 2024](https://www.gov.uk/government/statistics/income-related-benefits-estimates-of-take-up-financial-year-ending-2024)).
 
-The reason is not mainly that forms are hard. When DWP asked non-claimants directly, **about two-thirds gave "I assumed I wouldn't qualify" as their main reason — only 2% named the complicated process.** People are not failing at paperwork they've started; they are ruling themselves out before they ever reach it. Reckon asks a few plain questions (by voice or tap), works out what someone is actually entitled to, **explains the official rule behind every answer**, and **drafts the hard forms** for them.
+The reason is not mainly that forms are hard. When DWP asked non-claimants directly, **about two-thirds gave "I assumed I wouldn't qualify" as their main reason — only 2% named the complicated process.** People are not failing at paperwork they've started; they are ruling themselves out before they ever reach it. Reckon asks a few plain questions (by voice or tap), works out what someone is actually entitled to, **explains the official rule behind every answer**, says **how sure it is** — including when the answer is "not yet" — and **builds the hard form in their own words**, leaving blank anything it wasn't told rather than inventing it.
 
 Full evidence and root-cause analysis: [`docs/why-unclaimed.md`](docs/why-unclaimed.md).
 
@@ -38,7 +38,8 @@ There is a third thing, and the evidence says it matters most: **contradicting s
 - 🎙️ **Voice-first, one question at a time** — designed for older or stressed users. Answer by speaking or tapping; every question is read aloud.
 - 🧮 **Entitlement reasoning** — Attendance Allowance (at the correct rate), the commonly-missed **Council Tax Severe Mental Impairment disregard**, Pension Credit, Carer's Allowance (with its State Pension catch), plus signposts to a Care Act needs assessment and NHS Continuing Healthcare.
 - 📖 **Shows its working** — every answer cites the official rule, so you or an adviser can check it.
-- ✍️ **Drafts the application** — a first-person Attendance Allowance narrative you review, edit and submit yourself.
+- 🎚️ **Says how sure it is** — and will tell you when the answer is *"probably not yet, and here's what would change it."* Being refused is one of the things that stops people claiming for good, so Reckon would rather hold you back than send you into a rejection.
+- ✍️ **Builds the application** — a first-person Attendance Allowance draft, structured the way assessors read it, containing **only what you actually told it**. Everything else is left as a visible blank for you to fill. A claim form is a legal declaration; inventing plausible detail is how people end up owing money back.
 
 ---
 
@@ -47,8 +48,9 @@ There is a third thing, and the evidence says it matters most: **contradicting s
 Benefit rates change every April. **Reckon never hardcodes a figure in its logic** — it reads from a dated, sourced data layer:
 
 - [`data/rates.json`](data/rates.json) holds each figure with its **value, effective date and official source URL**. Current values are **2026/27** (verified 7 April 2026): Attendance Allowance £76.70 / £114.60, Carer's Allowance £86.45, Pension Credit single guarantee £238.00.
-- A scheduled GitHub Action ([`.github/workflows/update-rates.yml`](.github/workflows/update-rates.yml)) runs monthly, checks the GOV.UK figures, and **opens a pull request** when a value changes.
+- A scheduled GitHub Action ([`.github/workflows/update-rates.yml`](.github/workflows/update-rates.yml)) runs monthly and **opens a pull request** when a value changes.
 - **A human merges it.** For regulation-critical money a wrong rate is worse than a stale one, so updates are *proposed* automatically and *verified* by a person. The app shows the "verified" date, so it can never quietly quote an out-of-date amount.
+- **Prototype caveats, stated plainly:** the GOV.UK fetch in [`scripts/check-rates.mjs`](scripts/check-rates.mjs) is still a scaffold, so today the figures are updated by hand; and because the app is one file you can open from disk, it embeds a *mirror* of `rates.json` rather than reading it.
 
 Full detail: [`docs/data-pipeline.md`](docs/data-pipeline.md).
 
@@ -113,11 +115,23 @@ The recurring lesson: the ideas that survived all do the same thing — **parse 
 
 ## Roadmap
 
-- [ ] Free-text speech understanding via ElevenLabs + an LLM (replace the browser Web Speech API and the fixed question set).
-- [ ] Retrieval-grounded rules with citations, so figures and eligibility are pulled from live GOV.UK / council pages, never guessed.
-- [ ] Per-council and per-nation rules (England / Scotland / Wales / NI care funding differ).
-- [ ] Auto-fill the real forms (Attendance Allowance, Pension Credit) from the captured answers.
-- [ ] Accessibility & translation pass; user testing with carers and older adults.
+**The full plan lives in [`docs/plan.md`](docs/plan.md)** — revised from the ground up once the
+root-cause analysis was done, because the evidence pointed somewhere the original roadmap did not.
+The short version of what changed:
+
+- **The user is the helper, not the claimant.** 4.7m over-65s can't use the web reliably, and DWP
+  finds people rely on family to apply. Design for the person standing next to them.
+- **Lead with the objection, not the questionnaire.** ~65% of non-claimants rule *themselves* out.
+  A tool they never open cannot correct them, so the front door is the belief, not the form.
+- **Accuracy before encouragement.** Telling people to apply without establishing eligibility
+  produced 114,500 refusals in 2024. Reckon optimises approvals, not applications, and will say
+  "not yet".
+- **A telephone, not just a microphone.** 2.3m over-65s never use the internet at all.
+- **Distribution is the product.** Reach people through the services that already touch them.
+
+Near-term engineering, unchanged in spirit: free-text speech understanding via ElevenLabs + an LLM;
+retrieval-grounded rules with citations; per-council and per-nation variation; and an accessibility
+pass with real user testing.
 
 ---
 
