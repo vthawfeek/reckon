@@ -11,13 +11,13 @@
   functions = "netlify/functions"
 
 [build.environment]
-  NODE_VERSION = "20"
+  # 22, not 20: lib/grounding.mjs imports data/rules.json with an import
+  # attribute, which needs Node >= 20.10, and "20" here can resolve to an
+  # earlier 20.x.
+  NODE_VERSION = "22"
 
 [functions]
   node_bundler = "esbuild"
-  # data/rules.json is loaded via createRequire, so name it explicitly rather
-  # than trusting the bundler to trace it into the deployed function.
-  included_files = ["data/rules.json"]
 
 # The functions set their own `path` in config, so /api/overturn and
 # /api/elicit route directly. This is belt and braces in case that is ever
@@ -29,10 +29,24 @@
   status = 200
   force = false
 
-# Mirrors the old Vercel rewrite so /app keeps working.
+# The root is the app itself. Someone arriving at the bare domain wants the
+# thing that finds their family money, not a page about how the project was
+# built. Status 200 is a rewrite, not a redirect, so the URL stays clean.
+[[redirects]]
+  from = "/"
+  to = "/app/reckon.html"
+  status = 200
+
 [[redirects]]
   from = "/app"
   to = "/app/reckon.html"
+  status = 200
+
+# The old landing page, with the evidence and the killed ideas, still reachable
+# for anyone who wants the story behind it.
+[[redirects]]
+  from = "/story"
+  to = "/index.html"
   status = 200
 
 [[headers]]

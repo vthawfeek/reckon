@@ -2,7 +2,7 @@
 
 ### Find the care and benefits an older person is owed, and be told honestly when *not* to claim.
 
-**▶ Try it: https://reckon.netlify.app/app** · 🎬 [Watch the demo](https://reckon.netlify.app/demo/reel.html) · 📊 [The evidence](docs/why-unclaimed.md) · 🗺️ [The plan](docs/plan.md)
+**▶ Try it: https://reckonclaim.netlify.app/app** · 🎬 [Watch the demo](https://reckonclaim.netlify.app/demo/reel.html) · 📊 [The evidence](docs/why-unclaimed.md) · 🗺️ [The plan](docs/plan.md)
 
 ---
 
@@ -30,9 +30,9 @@ Full evidence and root-cause analysis: [`docs/why-unclaimed.md`](docs/why-unclai
 
 | | |
 |---|---|
-| **The app** | **https://reckon.netlify.app/app** |
-| **Landing page** | https://reckon.netlify.app/ |
-| **The demo reel** | https://reckon.netlify.app/demo/reel.html |
+| **The app** | **https://reckonclaim.netlify.app/app** |
+| **Landing page** | https://reckonclaim.netlify.app/ |
+| **The demo reel** | https://reckonclaim.netlify.app/demo/reel.html |
 | **Run it locally** | Open [`app/reckon.html`](app/reckon.html) in any modern browser: one file, no build, no backend. Chrome or Edge for voice input. |
 
 Nothing is stored, sent or shared: the app has no backend, so every answer stays in the tab.
