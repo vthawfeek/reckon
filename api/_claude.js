@@ -73,10 +73,25 @@ export function guard(req, res) {
   return true;
 }
 
+/* Classify upstream failures into something the app can say out loud.
+ * The raw SDK message is a JSON blob with a request id in it — fine in a log,
+ * wrong on screen in front of someone's 82-year-old mother. Each branch maps to
+ * a sentence in the app's aiProblem(). */
 export function fail(res, err) {
-  const refused = err instanceof ModelRefusal;
-  res.status(refused ? 422 : 500).json({
-    error: refused ? "model_refused" : "model_error",
-    message: err && err.message ? err.message : String(err),
-  });
+  if (err instanceof ModelRefusal) {
+    res.status(422).json({ error: "model_refused", message: err.message });
+    return;
+  }
+  const status = err && err.status;
+  const raw = (err && err.message) || String(err);
+
+  let error = "model_error";
+  if (status === 401 || status === 403) error = "bad_key";
+  else if (status === 429) error = "rate_limited";
+  else if (status === 529 || status >= 500) error = "overloaded";
+  else if (/credit balance is too low|billing/i.test(raw)) error = "no_credit";
+
+  // Log the full upstream detail server-side; return only the classification.
+  console.error("[reckon] upstream failure", status || "", raw);
+  res.status(error === "model_error" ? 500 : 502).json({ error: error });
 }

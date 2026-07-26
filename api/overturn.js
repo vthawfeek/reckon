@@ -114,7 +114,8 @@ export default async function handler(req, res) {
       warning: cited.warning,
       heard: out.heard,
       opening: out.opening,
-      quotes: cited.quotes, // verbatim from data/rules.json — never model-written
+      quotes: cited.quotes,   // verbatim from data/rules.json — shown in quote marks
+      figures: cited.figures, // Reckon's own wording of a rate — shown without them
       closing: out.closing,
       toCarer: out.to_carer,
       verified: cited.verified,

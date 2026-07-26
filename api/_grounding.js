@@ -46,10 +46,22 @@ function gbp(n) {
 /* ===== The beliefs Reckon can overturn =====
  *
  * Each entry is one self-exclusion belief from docs/plan.md §4.1, mapped to the
- * verified rule that refutes it. `quote` is copied out of rules.json at load
+ * verified rule that refutes it. Values are copied out of rules.json at load
  * time — never retyped here — so a change to the data file changes what users
- * are told, and a rule that loses `verified` status can be caught by
+ * are told, and a rule that loses `verified` status is caught by
  * scripts/check-grounding.mjs.
+ *
+ * TWO KINDS OF SENTENCE, kept strictly apart, because the UI shows one of them
+ * inside quotation marks:
+ *
+ *   quotes[]  — VERBATIM. Byte-identical to a string in data/rules.json, which
+ *               is itself quoted from the official source. Rendered in quote
+ *               marks. check-grounding.mjs fails the build if one of these is
+ *               not found verbatim in the data file, so a sentence written here
+ *               can never be passed off as official wording.
+ *   figures[] — Reckon's own plain-English statement of a rate or threshold,
+ *               composed from data/rules.json values. Rendered WITHOUT quote
+ *               marks and labelled as Reckon's, because that is what it is.
  */
 export const BELIEFS = {
   own_home: {
@@ -74,11 +86,12 @@ export const BELIEFS = {
     examples: "has a private/works pension, \"we're comfortable\", \"not poor enough\"",
     quotes: [
       { id: "AA.meansTested", text: AA.meansTestedStatement, source: AA.source, status: AA.status },
+    ],
+    figures: [
       {
         id: "PC.guarantee",
         text: `Pension Credit tops a single person's income up to ${gbp(PC.guarantee.singleWeekly)} a week, and a couple's to ${gbp(PC.guarantee.coupleWeekly)} a week.`,
         source: PC.eligibilityBasics.source,
-        status: PC.status,
       },
     ],
   },
@@ -86,12 +99,19 @@ export const BELIEFS = {
     label: "They say they manage, or they are not disabled enough",
     examples: "\"I cope\", \"there's nothing wrong with me\", \"I'm not disabled\"",
     // needNotReceipt is `partial`: rules.json explicitly forbids attributing the
-    // stronger "even if nobody helps you" wording to GOV.UK. The quote used here
-    // is the verified rates test; the partial statement is passed to the model as
+    // stronger "even if nobody helps you" wording to GOV.UK. The quotes here are
+    // the verified rate tests; the partial statement is passed to the model as
     // framing guidance only, never as an assertion.
     quotes: [
-      { id: "AA.rates.lowerTest", text: `The lower rate (${gbp(AA.rates.lowerWeekly)} a week) is for: ${AA.rates.lowerTest}.`, source: AA.source, status: AA.status },
-      { id: "AA.rates.higherTest", text: `The higher rate (${gbp(AA.rates.higherWeekly)} a week) is for: ${AA.rates.higherTest}.`, source: AA.source, status: AA.status },
+      { id: "AA.rates.lowerTest", text: AA.rates.lowerTest, source: AA.source, status: AA.status },
+      { id: "AA.rates.higherTest", text: AA.rates.higherTest, source: AA.source, status: AA.status },
+    ],
+    figures: [
+      {
+        id: "AA.rates",
+        text: `Those two tests are the lower rate, ${gbp(AA.rates.lowerWeekly)} a week, and the higher rate, ${gbp(AA.rates.higherWeekly)} a week.`,
+        source: AA.source,
+      },
     ],
     guidance: AA.needNotReceipt.statement + " " + AA.needNotReceipt.caveat,
   },
@@ -108,7 +128,7 @@ export const BELIEFS = {
     examples: "\"I applied years ago and they said no\"",
     quotes: [
       { id: "MR.deadline", text: MR.deadline, source: MR.source, status: MR.status },
-      { id: "MR.late", text: `Late requests are ${MR.lateRequests}`, source: MR.source, status: MR.status },
+      { id: "MR.lateRequests", text: MR.lateRequests, source: MR.source, status: MR.status },
     ],
   },
   not_charity: {
@@ -142,12 +162,29 @@ export const BELIEF_IDS = Object.keys(BELIEFS);
  * deploy rather than quietly continuing to be asserted. */
 const ALLOWED_STATUS = new Set(["verified", "approved-correction"]);
 
+/** Every string value anywhere in rules.json, for the verbatim check. */
+function allStringsIn(node, out) {
+  out = out || new Set();
+  if (typeof node === "string") out.add(node);
+  else if (Array.isArray(node)) node.forEach((n) => allStringsIn(n, out));
+  else if (node && typeof node === "object") Object.values(node).forEach((n) => allStringsIn(n, out));
+  return out;
+}
+const RULE_STRINGS = allStringsIn(RULES);
+
 export function assertGroundingIsSafe() {
   const bad = [];
   for (const [belief, def] of Object.entries(BELIEFS)) {
     for (const q of def.quotes) {
-      if (!q.text || !q.source) bad.push(`${belief}/${q.id}: missing text or source`);
-      else if (!ALLOWED_STATUS.has(q.status)) bad.push(`${belief}/${q.id}: status "${q.status}" may not be asserted`);
+      if (!q.text || !q.source) { bad.push(`${belief}/${q.id}: missing text or source`); continue; }
+      if (!ALLOWED_STATUS.has(q.status)) { bad.push(`${belief}/${q.id}: status "${q.status}" may not be asserted`); continue; }
+      // The load-bearing one: a "quote" is shown to families inside quotation
+      // marks, so it must be a string that actually exists in the data file —
+      // not a sentence composed here and dressed up as official wording.
+      if (!RULE_STRINGS.has(q.text)) bad.push(`${belief}/${q.id}: quote is NOT verbatim in data/rules.json — move it to figures[]`);
+    }
+    for (const f of def.figures || []) {
+      if (!f.text || !f.source) bad.push(`${belief}/${f.id}: figure missing text or source`);
     }
   }
   if (bad.length) throw new Error("Grounding check failed:\n  " + bad.join("\n  "));
@@ -159,10 +196,12 @@ export function factPack() {
   return BELIEF_IDS.map((id) => {
     const b = BELIEFS[id];
     const quotes = b.quotes.map((q) => `      - [${q.id}] "${q.text}"`).join("\n");
+    const figures = (b.figures || []).map((f) => `      - [${f.id}] ${f.text}`).join("\n");
     return (
       `  ${id} — ${b.label}\n` +
       `    People say things like: ${b.examples}\n` +
-      `    Verified quotes available:\n${quotes}` +
+      `    Official wording the server will quote:\n${quotes}` +
+      (figures ? `\n    Figures the server will state:\n${figures}` : "") +
       (b.guidance ? `\n    Framing note (NOT quotable): ${b.guidance}` : "") +
       (b.warning ? `\n    NOTE: this one is a WARNING, not encouragement. Do not tell them to claim.` : "")
     );
@@ -177,6 +216,7 @@ export function citationsFor(beliefId) {
     label: b.label,
     warning: !!b.warning,
     quotes: b.quotes.map((q) => ({ id: q.id, text: q.text, source: q.source })),
+    figures: (b.figures || []).map((f) => ({ id: f.id, text: f.text, source: f.source })),
     verified: RULES.meta.verified,
     taxYear: RULES.meta.taxYear,
   };

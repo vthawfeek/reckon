@@ -266,6 +266,10 @@
   .orule .oq::before{content:"“"; color:var(--brand); font-weight:700;}
   .orule .oq::after{content:"”"; color:var(--brand); font-weight:700;}
   .ocard.warn .orule .oq::before,.ocard.warn .orule .oq::after{color:var(--check);}
+  /* Reckon's own statement of a rate — deliberately NOT in quote marks, so a
+     sentence Reckon composed is never mistaken for official wording */
+  .orule .of{font-size:.95rem; line-height:1.55; color:var(--ink-2); margin:0 0 10px; font-style:italic;}
+  .orule .of:last-of-type{margin-bottom:0;}
   .osrc{margin-top:11px; padding-top:10px; border-top:1px solid var(--line); font-family:var(--font-m); font-size:.69rem; line-height:1.6; color:var(--ink-3); word-break:break-word;}
   .osrc a{color:var(--ink-3);}
   .ocarer{margin-top:16px; padding:13px 15px; background:var(--card-2); border:1px solid var(--line); border-radius:11px; font-size:.88rem; line-height:1.5; color:var(--ink-2);}
@@ -559,7 +563,11 @@
     if(k==='network') return '<b>Reckon couldn’t reach the answering service.</b> Check your connection and try again — or go straight to the questions, which work without it.';
     if(k==='model_refused') return '<b>Reckon declined to answer that one.</b> Try describing what they said in plainer words, or go straight to the questions.';
     if(k==='ungrounded') return '<b>Reckon stopped itself.</b> It could not tie an answer to a rule it has verified, and it will not show you one it cannot source. The questions below are the reliable route.';
-    return '<b>That didn’t work.</b> ' + ((e && e.message) ? esc(e.message) : '') + ' The questions below work without it.';
+    if(k==='no_credit') return '<b>The answering service has run out of credit.</b> That is Reckon’s problem, not yours — and nothing here is broken. The questions below still work out what can be claimed, in full.';
+    if(k==='bad_key') return '<b>The answering service isn’t set up correctly.</b> Reckon’s own rules engine is unaffected — the questions below still work.';
+    if(k==='rate_limited') return '<b>Too many people are asking at once.</b> Wait a moment and try again, or go straight to the questions, which have no such limit.';
+    if(k==='overloaded') return '<b>The answering service is busy.</b> Try again in a moment — or use the questions below, which don’t depend on it.';
+    return '<b>That didn’t work.</b> Reckon couldn’t get an answer this time. The questions below work without it.';
   }
 
   /* ===== dictation into a text box (the mic, for people who'd rather talk) ===== */
@@ -615,17 +623,22 @@
   });
 
   function overturnCard(d){
-    // The quotes are the server's, verbatim from data/rules.json. The prose
-    // around them is the model's. Only the prose is ever personalised.
+    // Three kinds of sentence, and the card keeps them visibly apart:
+    //   .oq  quoted official wording, verbatim from data/rules.json
+    //   .of  Reckon's own statement of a rate — NOT in quote marks, because it
+    //        is Reckon's sentence, not GOV.UK's
+    //   the surrounding prose, which is the model's and is the only part personalised
     var quotes = d.quotes.map(function(q){ return '<p class="oq">'+esc(q.text)+'</p>'; }).join('');
-    var srcs = d.quotes.map(function(q){ return esc(q.source); }).join('<br>');
+    var figures = (d.figures||[]).map(function(f){ return '<p class="of">'+esc(f.text)+'</p>'; }).join('');
+    var srcs = d.quotes.concat(d.figures||[]).map(function(q){ return esc(q.source); });
+    srcs = srcs.filter(function(s,i){ return srcs.indexOf(s)===i; }).join('<br>');
     return '<p class="onote">Reckon matched this to a rule it has verified. The quoted words below are the official wording — not Reckon’s summary of it.</p>'+
       '<div class="ocard'+(d.warning?' warn':'')+'" id="ot-card">'+
         '<div class="oheard">'+esc(d.heard)+'</div>'+
         '<div class="obody">'+
           '<p>'+esc(d.opening)+'</p>'+
-          '<div class="orule">'+quotes+
-            '<div class="osrc">Official wording · verified '+esc(d.verified)+' · '+esc(d.taxYear)+' rates<br>'+srcs+'</div>'+
+          '<div class="orule">'+quotes+figures+
+            '<div class="osrc">Quoted text is the official wording. '+(figures?'Unquoted lines are Reckon’s own statement of the '+esc(d.taxYear)+' rates. ':'')+'Verified '+esc(d.verified)+'<br>'+srcs+'</div>'+
           '</div>'+
           '<p>'+esc(d.closing)+'</p>'+
         '</div>'+
@@ -652,8 +665,10 @@
   }
 
   function printCard(d){
-    var quotes = d.quotes.map(function(q){ return '<p class="oq">'+esc(q.text)+'</p>'; }).join('');
-    var srcs = d.quotes.map(function(q){ return esc(q.source); }).join('<br>');
+    var quotes = d.quotes.map(function(q){ return '<p class="oq">'+esc(q.text)+'</p>'; }).join('')+
+                 (d.figures||[]).map(function(f){ return '<p class="of">'+esc(f.text)+'</p>'; }).join('');
+    var srcs = d.quotes.concat(d.figures||[]).map(function(q){ return esc(q.source); });
+    srcs = srcs.filter(function(s,i){ return srcs.indexOf(s)===i; }).join('<br>');
     document.getElementById('printarea').innerHTML =
       '<div class="rep"><div class="rep-head"><div class="rep-brand">Reckon</div>'+
       '<h1>Something worth knowing</h1>'+
