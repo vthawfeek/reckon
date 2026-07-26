@@ -38,9 +38,16 @@
   body{margin:0; min-height:100vh; background:var(--paper); color:var(--ink); font-family:var(--font); line-height:1.5; -webkit-font-smoothing:antialiased;}
   .frame{max-width:560px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; padding:0 20px;}
 
-  .top{display:flex; align-items:center; gap:10px; padding:18px 2px 8px;}
-  .logo{width:27px; height:27px;}
-  .brandname{font-family:var(--font-d); font-weight:700; font-size:1.08rem; letter-spacing:-.01em; color:var(--brand-ink);}
+  .top{display:flex; align-items:center; gap:10px; padding:16px 2px 8px;}
+  /* The app's name, at the size a name deserves — it was reading as a favicon next to
+     2.3rem headings. Negative margin keeps the glyph optically flush with the text
+     column below it despite the button's own padding. */
+  .home{display:flex; align-items:center; gap:10px; appearance:none; border:0; background:none; cursor:pointer; font-family:inherit; border-radius:12px; padding:6px 8px; margin-left:-8px; transition:background .15s;}
+  .home:hover{background:var(--card-2);}
+  .home:focus-visible{outline:2px solid var(--brand); outline-offset:2px;}
+  .home:active{transform:translateY(1px);}
+  .logo{width:38px; height:38px; flex:none;}
+  .brandname{font-family:var(--font-d); font-weight:700; font-size:1.45rem; letter-spacing:-.02em; color:var(--brand-ink); line-height:1;}
   .brandname span{color:var(--gold);}
   .vtoggle{margin-left:auto; appearance:none; border:1px solid var(--line); background:var(--card); color:var(--ink-2); font-size:.76rem; border-radius:999px; padding:6px 12px; cursor:pointer; display:flex; align-items:center; gap:6px;}
   .vtoggle:hover{border-color:var(--brand); color:var(--brand-ink);}
@@ -163,10 +170,18 @@
   /* hero figure: same sans as everything else, proportional figures, one per view */
   .bigamount .fig{font-family:var(--font-d); font-weight:700; font-size:clamp(2.9rem,12vw,4rem); line-height:1; letter-spacing:-.03em; color:var(--gold); font-variant-numeric:proportional-nums;}
   .bigamount .per{font-family:var(--font-d); font-size:1.1rem; color:var(--ink-2); font-weight:650;}
+  /* the sentence that carries a non-money answer: full sentence, so it reads, not scans */
+  .bigamount .why{margin-top:9px; font-size:1rem; line-height:1.5; color:var(--ink-2); max-width:46ch;}
+  .bigamount .why em{color:var(--ink); font-style:normal; font-weight:650;}
   .bigamount .go{margin-top:14px; font-size:.92rem; font-weight:650; color:var(--brand-ink); display:flex; align-items:center; gap:7px;}
   .bigamount .go .chev{transition:transform .2s;}
   .bigamount[aria-expanded="true"] .go .chev{transform:rotate(90deg);}
-  .bigamount.plain{border-color:var(--line);} .bigamount.plain .fig{font-size:clamp(1.5rem,6vw,2rem); color:var(--ink);}
+  .bigamount.plain{border-color:var(--line);} .bigamount.plain .fig{font-size:clamp(1.5rem,6vw,2rem); color:var(--ink); line-height:1.2;}
+  /* "nothing to claim" is a conclusion Reckon stands behind — give it the brand edge a
+     finished answer deserves, not the grey of an empty state */
+  .bigamount.answer{border-color:var(--brand); background:var(--card);}
+  .bigamount.answer:hover{background:var(--brand-soft);}
+  .bigamount.answer .fig{color:var(--brand-ink);}
 
   #detail[hidden]{display:none;}
   .detailhead{font-family:var(--font-d); font-weight:700; font-size:1.15rem; margin:26px 0 4px; letter-spacing:-.01em;}
@@ -237,12 +252,17 @@
 
 <div class="frame">
   <div class="top">
-    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M9 27 V15 a7 7 0 0 1 14 0 V27" fill="none" stroke="var(--brand)" stroke-width="2.3" stroke-linecap="round"/>
-      <circle cx="16" cy="10" r="4.4" fill="none" stroke="var(--brand)" stroke-width="2.3"/>
-      <circle cx="16" cy="20" r="3" fill="var(--gold)"/>
-    </svg>
-    <span class="brandname">Reck<span>on</span></span>
+    <!-- A button, not a link: the app never navigates away from itself, so there is nothing
+         here that can take somebody mid-claim off to another page. It returns to Reckon's
+         own first screen and keeps the answers already given. -->
+    <button class="home" id="home" aria-label="Reckon — back to the start">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 27 V15 a7 7 0 0 1 14 0 V27" fill="none" stroke="var(--brand)" stroke-width="2.3" stroke-linecap="round"/>
+        <circle cx="16" cy="10" r="4.4" fill="none" stroke="var(--brand)" stroke-width="2.3"/>
+        <circle cx="16" cy="20" r="3" fill="var(--gold)"/>
+      </svg>
+      <span class="brandname">Reck<span>on</span></span>
+    </button>
     <button class="vtoggle" id="vtoggle" aria-pressed="true">🔊 Voice on</button>
   </div>
   <div class="progress"><div class="bar" id="bar"></div></div>
@@ -379,6 +399,13 @@
     step = prevAsked(step); renderStep();
   });
   document.getElementById('restart').addEventListener('click', function(){ facts={}; step=-1; renderStep(); });
+  // The name in the header goes back to Reckon's own first screen. Deliberately
+  // non-destructive: answers are kept, so a mis-tap costs nothing and Start picks up again.
+  document.getElementById('home').addEventListener('click', function(){
+    stopMic();
+    if('speechSynthesis' in window) speechSynthesis.cancel();
+    view('welcome');
+  });
 
   function view(id){
     document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active', v.id==='v-'+id);});
@@ -602,7 +629,7 @@
       var whyNot=[];
       if(!is('age65')) whyNot.push('Attendance Allowance starts at State Pension age, and '+S.name+' '+(S.self?'are':'is')+' not there yet. <strong>Personal Independence Payment</strong> covers younger people with similar needs, and is also not means-tested — that is the one to look at.');
       if(!is('helpDay') && !is('helpNight')) whyNot.push('These entitlements all start from needing help or supervision with everyday things. None of them is triggered by age or a low income on its own.');
-      out.push({key:'notyet', title:'Probably nothing to claim today — and what would change that', pill:'info', pillt:'Not yet', amt:'',
+      out.push({key:'notyet', title:'Why there is nothing to claim today', pill:'info', pillt:'Nothing yet', amt:'',
         reason: whyNot.join(' ') || 'Nothing in these answers meets the criteria Reckon checks. That is a genuine answer, not a failure to find something.',
         why:'Come back if any of these happen: help becomes needed with washing, dressing, meals, medication or moving about safely; someone starts staying overnight or checking in; a diagnosis of dementia, Parkinson’s, a stroke or similar; a fall or a hospital stay; a house move; or a drop in income. Most people who become entitled do so after a change like one of these — and most do not notice at the time. <strong>Saying “not yet” matters.</strong> Applying when the need is not yet there produces a refusal, and being refused is one of the things that stops people claiming later, when they genuinely do qualify.',
         src:'Source: Reckon assessment — no entitlement criteria met on these answers', miss:'', draft:false});
@@ -730,27 +757,43 @@
     var range = moneyRange(r.out);
     LAST = {r:r, range:range, answers:answerLog(), when:new Date()};
 
-    /* ---- the reveal: the number as one big press-me button ---- */
+    /* ---- the reveal: the answer as one big press-me button ----
+       Three outcomes, and the two that are not a number have to read as a real, finished
+       answer rather than as an empty state. A "nothing found" screen that looks like a
+       placeholder reads as "the tool broke", which is the one impression that stops
+       somebody coming back when their circumstances change. */
     var rev=document.getElementById('reveal'), det=document.getElementById('detail');
-    var figure, capline, sub;
+    var figure, capline, sub, go, caveat;
+    caveat='⚠︎ An expectation based on current '+RATES.meta.taxYear+' rates, not a benefits decision.';
     if(r.solid){
       capline='Based on your answers, '+(S.self?'you are':cap+' is')+' missing at least';
       figure=gbp(r.solid); sub='a year'+(range.hi>range.lo?' — possibly up to '+gbp(range.hi):'');
+      go='Tap to see how this was worked out, and the evidence for it';
     } else if(r.nothingFound){
-      capline='Based on your answers'; figure='Probably nothing to claim yet';
-      sub='but there is something worth asking for — and something to watch for';
+      // Northern Ireland is the one case where "checked everything" would be a lie: Reckon
+      // holds back the rules it has not verified there, and must not imply otherwise.
+      var ni = facts.nation==='ni';
+      capline = ni ? 'On these answers, Reckon found nothing it can point you to:'
+                   : 'Reckon checked every entitlement it covers. On these answers:';
+      figure='There is nothing to claim right now';
+      sub='This is a real answer, not a dead end. Nothing here fits '+(S.self?'you':cap)+' <em>today</em> — but there is still something free worth asking for, and a short list of changes that would make a claim possible.'+
+        (ni?' Northern Ireland also runs its own system, so read the first card below before treating this as the last word.':'');
+      go='Tap to see what Reckon checked, what to ask for anyway, and what would change this';
+      caveat='⚠︎ Based only on the answers you gave. Come back if anything changes — most people become entitled after a change, and most don’t notice at the time.';
     } else {
-      capline='Based on your answers'; figure='There is likely something here';
-      sub='but your answers weren’t definite enough to put a figure on it yet';
+      capline='Based on your answers';
+      figure='There is likely something here';
+      sub='but your answers weren’t definite enough to put a figure on it yet — one or two facts would settle it.';
+      go='Tap to see what’s left to find out, and why it decides the answer';
     }
     rev.innerHTML =
-      '<button class="bigamount'+(r.solid?'':' plain')+'" id="bigamount" aria-expanded="false" aria-controls="detail">'+
+      '<button class="bigamount'+(r.solid?'':' plain')+(r.nothingFound?' answer':'')+'" id="bigamount" aria-expanded="false" aria-controls="detail">'+
         '<div class="cap">'+capline+'</div>'+
         '<div class="fig">'+figure+'</div>'+
-        (sub?'<div class="per">'+sub+'</div>':'')+
-        '<div class="go"><span class="chev">›</span> Tap to see how this was worked out, and the evidence for it</div>'+
+        (sub?'<div class="'+(r.solid?'per':'why')+'">'+sub+'</div>':'')+
+        '<div class="go"><span class="chev">›</span> '+go+'</div>'+
       '</button>'+
-      '<span class="cav spaced">⚠︎ An expectation based on current '+RATES.meta.taxYear+' rates, not a benefits decision.</span>';
+      '<span class="cav spaced">'+caveat+'</span>';
 
     /* ---- the detail, built once, shown on press ---- */
     det.innerHTML = buildDetail(r, range);
@@ -764,13 +807,12 @@
       if(open) setTimeout(function(){ det.scrollIntoView({behavior:'smooth', block:'start'}); }, 30);
     });
     det.querySelectorAll('[data-draft]').forEach(function(b){ b.addEventListener('click', openLetter); });
-    var dl=document.getElementById('dl-report'); if(dl) dl.addEventListener('click', downloadReport);
     var pf=document.getElementById('dl-pdf'); if(pf) pf.addEventListener('click', printReport);
 
     view('results');
     if(r.solid) speak('Based on your answers, '+cap+' could be owed at least '+gbp(r.solid)+' a year that isn’t being claimed. Press the amount on screen to see how it was worked out.');
-    else if(r.nothingFound) speak('Based on your answers, there is probably nothing to claim right now. Press the button on screen to see what would change that.');
-    else speak('There is likely something here, but your answers weren’t definite enough to put a figure on it. Press the button on screen to see what to find out.');
+    else if(r.nothingFound) speak('Reckon checked every entitlement it covers, and on these answers there is nothing to claim right now. That is a real answer, not a dead end. There is still something free worth asking for, and some things that would change this. Press the button on screen to see them.');
+    else speak('There is likely something here, but your answers weren’t definite enough to put a figure on it. Press the button on screen to see what is left to find out.');
   }
 
   function evidenceBlock(e){
@@ -790,8 +832,10 @@
       LAST.answers.map(function(a){ return '<tr><td class="q">'+esc(a.q)+'</td><td class="a">'+esc(a.a)+'</td></tr>'; }).join('')+
       '</tbody></table>';
 
-    var cards='<div class="detailhead">The breakdown, with the evidence</div>'+
-      '<p class="detailsub">Each one shows how sure Reckon is, and the official rule it rests on.</p>'+
+    var cards='<div class="detailhead">'+(r.nothingFound?'What Reckon checked, and what would change it':'The breakdown, with the evidence')+'</div>'+
+      '<p class="detailsub">'+(r.nothingFound
+        ? 'None of these is money that can be claimed today. Each card says why, and names the official rule behind it — including the free assessment that is still worth asking for.'
+        : 'Each one shows how sure Reckon is, and the official rule it rests on.')+'</p>'+
       '<div class="cards">'+r.out.map(function(e){
       return '<div class="ent"><div class="ehead"><h3>'+e.title+'</h3>'+(e.amt?'<span class="amt">'+e.amt+'</span>':'')+'<span class="pill p-'+e.pill+'">'+e.pillt+'</span></div>'+
         '<p class="reason">'+e.reason+'</p>'+(e.miss?'<span class="miss">↯ '+e.miss+'</span>':'')+
@@ -808,11 +852,11 @@
       '<li><b>It stops at the regulated line:</b> Power of Attorney (see a solicitor) and giving away savings before a means-test (see an independent adviser).</li></ul></div>';
 
     var actions='<div class="detailhead">Take it with you</div>'+
-      '<p class="detailsub">A full report — your answers, the breakdown, the evidence and the next steps — to keep, print, or hand to an adviser.</p>'+
+      '<p class="detailsub">A full report — your answers, the breakdown, the evidence and the next steps — as a PDF to keep, print, or hand to an adviser.</p>'+
       '<div class="rep-actions">'+
-        '<button class="btn" id="dl-report">⭳ Download the report</button>'+
-        '<button class="btn ghost" id="dl-pdf">🖨 Save as PDF</button>'+
-      '</div>';
+        '<button class="btn" id="dl-pdf">⭳ Download the report (PDF)</button>'+
+      '</div>'+
+      '<p class="detailsub" style="margin-top:10px;">This opens your print window — choose <strong>Save as PDF</strong> as the destination.</p>';
 
     return stamp + charts + answers + cards + nextSteps(r) + guard + actions;
   }
@@ -850,11 +894,21 @@
       b:'It needs only 20 hours a week of caring, has no earnings limit, and does not affect the other person’s benefits. It protects the carer’s own State Pension.'});
     steps.push({t:'Ask the council for a care needs assessment — and a carer’s assessment', d:'Free, and a right',
       b:'Free to ask for, whatever the savings, and it does not commit you to anything. The carer’s assessment is a separate right and is very often not offered.'});
-    steps.push({t:'If any claim is refused, challenge it within one month', d:'1 month',
-      b:'Ask for a “mandatory reconsideration”. Later than a month needs a good reason. A large share of refusals are overturned, so a refusal is not the end of it.'});
+    // Only meaningful if there is something to be refused. On a "nothing to claim" result,
+    // the useful last step is the trigger to come back — that is what turns a dead end into
+    // an answer with a next move.
+    if(r.nothingFound){
+      steps.push({t:'Come back and check again the moment anything changes', d:'The one that matters',
+        b:'A fall, a hospital stay, a new diagnosis, more help needed with washing, dressing or medication, someone starting to stay overnight, or a drop in income. Most people who become entitled do so after a change like one of these — and most do not think to re-check.'});
+    } else {
+      steps.push({t:'If any claim is refused, challenge it within one month', d:'1 month',
+        b:'Ask for a “mandatory reconsideration”. Later than a month needs a good reason. A large share of refusals are overturned, so a refusal is not the end of it.'});
+    }
 
     return '<div class="detailhead">What to do, in order</div>'+
-      '<p class="detailsub">The order matters — some of these unlock the others, and two of them have deadlines that cost money.</p>'+
+      '<p class="detailsub">'+(r.nothingFound
+        ? 'Nothing to claim does not mean nothing to do — these two are still worth your time.'
+        : 'The order matters — some of these unlock the others, and two of them have deadlines that cost money.')+'</p>'+
       '<ol class="plan">'+steps.map(function(s){
         return '<li><div class="pt">'+s.t+(s.d?'<span class="pd">'+s.d+'</span>':'')+'</div><div class="pb">'+s.b+'</div></li>';
       }).join('')+'</ol>';
@@ -867,19 +921,23 @@
     var d=LAST.when.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
     var subject = S.self ? 'you' : S.name;   // "your mum" / "your partner" / "you"
     var head='<div class="rep-head"><div class="rep-brand">Reckon</div>'+
-      '<h1>What '+esc(subject)+' may be owed</h1>'+
+      '<h1>'+(r.nothingFound ? 'What Reckon checked for '+esc(subject) : 'What '+esc(subject)+' may be owed')+'</h1>'+
       '<p class="rep-meta">Prepared '+esc(d)+' · '+RATES.meta.taxYear+' rates verified '+RATES.meta.verified+' · rules verified '+RATES.meta.rulesVerified+'</p></div>';
     var hero = r.solid
       ? '<div class="rep-hero"><div class="cap">Likely being missed, at least</div><div class="fig">'+gbp(r.solid)+'</div><div class="per">a year'+(range.hi>range.lo?' — possibly up to '+gbp(range.hi):'')+'</div></div>'
-      : '<div class="rep-hero plain"><div class="fig">'+(r.nothingFound?'Probably nothing to claim yet':'Likely something here, but not yet certain')+'</div></div>';
+      : (r.nothingFound
+        ? '<div class="rep-hero plain"><div class="cap">'+(facts.nation==='ni'?'On these answers, Reckon found nothing it can point you to:':'Reckon checked every entitlement it covers. On these answers:')+'</div><div class="fig">There is nothing to claim right now</div><div class="per">A real answer, not a dead end — the free care needs assessment below is still worth asking for, and “What to do, in order” at the end names the changes that would alter this.</div></div>'
+        : '<div class="rep-hero plain"><div class="cap">Based on these answers:</div><div class="fig">Likely something here, but not yet certain</div><div class="per">The answers weren’t definite enough to put a figure on it — the breakdown below names what is left to establish.</div></div>');
     var charts = range.hi>0 ? (chartCompare(range.lo, range.hi) + (range.lo>0 ? chartDelay(range.lo) : '')) : '';
     var answers='<h2>What this is based on</h2><table class="tbl"><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody>'+
       LAST.answers.map(function(a){ return '<tr><td class="q">'+esc(a.q)+'</td><td class="a">'+esc(a.a)+'</td></tr>'; }).join('')+'</tbody></table>';
-    var table='<h2>The breakdown</h2><table class="tbl"><thead><tr><th>What</th><th>Worth</th><th>How sure</th></tr></thead><tbody>'+
+    var table='<h2>'+(r.nothingFound?'What Reckon checked':'The breakdown')+'</h2><table class="tbl"><thead><tr><th>What</th><th>Worth</th><th>How sure</th></tr></thead><tbody>'+
       r.out.map(function(e){
         return '<tr><td class="q">'+esc(e.title)+'</td><td class="num">'+esc(e.amt||'—')+'</td><td>'+esc(e.pillt)+'</td></tr>';
       }).join('')+'</tbody></table>'+
-      '<p class="rep-note">Items shown as “—” are worth money but the amount depends on your Council Tax band or your income, so no figure is given rather than a guessed one.</p>';
+      '<p class="rep-note">'+(r.nothingFound
+        ? 'No amounts are shown because nothing here is a claim that can be made today. The rows above are what Reckon checked and what it found instead.'
+        : 'Items shown as “—” are worth money but the amount depends on your Council Tax band or your income, so no figure is given rather than a guessed one.')+'</p>';
     var ev='<h2>The evidence, item by item</h2>'+r.out.map(function(e){
       return '<div class="ent"><div class="ehead"><h3>'+esc(e.title)+'</h3>'+(e.amt?'<span class="amt">'+esc(e.amt)+'</span>':'')+'<span class="pill p-'+e.pill+'">'+esc(e.pillt)+'</span></div>'+
         '<p class="reason">'+e.reason+'</p>'+evidenceBlock(e)+'</div>';
@@ -891,28 +949,16 @@
 
   function printReport(){
     document.getElementById('printarea').innerHTML = reportBody();
+    // Browsers use document.title as the suggested PDF filename, so give the saved file a
+    // name that still means something in a downloads folder a month from now. Restore it on
+    // afterprint rather than straight after the call: window.print() does not reliably block
+    // until the dialog has read the title.
+    var title = document.title;
+    document.title = 'reckon-report-' + LAST.when.toISOString().slice(0,10);
+    var restore = function(){ document.title = title; window.removeEventListener('afterprint', restore); };
+    window.addEventListener('afterprint', restore);
     window.print();
-  }
-
-  function downloadReport(){
-    // Reuse the app's own stylesheet so the saved file looks like what you saw.
-    var css = document.querySelector('style') ? document.querySelector('style').textContent : '';
-    var d = LAST.when.toISOString().slice(0,10);
-    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8">'+
-      '<meta name="viewport" content="width=device-width, initial-scale=1">'+
-      '<title>Reckon report — '+d+'</title><style>'+css+
-      '\nbody{padding:24px;} .rep{max-width:760px; margin:0 auto;} #printarea{display:block;}'+
-      '\n@media print{ body{padding:0;} }</style></head><body>'+
-      reportBody()+
-      '</body></html>';
-    var blob = new Blob([html], {type:'text/html;charset=utf-8'});
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = 'reckon-report-'+d+'.html';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
-    var b=document.getElementById('dl-report');
-    if(b){ b.textContent='Saved ✓ — open it, then print to PDF if you want one'; setTimeout(function(){ b.textContent='⭳ Download the report'; }, 4000); }
+    setTimeout(restore, 60000); // belt and braces if afterprint never fires
   }
 
   /* ===== drafted AA application ===== */
