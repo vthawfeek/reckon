@@ -627,7 +627,7 @@
   });
 
   /* ===== the AI layer =====
-     Two endpoints, both grounded server-side (see api/_grounding.js). This is the
+     Two endpoints, both grounded server-side (see lib/grounding.mjs). This is the
      only code in the app that talks to a network. Everything else (the rules
      engine, the results and the report) runs with no key and no connection, so a
      failure here degrades to the app that already worked rather than to nothing. */

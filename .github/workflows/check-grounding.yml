@@ -1,4 +1,4 @@
-name: Grounding check
+﻿name: Grounding check
 
 # data/rules.json states the product's hardest constraint in one sentence:
 # "Nothing may be shown to a user unless status is 'verified'."
@@ -11,12 +11,12 @@ on:
   push:
     paths:
       - "data/rules.json"
-      - "api/**"
+      - "lib/**"
       - "scripts/check-grounding.mjs"
   pull_request:
     paths:
       - "data/rules.json"
-      - "api/**"
+      - "lib/**"
       - "scripts/check-grounding.mjs"
   workflow_dispatch: {}
 

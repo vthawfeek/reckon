@@ -3,10 +3,10 @@
  *
  *   npm run dev     →  http://localhost:3000/app
  *
- * `vercel dev` does the same job but wants a Vercel login first, which is a lot
- * of ceremony just to look at the thing. This serves the static files and routes
- * /api/* to the same handler modules Vercel will run, with the same
- * res.status().json() shape, so what you see locally is what deploys.
+ * `netlify dev` does the same job but wants a Netlify login first, which is a
+ * lot of ceremony just to look at the thing. This serves the static files and
+ * routes /api/* to the same pure functions in lib/ that the Netlify adapters
+ * call, so local and deployed behaviour cannot drift through a second code path.
  *
  * Reads ANTHROPIC_API_KEY from .env.local via --env-file-if-exists (see the npm
  * script). Without it the endpoints return 503 and the app degrades exactly as
@@ -17,7 +17,10 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { overturn } from "../lib/overturn.mjs";
+import { elicit } from "../lib/elicit.mjs";
 
+const ENDPOINTS = { overturn, elicit };
 const ROOT = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const PORT = Number(process.env.PORT || 3000);
 
@@ -29,7 +32,7 @@ const TYPES = {
   ".pdf": "application/pdf",
 };
 
-/** Give Node's bare response the two methods the Vercel handlers expect. */
+/** Give Node's bare response the two convenience methods used below. */
 function shim(res) {
   res.status = (c) => { res.statusCode = c; return res; };
   res.json = (b) => {
@@ -53,17 +56,20 @@ const server = createServer(async (req, res) => {
   let pathname = decodeURIComponent(url.pathname);
 
   // ---- API ----
+  // Calls the same pure functions the Netlify adapters call, so local and
+  // deployed behaviour cannot drift apart through a duplicated code path.
   if (pathname.startsWith("/api/")) {
-    const name = pathname.slice(5).replace(/\.js$/, "");
-    if (!/^[a-z-]+$/.test(name)) { shim(res).status(404).json({ error: "not_found" }); return; }
+    const name = pathname.slice(5);
+    if (!ENDPOINTS[name]) { shim(res).status(404).json({ error: "not_found" }); return; }
+    if (req.method !== "POST") { shim(res).status(405).json({ error: "method_not_allowed" }); return; }
     try {
-      const mod = await import(new URL(`../api/${name}.js`, import.meta.url));
-      req.body = req.method === "POST" ? await readJsonBody(req) : {};
+      const input = await readJsonBody(req);
       const t0 = Date.now();
-      await mod.default(req, shim(res));
-      console.log(`  ${req.method} ${pathname} → ${res.statusCode} (${Date.now() - t0}ms)`);
+      const { status, body } = await ENDPOINTS[name](input);
+      shim(res).status(status).json(body);
+      console.log(`  POST ${pathname} → ${status} (${Date.now() - t0}ms)`);
     } catch (err) {
-      console.error(`  ${req.method} ${pathname} → handler threw:`, err);
+      console.error(`  POST ${pathname} → threw:`, err);
       if (!res.headersSent) shim(res).status(500).json({ error: "model_error" });
     }
     return;
@@ -71,7 +77,7 @@ const server = createServer(async (req, res) => {
 
   // ---- static ----
   if (pathname === "/") pathname = "/index.html";
-  if (pathname === "/app" || pathname === "/app/") pathname = "/app/reckon.html"; // mirrors vercel.json
+  if (pathname === "/app" || pathname === "/app/") pathname = "/app/reckon.html"; // mirrors netlify.toml
   const filePath = resolve(join(ROOT, pathname));
   if (filePath !== ROOT && !filePath.startsWith(ROOT + sep)) { // no traversal out of the repo
     res.writeHead(403).end("Forbidden");

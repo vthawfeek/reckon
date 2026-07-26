@@ -1,0 +1,42 @@
+# Netlify config for Reckon.
+#
+# The static app needs no build at all. The build command is here to run the
+# grounding check, so a deploy fails rather than shipping if data/rules.json
+# ever lets the Overturn assert something that is not `verified`. That is the
+# product's hardest promise, and a promise nothing enforces is a comment.
+
+[build]
+  publish = "."
+  command = "npm run check-grounding"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[functions]
+  node_bundler = "esbuild"
+  # data/rules.json is loaded via createRequire, so name it explicitly rather
+  # than trusting the bundler to trace it into the deployed function.
+  included_files = ["data/rules.json"]
+
+# The functions set their own `path` in config, so /api/overturn and
+# /api/elicit route directly. This is belt and braces in case that is ever
+# ignored: without it the app would fall back to the questionnaire, which is
+# honest but is not what we want on a live deploy.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+  force = false
+
+# Mirrors the old Vercel rewrite so /app keeps working.
+[[redirects]]
+  from = "/app"
+  to = "/app/reckon.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"

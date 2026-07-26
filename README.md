@@ -2,7 +2,7 @@
 
 ### Find the care and benefits an older person is owed, and be told honestly when *not* to claim.
 
-**▶ Try it: https://vthawfeek.github.io/reckon/app/reckon.html** · 🎬 [Watch the 60-second demo](https://vthawfeek.github.io/reckon/demo/reel.html) · 📊 [The evidence](docs/why-unclaimed.md) · 🗺️ [The plan](docs/plan.md)
+**▶ Try it: https://reckon.netlify.app/app** · 🎬 [Watch the demo](https://reckon.netlify.app/demo/reel.html) · 📊 [The evidence](docs/why-unclaimed.md) · 🗺️ [The plan](docs/plan.md)
 
 ---
 
@@ -30,9 +30,9 @@ Full evidence and root-cause analysis: [`docs/why-unclaimed.md`](docs/why-unclai
 
 | | |
 |---|---|
-| **The app** | **https://vthawfeek.github.io/reckon/app/reckon.html** |
-| **Landing page** | https://vthawfeek.github.io/reckon/ |
-| **1-minute demo video** | *(add link)* |
+| **The app** | **https://reckon.netlify.app/app** |
+| **Landing page** | https://reckon.netlify.app/ |
+| **The demo reel** | https://reckon.netlify.app/demo/reel.html |
 | **Run it locally** | Open [`app/reckon.html`](app/reckon.html) in any modern browser: one file, no build, no backend. Chrome or Edge for voice input. |
 
 Nothing is stored, sent or shared: the app has no backend, so every answer stays in the tab.
@@ -56,11 +56,11 @@ This project was chosen against one rule: **remove the AI and there must be no p
 
 Two features survived the test:
 
-**1. The Overturn** ([`api/overturn.js`](api/overturn.js)). ~65% of people who miss out name one reason: they assumed they wouldn't qualify ([§3.1](docs/why-unclaimed.md)). They don't phrase it seven ways. They say *"we've got the bungalow"*, *"there's people far worse off"*, *"I've never taken a penny in my life"*. You type what they actually said; Reckon matches it to the verified rule that refutes it and writes a note **addressed to them**, in the register their own family says they'll hear, to print or read aloud.
+**1. The Overturn** ([`lib/overturn.mjs`](lib/overturn.mjs)). ~65% of people who miss out name one reason: they assumed they wouldn't qualify ([§3.1](docs/why-unclaimed.md)). They don't phrase it seven ways. They say *"we've got the bungalow"*, *"there's people far worse off"*, *"I've never taken a penny in my life"*. You type what they actually said; Reckon matches it to the verified rule that refutes it and writes a note **addressed to them**, in the register their own family says they'll hear, to print or read aloud.
 
 The generative half is the half with randomised evidence behind it: the sector is running a **~10,000-person trial on four letter variants** ([§3.4](docs/why-unclaimed.md)) because wording moves claiming behaviour. This writes the variant for one person. A template writes a leaflet, and [§6](docs/why-unclaimed.md) is eighty years of leaflets not working.
 
-**2. Evidence elicitation** ([`api/elicit.js`](api/elicit.js)). Open the drafted claim and it is full of gold blanks, because *"does she need help in the day?" → "yes"* is a claim, not evidence. Attendance Allowance turns on **frequency and consequence**, and the follow-up to *"she gets confused in the afternoons"* is a different question from the follow-up to *"she can't manage the stairs"*. No decision tree can hold those, because the space of next-questions is defined by the last answer. That is the scarce adviser's actual skill, and [§4.D](docs/why-unclaimed.md) says adviser capacity, not demand, is the binding constraint.
+**2. Evidence elicitation** ([`lib/elicit.mjs`](lib/elicit.mjs)). Open the drafted claim and it is full of gold blanks, because *"does she need help in the day?" → "yes"* is a claim, not evidence. Attendance Allowance turns on **frequency and consequence**, and the follow-up to *"she gets confused in the afternoons"* is a different question from the follow-up to *"she can't manage the stairs"*. No decision tree can hold those, because the space of next-questions is defined by the last answer. That is the scarce adviser's actual skill, and [§4.D](docs/why-unclaimed.md) says adviser capacity, not demand, is the binding constraint.
 
 Delete the AI and the blanks stay blank: there is no application. That's a real pass, and it's measurable: *count the blanks remaining*.
 
@@ -72,7 +72,7 @@ So Reckon doesn't try. **It arms the person already standing there.** ~157 of 1,
 
 ### The part that makes it safe: the model never states a rule
 
-[`api/_grounding.js`](api/_grounding.js) enforces one invariant. The model **classifies** and it **writes framing**; every sentence asserting what GOV.UK actually says is looked up by id from [`data/rules.json`](data/rules.json) and spliced in by the server verbatim. A belief id outside the allowlist is rejected rather than rendered, so a hallucinated entitlement cannot reach a user through this path. `rules.json` says *"nothing may be shown to a user unless status is 'verified'"*; [`scripts/check-grounding.mjs`](scripts/check-grounding.mjs) makes that mechanical, so a rule downgraded to `partial` or `refuted` fails the build instead of quietly continuing to be told to families.
+[`lib/grounding.mjs`](lib/grounding.mjs) enforces one invariant. The model **classifies** and it **writes framing**; every sentence asserting what GOV.UK actually says is looked up by id from [`data/rules.json`](data/rules.json) and spliced in by the server verbatim. A belief id outside the allowlist is rejected rather than rendered, so a hallucinated entitlement cannot reach a user through this path. `rules.json` says *"nothing may be shown to a user unless status is 'verified'"*; [`scripts/check-grounding.mjs`](scripts/check-grounding.mjs) makes that mechanical, so a rule downgraded to `partial` or `refuted` fails the build instead of quietly continuing to be told to families.
 
 The elicitation endpoint has the matching guarantee: every captured span is checked server-side to be a **literal substring of what the user typed**. Anything paraphrased is discarded and the blank stays blank. A claim form is a legal declaration; the model decides which paragraph a sentence belongs to, and never gets to write the sentence.
 
@@ -95,7 +95,7 @@ The rules engine, the questionnaire, the results, the voice and the PDF report a
 ```bash
 npm install
 echo "ANTHROPIC_API_KEY=sk-ant-..." > .env.local
-npx vercel dev          # or: deploy to Vercel with ANTHROPIC_API_KEY set
+npm run dev             # http://localhost:3000/app
 ```
 
 | Endpoint | Model | Effort | What it does |
@@ -107,11 +107,24 @@ Both use structured outputs, so the response shape is guaranteed and the groundi
 
 **Graceful degradation is a feature, not a fallback.** Opened from `file://`, or deployed without a key, the AI surfaces say so plainly and route you to the questionnaire, which still answers the question. Nothing in the app hard-fails because a model was unavailable.
 
-Verify the grounding at any time:
+Verify at any time:
 
 ```bash
 npm run check-grounding   # fails if anything assertable is not `verified`
+npm test                  # 22 checks; the live ones skip cleanly without a key
+npm run capture           # regenerate the demo screenshots from the running app
 ```
+
+### Deploying
+
+Hosted on **Netlify**. The static site needs no build; the two endpoints are Netlify Functions.
+
+1. Connect the repo at [app.netlify.com](https://app.netlify.com). [`netlify.toml`](netlify.toml) supplies everything else.
+2. Set `ANTHROPIC_API_KEY` under **Site configuration → Environment variables**. Without it the app still deploys and still works, minus the two AI surfaces.
+
+The build command is `npm run check-grounding`, so **a deploy fails rather than shipping** if `data/rules.json` ever lets the Overturn assert something that is not `verified`. The product's hardest promise is enforced by the thing that puts it live.
+
+**The layering matters if you ever move host again.** All the reasoning lives in [`lib/`](lib/) as pure functions returning `{status, body}` and knowing nothing about HTTP. [`netlify/functions/`](netlify/functions/) holds four lines of adapter each, and [`scripts/dev-server.mjs`](scripts/dev-server.mjs) calls the very same functions, so local and deployed behaviour cannot drift apart through a duplicated code path.
 
 ---
 

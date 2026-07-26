@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /* Fails the build if anything the Overturn can assert is not verified.
  *
  * data/rules.json says it plainly: "Nothing may be shown to a user unless status
@@ -10,7 +10,7 @@
  *   node scripts/check-grounding.mjs
  */
 
-import { BELIEFS, BELIEF_IDS, assertGroundingIsSafe, citationsFor, RULES_META } from "../api/_grounding.js";
+import { BELIEFS, BELIEF_IDS, assertGroundingIsSafe, citationsFor, RULES_META } from "../lib/grounding.mjs";
 
 let failed = false;
 const fail = (m) => { console.error("  FAIL  " + m); failed = true; };

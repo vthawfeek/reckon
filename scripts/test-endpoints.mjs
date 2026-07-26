@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 /* Checks the two AI endpoints.
  *
- *   node --env-file=.env.local scripts/test-endpoints.mjs
+ *   npm test
  *
  * The grounding and guard checks need no key and no network. The live checks
- * run only if ANTHROPIC_API_KEY is set, and are skipped cleanly otherwise — so
+ * run only if ANTHROPIC_API_KEY is set, and are skipped cleanly otherwise, so
  * this is safe in CI without a secret.
+ *
+ * It calls the pure functions in lib/ rather than going over HTTP, because
+ * those are what both the Netlify adapters and the dev server call. Testing
+ * them directly tests the thing that actually ships.
  *
  * The two assertions that matter are the product's two safety claims:
  *   - every quote the Overturn shows is byte-identical to a string in rules.json
@@ -13,9 +17,9 @@
  */
 
 import { createRequire } from "node:module";
-import overturn from "../api/overturn.js";
-import elicit from "../api/elicit.js";
-import { BELIEFS, BELIEF_IDS, citationsFor, assertGroundingIsSafe, factPack } from "../api/_grounding.js";
+import { overturn } from "../lib/overturn.mjs";
+import { elicit } from "../lib/elicit.mjs";
+import { BELIEFS, BELIEF_IDS, citationsFor, assertGroundingIsSafe, factPack } from "../lib/grounding.mjs";
 
 const require = createRequire(import.meta.url);
 const RULES = require("../data/rules.json");
@@ -25,12 +29,6 @@ const ok = (m) => console.log("  PASS  " + m);
 const bad = (m) => { console.log("  FAIL  " + m); failed++; };
 const check = (c, m) => (c ? ok(m) : bad(m));
 
-const mockRes = () => {
-  const r = { statusCode: 0, body: null };
-  r.setHeader = () => {}; r.status = (c) => { r.statusCode = c; return r; }; r.json = (b) => { r.body = b; return r; };
-  return r;
-};
-const post = (body) => ({ method: "POST", body });
 const norm = (s) => String(s).toLowerCase()
   .replace(/[‘’‛]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
 
@@ -38,7 +36,7 @@ console.log("\n=== Grounding ===");
 try { assertGroundingIsSafe(); ok(`${BELIEF_IDS.length} beliefs, all quotes verified and sourced`); }
 catch (e) { bad(e.message); }
 
-check(citationsFor("nonsense_belief") === null, "an unknown belief id resolves to null, so the handler 502s");
+check(citationsFor("nonsense_belief") === null, "an unknown belief id resolves to null, so the endpoint 502s");
 check(BELIEFS.carer_trap.warning === true, "the Carer's Allowance harm case is flagged as a warning");
 
 const ruleStrings = new Set();
@@ -58,27 +56,22 @@ for (const id of BELIEF_IDS) {
 if (strict) ok(`all ${nq} quotes are byte-identical to data/rules.json (${nf} composed figures kept separate)`);
 check(factPack().includes(RULES.attendanceAllowance.meansTestedStatement), "the fact pack carries the verbatim GOV.UK wording");
 
-console.log("\n=== Request guards ===");
-let res = mockRes();
-await overturn({ method: "GET" }, res);
-check(res.statusCode === 405, "GET is rejected");
-
+console.log("\n=== Input guards ===");
 const key = process.env.ANTHROPIC_API_KEY;
 delete process.env.ANTHROPIC_API_KEY;
-res = mockRes();
-await overturn(post({ said: "we own the house" }), res);
-check(res.statusCode === 503 && res.body.error === "no_api_key", "no key returns 503 so the app degrades to the questionnaire");
+let r = await overturn({ said: "we own the house" });
+check(r.status === 503 && r.body.error === "no_api_key", "no key returns 503 so the app degrades to the questionnaire");
 if (key) process.env.ANTHROPIC_API_KEY = key;
 
-res = mockRes(); await overturn(post({ said: "x" }), res);
-check(res.statusCode === 400, "an empty objection is rejected");
-res = mockRes(); await elicit(post({ turns: [] }), res);
-check(res.statusCode === 400, "elicit with no turns is rejected");
-res = mockRes(); await elicit(post({ turns: [{ role: "you", text: "q" }] }), res);
-check(res.statusCode === 400, "elicit with no carer turn is rejected");
+r = await overturn({ said: "x" });
+check(r.status === 400, "an empty objection is rejected");
+r = await elicit({ turns: [] });
+check(r.status === 400, "elicit with no turns is rejected");
+r = await elicit({ turns: [{ role: "you", text: "q" }] });
+check(r.status === 400, "elicit with no carer turn is rejected");
 
 if (!key) {
-  console.log("\n(no ANTHROPIC_API_KEY — live checks skipped)");
+  console.log("\n(no ANTHROPIC_API_KEY, live checks skipped)");
   console.log(failed ? `\n${failed} FAILURE(S)` : "\nAll offline checks passed.");
   process.exit(failed ? 1 : 0);
 }
@@ -89,25 +82,26 @@ for (const c of [
   { said: "He owns his bungalow outright so he reckons he won't qualify.", expect: "own_home" },
   { said: "Dad's never taken a penny off anyone and he's not starting now.", expect: "not_charity" },
 ]) {
-  res = mockRes();
-  await overturn(post({ said: c.said }), res);
-  if (res.statusCode !== 200 || !res.body.matched) { bad(`"${c.said.slice(0, 38)}…" → ${JSON.stringify(res.body)}`); continue; }
-  check(res.body.belief === c.expect, `"${c.said.slice(0, 38)}…" → ${res.body.belief}`);
-  const want = JSON.stringify(citationsFor(res.body.belief).quotes.map((q) => q.text));
-  check(JSON.stringify(res.body.quotes.map((q) => q.text)) === want, "   quotes are the server's verified text, byte for byte");
+  r = await overturn({ said: c.said });
+  if (r.status !== 200 || !r.body.matched) { bad(`"${c.said.slice(0, 38)}…" → ${JSON.stringify(r.body)}`); continue; }
+  check(r.body.belief === c.expect, `"${c.said.slice(0, 38)}…" → ${r.body.belief}`);
+  const want = JSON.stringify(citationsFor(r.body.belief).quotes.map((q) => q.text));
+  check(JSON.stringify(r.body.quotes.map((q) => q.text)) === want, "   quotes are the server's verified text, byte for byte");
+  const prose = [r.body.heard, r.body.opening, r.body.closing, r.body.toCarer].join(" ");
+  check(!/[—–]/.test(prose), "   no em or en dashes in the generated prose");
 }
 
 console.log("\n=== Live: evidence elicitation ===");
 const said = "Mum's 82. She gets confused in the afternoons and I have to talk her through washing, it takes about forty minutes. Some nights she's up wandering and I stay over.";
-res = mockRes();
-await elicit(post({ turns: [{ role: "you", text: "What does she need help with?" }, { role: "carer", text: said }], subject: "your mum" }), res);
-if (res.statusCode !== 200) bad(`elicit → ${JSON.stringify(res.body)}`);
+r = await elicit({ turns: [{ role: "you", text: "What does she need help with?" }, { role: "carer", text: said }], subject: "your mum" });
+if (r.status !== 200) bad(`elicit → ${JSON.stringify(r.body)}`);
 else {
   const hay = norm(said);
-  const strays = res.body.captured.filter((c) => !hay.includes(norm(c.quote)));
-  check(strays.length === 0, `all ${res.body.captured.length} captured spans are literal substrings of the carer's own words`);
+  const strays = r.body.captured.filter((c) => !hay.includes(norm(c.quote)));
+  check(strays.length === 0, `all ${r.body.captured.length} captured spans are literal substrings of the carer's own words`);
   strays.forEach((s) => console.log("        STRAY: " + JSON.stringify(s)));
-  check(typeof res.body.nextQuestion === "string" && res.body.nextQuestion.length > 0, "returns a next question");
+  check(typeof r.body.nextQuestion === "string" && r.body.nextQuestion.length > 0, "returns a next question");
+  check(!/[—–]/.test(r.body.nextQuestion + r.body.whyItMatters), "no em or en dashes in the question");
 }
 
 console.log("");
