@@ -36,13 +36,26 @@ export async function structured({ system, user, schema, effort = "low" }) {
   const response = await getClient().messages.create({
     model: MODEL,
     max_tokens: MAX_TOKENS,
-    system,
+    // The system prompt — the whole verified fact pack — is byte-identical on
+    // every call, and it dwarfs the user's one sentence. Caching it drops the
+    // input cost of a repeat call to roughly a tenth. Worth doing on its own
+    // merits; worth more when the account is running on a small top-up.
+    system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
     messages: [{ role: "user", content: user }],
     output_config: {
       effort,
       format: { type: "json_schema", schema },
     },
   });
+
+  // Surfaced in the server log so a silent cache miss (a stray timestamp in the
+  // prompt, a reordered fact pack) is visible rather than just expensive.
+  const u = response.usage || {};
+  console.log(
+    `[reckon] ${effort} · in ${u.input_tokens || 0}` +
+    ` · cache w${u.cache_creation_input_tokens || 0}/r${u.cache_read_input_tokens || 0}` +
+    ` · out ${u.output_tokens || 0}`
+  );
 
   // Opus 5's safety classifiers can decline with a normal 200. Check before
   // reading content — an unconditional content[0] would throw here.
