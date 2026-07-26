@@ -10,3 +10,11 @@ Thumbs.db
 # logs
 *.log
 npm-debug.log*
+
+# secrets — never commit a key
+.env
+.env.local
+.env*.local
+
+# vercel
+.vercel

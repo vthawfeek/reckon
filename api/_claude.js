@@ -1,0 +1,82 @@
+/* Shared Claude client for Reckon's endpoints.
+ *
+ * One helper, `structured()`, because both endpoints want the same thing: a
+ * JSON object matching a fixed schema, produced by a model that is allowed to
+ * write prose but not to invent facts. Structured outputs guarantee the shape;
+ * api/_grounding.js guarantees the content.
+ */
+
+import Anthropic from "@anthropic-ai/sdk";
+
+const MODEL = "claude-opus-5";
+
+// Thinking is on by default on Opus 5 and is left on deliberately: disabling it
+// is what causes the model to leak <thinking> tags into visible output. Cost and
+// latency are controlled with `effort` instead, which is the cheaper lever.
+// max_tokens caps thinking + output together, hence the headroom.
+const MAX_TOKENS = 16000;
+
+let client = null;
+function getClient() {
+  if (!client) client = new Anthropic(); // reads ANTHROPIC_API_KEY from the environment
+  return client;
+}
+
+export function hasApiKey() {
+  return !!process.env.ANTHROPIC_API_KEY;
+}
+
+export class ModelRefusal extends Error {}
+
+/**
+ * One structured call. Returns the parsed object.
+ * @param {{system: string, user: string, schema: object, effort?: "low"|"medium"|"high"}} opts
+ */
+export async function structured({ system, user, schema, effort = "low" }) {
+  const response = await getClient().messages.create({
+    model: MODEL,
+    max_tokens: MAX_TOKENS,
+    system,
+    messages: [{ role: "user", content: user }],
+    output_config: {
+      effort,
+      format: { type: "json_schema", schema },
+    },
+  });
+
+  // Opus 5's safety classifiers can decline with a normal 200. Check before
+  // reading content — an unconditional content[0] would throw here.
+  if (response.stop_reason === "refusal") {
+    throw new ModelRefusal("The model declined this request.");
+  }
+  if (response.stop_reason === "max_tokens") {
+    throw new Error("Response was truncated before it was complete.");
+  }
+
+  const block = response.content.find((b) => b.type === "text");
+  if (!block) throw new Error("No text block in the response.");
+  return JSON.parse(block.text);
+}
+
+/** Uniform JSON responder with the CORS/method guards every endpoint needs. */
+export function guard(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "POST") {
+    res.status(405).json({ error: "method_not_allowed" });
+    return false;
+  }
+  if (!hasApiKey()) {
+    // Honest, actionable, and lets the browser fall back to the rules engine.
+    res.status(503).json({ error: "no_api_key", message: "ANTHROPIC_API_KEY is not set on the server." });
+    return false;
+  }
+  return true;
+}
+
+export function fail(res, err) {
+  const refused = err instanceof ModelRefusal;
+  res.status(refused ? 422 : 500).json({
+    error: refused ? "model_refused" : "model_error",
+    message: err && err.message ? err.message : String(err),
+  });
+}

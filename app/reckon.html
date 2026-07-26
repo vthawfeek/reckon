@@ -151,6 +151,8 @@
   .doc h4{font-family:var(--font-d); font-size:.9rem; margin:15px 0 5px; color:var(--brand-ink);} .doc h4:first-child{margin-top:0;}
   .doc p{margin:0 0 10px; color:var(--ink-2);}
   .doc .blank{background:var(--gold-soft); color:var(--gold); border-bottom:1.5px dashed var(--gold); padding:1px 5px; border-radius:4px; font-weight:600; white-space:normal;}
+  /* a filled section is visibly the user's own words, not Reckon's prose */
+  .doc .filled{background:var(--yes-soft); color:var(--ink); border-bottom:1.5px solid var(--yes); padding:1px 5px; border-radius:4px; white-space:normal;}
   .doc .guide{margin:-2px 0 13px; padding:9px 12px; background:var(--brand-soft); border-left:3px solid var(--brand); border-radius:0 8px 8px 0; font-size:.79rem; line-height:1.5; color:var(--ink-2);}
   .doc .guide b{color:var(--brand-ink);}
   .warnbox{margin-top:13px; padding:12px 14px; background:var(--check-soft); border:1px solid var(--check); border-radius:10px; font-size:.81rem; line-height:1.5; color:var(--ink-2);}
@@ -224,6 +226,64 @@
   .plan .pd{font-size:.68rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; background:var(--gold-soft); color:var(--gold); border-radius:999px; padding:3px 9px; white-space:nowrap;}
   .plan .pb{font-size:.86rem; color:var(--ink-2); margin-top:4px; line-height:1.55;}
 
+  /* ===== the Overturn: the front door for the ~65% who rule themselves out ===== */
+  .doorway{display:block; width:100%; text-align:left; appearance:none; cursor:pointer; background:var(--card); border:2px solid var(--gold); border-radius:18px; padding:20px 22px; box-shadow:var(--shadow); margin:0 0 12px; transition:background .15s, transform .1s;}
+  .doorway:hover{background:var(--gold-soft);} .doorway:active{transform:translateY(1px);}
+  .doorway:focus-visible{outline:3px solid var(--brand); outline-offset:3px;}
+  .doorway .dt{font-family:var(--font-d); font-weight:700; font-size:1.12rem; color:var(--ink); line-height:1.25;}
+  .doorway .dd{font-size:.9rem; color:var(--ink-2); margin-top:5px; line-height:1.45;}
+  .doorway .dgo{margin-top:11px; font-size:.88rem; font-weight:650; color:var(--brand-ink);}
+  .orsplit{display:flex; align-items:center; gap:12px; margin:14px 0; color:var(--ink-3); font-size:.8rem;}
+  .orsplit::before,.orsplit::after{content:""; flex:1; height:1px; background:var(--line);}
+
+  .ta{width:100%; font-family:inherit; font-size:1.05rem; line-height:1.5; color:var(--ink); background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:14px 16px; resize:vertical; min-height:104px;}
+  .ta:focus{outline:2px solid var(--brand); outline-offset:1px; border-color:var(--brand);}
+  .ta::placeholder{color:var(--ink-3);}
+  .falabel{font-family:var(--font-d); font-weight:650; font-size:.95rem; color:var(--ink); margin:0 0 7px;}
+  .fahint{font-size:.85rem; color:var(--ink-3); margin:0 0 9px; line-height:1.45;}
+  .farow{display:flex; gap:10px; align-items:center; margin-top:12px;}
+  .farow .btn{width:auto; flex:1;}
+  .micmini{appearance:none; border:1.5px solid var(--line); background:var(--card); color:var(--brand-ink); cursor:pointer; width:52px; height:52px; border-radius:14px; flex:none; display:flex; align-items:center; justify-content:center;}
+  .micmini svg{width:22px; height:22px;}
+  .micmini:hover{border-color:var(--brand); background:var(--brand-soft);}
+  .micmini.listening{background:var(--brand); color:#fff; border-color:var(--brand);}
+  .micmini:focus-visible{outline:2px solid var(--brand); outline-offset:2px;}
+
+  .thinking{display:flex; align-items:center; gap:10px; color:var(--ink-2); font-size:.92rem; padding:16px 2px;}
+  .thinking .sp{width:16px; height:16px; border:2px solid var(--line); border-top-color:var(--brand); border-radius:50%; animation:spin .8s linear infinite; flex:none;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* the handable card — one page, big type, addressed to the claimant */
+  .ocard{background:var(--card); border:1px solid var(--line); border-top:5px solid var(--gold); border-radius:16px; padding:24px; box-shadow:var(--shadow); margin:4px 0 14px;}
+  .ocard.warn{border-top-color:var(--check);}
+  .ocard .oheard{font-size:.88rem; color:var(--ink-3); border-bottom:1px solid var(--line-2); padding-bottom:12px; margin-bottom:16px; line-height:1.5;}
+  .ocard .obody{font-size:1.12rem; line-height:1.65; color:var(--ink);}
+  .ocard .obody p{margin:0 0 14px; color:var(--ink);}
+  .orule{margin:16px 0; padding:15px 17px; background:var(--brand-soft); border-left:4px solid var(--brand); border-radius:0 12px 12px 0;}
+  .ocard.warn .orule{background:var(--check-soft); border-left-color:var(--check);}
+  .orule .oq{font-size:1rem; line-height:1.6; color:var(--ink); margin:0 0 10px;}
+  .orule .oq:last-of-type{margin-bottom:0;}
+  .orule .oq::before{content:"“"; color:var(--brand); font-weight:700;}
+  .orule .oq::after{content:"”"; color:var(--brand); font-weight:700;}
+  .ocard.warn .orule .oq::before,.ocard.warn .orule .oq::after{color:var(--check);}
+  .osrc{margin-top:11px; padding-top:10px; border-top:1px solid var(--line); font-family:var(--font-m); font-size:.69rem; line-height:1.6; color:var(--ink-3); word-break:break-word;}
+  .osrc a{color:var(--ink-3);}
+  .ocarer{margin-top:16px; padding:13px 15px; background:var(--card-2); border:1px solid var(--line); border-radius:11px; font-size:.88rem; line-height:1.5; color:var(--ink-2);}
+  .ocarer b{color:var(--brand-ink);}
+  .onote{font-size:.8rem; color:var(--ink-3); line-height:1.5; margin:0 0 16px;}
+
+  /* the evidence interview */
+  .qbubble{background:var(--card); border:1px solid var(--line); border-radius:16px 16px 16px 4px; padding:17px 19px; box-shadow:var(--shadow); margin-bottom:8px;}
+  .qbubble .qq{font-family:var(--font-d); font-weight:650; font-size:1.15rem; line-height:1.35; color:var(--ink);}
+  .qbubble .qw{font-size:.87rem; color:var(--ink-2); margin-top:9px; line-height:1.5; padding-top:9px; border-top:1px solid var(--line-2);}
+  .said{background:var(--card-2); border:1px solid var(--line-2); border-radius:16px 16px 4px 16px; padding:12px 15px; font-size:.94rem; color:var(--ink-2); margin:0 0 14px 26px; line-height:1.5;}
+  .caught{display:flex; flex-wrap:wrap; gap:6px; margin:12px 0;}
+  .caught .chip{font-size:.72rem; font-weight:650; background:var(--yes-soft); color:var(--yes); border-radius:999px; padding:4px 11px;}
+  .caughthead{font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-3); font-weight:700;}
+
+  .aierr{background:var(--check-soft); border:1px solid var(--check); border-radius:12px; padding:14px 16px; font-size:.88rem; line-height:1.55; color:var(--ink-2); margin:10px 0;}
+  .aierr b{color:var(--check);}
+
   /* ===== printable report ===== */
   #printarea{display:none;}
   .rep{max-width:760px; margin:0 auto;}
@@ -277,14 +337,61 @@
         <div class="l">of Attendance Allowance goes unclaimed. Asked why, <b>two-thirds said they assumed they wouldn't qualify</b> — only 2% blamed the form.</div>
       </div>
       <div class="startspacer"></div>
+      <!-- The front door, ahead of the questionnaire: two-thirds of people who
+           miss out never believed they qualified, so the belief is the thing to
+           attack first. A calculator cannot help someone who never opens one. -->
+      <button class="doorway" id="door-overturn">
+        <div class="dt">“They'll say they won't qualify.”</div>
+        <div class="dd">If someone has already ruled themselves out, start here. Tell Reckon what they said and it will find the official rule that answers it — as a note you can print or read to them.</div>
+        <div class="dgo">› Answer what they said →</div>
+      </button>
+      <div class="orsplit">or</div>
       <div class="trustrow">
         <span class="t">💡 <b>Owning a home or having savings</b> doesn't stop the main one</span>
         <span class="t">🎙️ <b>Just talk</b> — or tap, whatever's easier</span>
         <span class="t">📖 <b>Every answer</b> shows the official rule behind it</span>
         <span class="t">🔒 Nothing is shared, sold, or stored</span>
       </div>
-      <button class="btn" id="start">Start</button>
+      <button class="btn" id="start">Check what they can claim</button>
       <p class="startnote">Takes about 3 minutes. You can go back at any point, and “I don't know” is always a safe answer.</p>
+    </section>
+
+    <!-- OVERTURN -->
+    <section class="view" id="v-overturn">
+      <h1>What did they say?</h1>
+      <p class="lead">In their own words, as near as you can remember. Reckon will find the official rule that answers it.</p>
+      <div class="qmid">
+        <div class="falabel" id="ot-label">Their reason for not claiming</div>
+        <p class="fahint">For example: “we own the house so we won't get anything”, or “there's people far worse off than me”.</p>
+        <textarea class="ta" id="ot-said" rows="4" placeholder="She says she's got too much in savings to qualify…"></textarea>
+        <div class="farow">
+          <button class="micmini" id="ot-mic" aria-label="Say it instead of typing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>
+          </button>
+          <button class="btn" id="ot-go">Answer this →</button>
+        </div>
+        <div id="ot-out"></div>
+      </div>
+      <div class="backlink"><button id="ot-back">‹ Back</button></div>
+    </section>
+
+    <!-- EVIDENCE INTERVIEW -->
+    <section class="view" id="v-interview">
+      <div class="qtop" id="iv-top">Building the claim</div>
+      <div class="qmid">
+        <div id="iv-log"></div>
+        <div id="iv-ask"></div>
+        <textarea class="ta" id="iv-said" rows="3" placeholder="Answer in your own words…"></textarea>
+        <div class="farow">
+          <button class="micmini" id="iv-mic" aria-label="Say it instead of typing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>
+          </button>
+          <button class="btn" id="iv-go">Next →</button>
+        </div>
+        <p class="fahint" style="margin-top:12px;">“I don't know” is a safe answer here too — it just means that part stays blank for you to fill later.</p>
+        <div id="iv-caught"></div>
+      </div>
+      <div class="backlink"><button id="iv-done">Stop and see the draft</button></div>
     </section>
 
     <!-- QUESTION (reused) -->
@@ -406,6 +513,231 @@
     if('speechSynthesis' in window) speechSynthesis.cancel();
     view('welcome');
   });
+
+  /* ===== the AI layer =====
+     Two endpoints, both grounded server-side (see api/_grounding.js). This is the
+     only code in the app that talks to a network. Everything else — the rules
+     engine, the results, the report — runs with no key and no connection, so a
+     failure here degrades to the app that already worked rather than to nothing. */
+  var AI = (function(){
+    var fromDisk = (location.protocol === 'file:');
+    // Two-argument .then() rather than .catch() throughout: `catch` is a reserved
+    // word as a property name, and this file stays parseable by conservative
+    // engines on purpose.
+    function post(path, body){
+      if(fromDisk) return Promise.reject({kind:'offline'});
+      return fetch(path, {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+      }).then(function(r){
+        return r.json().then(
+          function(j){ return {ok:r.ok, status:r.status, body:j}; },
+          function(){ throw {kind:'network'}; }
+        );
+      }, function(){ throw {kind:'network'}; }
+      ).then(function(res){
+        if(!res.ok) throw {
+          kind:(res.body && res.body.error) || 'error',
+          message:(res.body && res.body.message) || ('HTTP '+res.status)
+        };
+        return res.body;
+      });
+    }
+    return {
+      fromDisk: fromDisk,
+      overturn: function(b){ return post('/api/overturn', b); },
+      elicit:   function(b){ return post('/api/elicit', b); }
+    };
+  })();
+
+  // One honest sentence per failure. Never "something went wrong" — this audience
+  // is being asked to trust a machine about money, and a vague error spends trust
+  // the product cannot spare.
+  function aiProblem(e){
+    var k = (e && e.kind) || 'error';
+    if(k==='offline') return '<b>This part needs the live site.</b> You have opened Reckon straight from a file, so there is no server to answer with. Everything else here still works — the questions below run entirely on your own device.';
+    if(k==='no_api_key') return '<b>The answering service isn’t switched on.</b> Reckon’s own rules engine still works, so the questions below will still tell you what can be claimed.';
+    if(k==='network') return '<b>Reckon couldn’t reach the answering service.</b> Check your connection and try again — or go straight to the questions, which work without it.';
+    if(k==='model_refused') return '<b>Reckon declined to answer that one.</b> Try describing what they said in plainer words, or go straight to the questions.';
+    if(k==='ungrounded') return '<b>Reckon stopped itself.</b> It could not tie an answer to a rule it has verified, and it will not show you one it cannot source. The questions below are the reliable route.';
+    return '<b>That didn’t work.</b> ' + ((e && e.message) ? esc(e.message) : '') + ' The questions below work without it.';
+  }
+
+  /* ===== dictation into a text box (the mic, for people who'd rather talk) ===== */
+  function dictateInto(area, btn){
+    if(!Rec){ btn.style.display='none'; return; }
+    var rec=null;
+    btn.addEventListener('click', function(){
+      if(rec){ try{rec.stop();}catch(e){} rec=null; btn.classList.remove('listening'); return; }
+      try{
+        if('speechSynthesis' in window) speechSynthesis.cancel();
+        rec=new Rec(); rec.lang='en-GB'; rec.interimResults=false; rec.maxAlternatives=1;
+        btn.classList.add('listening');
+        rec.onresult=function(e){
+          var t=(e.results[0][0].transcript||'').trim();
+          if(t) area.value = area.value ? (area.value.replace(/\s*$/,'') + ' ' + t) : t;
+        };
+        rec.onerror=function(){ btn.classList.remove('listening'); rec=null; };
+        rec.onend=function(){ btn.classList.remove('listening'); rec=null; };
+        rec.start();
+      }catch(err){ btn.classList.remove('listening'); rec=null; }
+    });
+  }
+
+  /* ===== THE OVERTURN ===== */
+  var otSaid=document.getElementById('ot-said'), otOut=document.getElementById('ot-out'), otGo=document.getElementById('ot-go');
+  dictateInto(otSaid, document.getElementById('ot-mic'));
+
+  document.getElementById('door-overturn').addEventListener('click', function(){
+    stopMic(); if('speechSynthesis' in window) speechSynthesis.cancel();
+    otOut.innerHTML=''; view('overturn');
+    speak('What did they say? Tell Reckon their reason for not claiming, in their own words.');
+  });
+  document.getElementById('ot-back').addEventListener('click', function(){ view('welcome'); });
+
+  otGo.addEventListener('click', function(){
+    var said=(otSaid.value||'').trim();
+    if(said.length<3){ otOut.innerHTML='<div class="aierr"><b>Tell Reckon what they said first.</b> Even a rough version of it is enough.</div>'; return; }
+    if('speechSynthesis' in window) speechSynthesis.cancel();
+    otGo.disabled=true;
+    otOut.innerHTML='<div class="thinking"><span class="sp"></span>Finding the rule that answers that…</div>';
+    AI.overturn({said:said}).then(function(d){
+      otGo.disabled=false;
+      otOut.innerHTML = d.matched ? overturnCard(d) : overturnNoMatch(d);
+      wireOverturnActions(d);
+      otOut.scrollIntoView({behavior:'smooth', block:'nearest'});
+      if(d.matched) speak(d.opening + ' ' + d.quotes.map(function(q){return q.text;}).join(' ') + ' ' + d.closing);
+    }, function(e){
+      otGo.disabled=false;
+      otOut.innerHTML='<div class="aierr">'+aiProblem(e)+'</div>'+
+        '<button class="btn" id="ot-toq" style="margin-top:12px;">Go to the questions →</button>';
+      var b=document.getElementById('ot-toq'); if(b) b.addEventListener('click', function(){ step=-1; renderStep(); });
+    });
+  });
+
+  function overturnCard(d){
+    // The quotes are the server's, verbatim from data/rules.json. The prose
+    // around them is the model's. Only the prose is ever personalised.
+    var quotes = d.quotes.map(function(q){ return '<p class="oq">'+esc(q.text)+'</p>'; }).join('');
+    var srcs = d.quotes.map(function(q){ return esc(q.source); }).join('<br>');
+    return '<p class="onote">Reckon matched this to a rule it has verified. The quoted words below are the official wording — not Reckon’s summary of it.</p>'+
+      '<div class="ocard'+(d.warning?' warn':'')+'" id="ot-card">'+
+        '<div class="oheard">'+esc(d.heard)+'</div>'+
+        '<div class="obody">'+
+          '<p>'+esc(d.opening)+'</p>'+
+          '<div class="orule">'+quotes+
+            '<div class="osrc">Official wording · verified '+esc(d.verified)+' · '+esc(d.taxYear)+' rates<br>'+srcs+'</div>'+
+          '</div>'+
+          '<p>'+esc(d.closing)+'</p>'+
+        '</div>'+
+        '<div class="ocarer"><b>For you, not for them:</b> '+esc(d.toCarer)+'</div>'+
+      '</div>'+
+      '<div class="rep-actions">'+
+        '<button class="btn" id="ot-print">⭳ Save this to print or hand over (PDF)</button>'+
+      '</div>'+
+      '<p class="fahint" style="margin-top:10px;">This corrects one belief. It does not say they qualify — nobody has assessed them yet.</p>'+
+      '<button class="btn ghost" id="ot-next" style="margin-top:6px;">Now check properly — about 3 minutes →</button>';
+  }
+
+  function overturnNoMatch(d){
+    return '<div class="aierr"><b>Reckon won’t guess at this one.</b> '+esc(d.message)+'</div>'+
+      (d.heard ? '<p class="fahint">'+esc(d.heard)+'</p>' : '')+
+      '<button class="btn" id="ot-next" style="margin-top:8px;">Go to the questions →</button>';
+  }
+
+  function wireOverturnActions(d){
+    var nx=document.getElementById('ot-next');
+    if(nx) nx.addEventListener('click', function(){ if('speechSynthesis' in window) speechSynthesis.cancel(); step=-1; renderStep(); });
+    var pr=document.getElementById('ot-print');
+    if(pr) pr.addEventListener('click', function(){ printCard(d); });
+  }
+
+  function printCard(d){
+    var quotes = d.quotes.map(function(q){ return '<p class="oq">'+esc(q.text)+'</p>'; }).join('');
+    var srcs = d.quotes.map(function(q){ return esc(q.source); }).join('<br>');
+    document.getElementById('printarea').innerHTML =
+      '<div class="rep"><div class="rep-head"><div class="rep-brand">Reckon</div>'+
+      '<h1>Something worth knowing</h1>'+
+      '<p class="rep-meta">Rules verified '+esc(d.verified)+' · '+esc(d.taxYear)+' rates</p></div>'+
+      '<div class="ocard'+(d.warning?' warn':'')+'"><div class="obody"><p>'+esc(d.opening)+'</p>'+
+      '<div class="orule">'+quotes+'<div class="osrc">Official wording<br>'+srcs+'</div></div>'+
+      '<p>'+esc(d.closing)+'</p></div></div>'+
+      '<div class="rep-foot"><p><strong>Reckon is an independent prototype.</strong> It is not affiliated with, endorsed by or connected to GOV.UK, the DWP, the NHS or any local authority. The quoted wording above is official; everything around it is guidance, not a benefits decision.</p></div></div>';
+    var title=document.title;
+    document.title='reckon-note-'+new Date().toISOString().slice(0,10);
+    var restore=function(){ document.title=title; window.removeEventListener('afterprint', restore); };
+    window.addEventListener('afterprint', restore);
+    window.print();
+    setTimeout(restore, 60000);
+  }
+
+  /* ===== THE EVIDENCE INTERVIEW =====
+     The app can already tell you Attendance Allowance is worth applying for. What
+     it could not do until now is help you say WHY in the terms an assessor acts
+     on. Every span kept here is verified server-side to be the user's own words. */
+  var IV = {turns:[], caught:{}, dropped:0};
+  var ivSaid=document.getElementById('iv-said'), ivAsk=document.getElementById('iv-ask'),
+      ivLog=document.getElementById('iv-log'), ivGo=document.getElementById('iv-go'), ivCaught=document.getElementById('iv-caught');
+  dictateInto(ivSaid, document.getElementById('iv-mic'));
+
+  function startInterview(){
+    var who = S.self ? 'you' : S.name;
+    // The opener is deliberately fixed and local — it is not the AI part, and
+    // pretending otherwise would overclaim. Every question after it is generated
+    // from what was actually just said.
+    var opener = 'Think of a normal day. What does '+who+' need help with, and roughly when?';
+    IV = {turns:[{role:'you', text:opener}], caught:{}, dropped:0};
+    ivSaid.value=''; ivLog.innerHTML=''; ivCaught.innerHTML='';
+    document.getElementById('iv-top').textContent='Building the claim · in '+(S.self?'your':'their')+' words';
+    ivAsk.innerHTML='<div class="qbubble"><div class="qq">'+esc(opener)+'</div>'+
+      '<div class="qw">Nothing here is invented for you. Reckon keeps only the words you actually type or say, and leaves the rest blank.</div></div>';
+    closeLetter(); view('interview'); speak(opener);
+  }
+
+  ivGo.addEventListener('click', function(){
+    var text=(ivSaid.value||'').trim();
+    if(text.length<2){ return; }
+    if('speechSynthesis' in window) speechSynthesis.cancel();
+    IV.turns.push({role:'carer', text:text});
+    ivLog.innerHTML += '<div class="said">'+esc(text)+'</div>';
+    ivSaid.value=''; ivGo.disabled=true;
+    ivAsk.innerHTML='<div class="thinking"><span class="sp"></span>Working out what to ask next…</div>';
+
+    AI.elicit({turns:IV.turns, subject:(S.self?'you':S.name)}).then(function(d){
+      ivGo.disabled=false;
+      (d.captured||[]).forEach(function(c){
+        if(!IV.caught[c.field]) IV.caught[c.field]=[];
+        if(IV.caught[c.field].indexOf(c.quote)<0) IV.caught[c.field].push(c.quote);
+      });
+      IV.dropped += (d.rejected||0);
+      renderCaught(d.fields);
+      if(d.enough || !d.nextQuestion){ finishInterview(); return; }
+      IV.turns.push({role:'you', text:d.nextQuestion});
+      ivAsk.innerHTML='<div class="qbubble"><div class="qq">'+esc(d.nextQuestion)+'</div>'+
+        (d.whyItMatters?'<div class="qw">'+esc(d.whyItMatters)+'</div>':'')+'</div>';
+      ivAsk.scrollIntoView({behavior:'smooth', block:'nearest'});
+      speak(d.nextQuestion);
+    }, function(e){
+      ivGo.disabled=false;
+      ivAsk.innerHTML='<div class="aierr">'+aiProblem(e)+'</div>';
+      finishInterviewLink();
+    });
+  });
+
+  function renderCaught(fields){
+    var keys=Object.keys(IV.caught);
+    if(!keys.length){ ivCaught.innerHTML=''; return; }
+    ivCaught.innerHTML='<div class="caughthead">In your own words so far</div><div class="caught">'+
+      keys.map(function(k){ return '<span class="chip">'+esc((fields&&fields[k])?fields[k]:k)+'</span>'; }).join('')+'</div>';
+  }
+  function finishInterviewLink(){
+    ivAsk.innerHTML += '<button class="btn" id="iv-stop" style="margin-top:10px;">See the draft with what I’ve given →</button>';
+    var b=document.getElementById('iv-stop'); if(b) b.addEventListener('click', finishInterview);
+  }
+  function finishInterview(){
+    if('speechSynthesis' in window) speechSynthesis.cancel();
+    view('results'); openLetter();
+  }
+  document.getElementById('iv-done').addEventListener('click', finishInterview);
 
   function view(id){
     document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active', v.id==='v-'+id);});
@@ -969,18 +1301,28 @@
     // with an overpayment finding against them.
     var high=is('helpDay')&&is('helpNight'), para=[], B=function(t){return '<span class="blank">['+t+']</span>';};
 
+    // F() prefers what the carer actually said over a blank. Every span in
+    // IV.caught was checked server-side to be a literal substring of their own
+    // typing (api/elicit.js), so filling a blank can never put words in their
+    // mouth — it can only move their own words into the right paragraph.
+    var F=function(field, t){
+      var got = IV.caught[field];
+      if(got && got.length) return '<span class="filled">'+esc(got.join('. '))+'</span>';
+      return B(t);
+    };
+
     para.push({h:'About me and my condition',
-      p:'I am over State Pension age. I have been diagnosed with '+B('write the diagnosis, and roughly when it was made')+'. '+
+      p:'I am over State Pension age. I have been diagnosed with '+F('diagnosis','write the diagnosis, and roughly when it was made')+'. '+
         (is('cognitive')?'This affects my memory and my understanding. ':'')+
-        'It affects my day-to-day life in these ways: '+B('list the two or three things it stops you doing safely on your own')+'.',
+        'It affects my day-to-day life in these ways: '+F('daily_effects','list the two or three things it stops you doing safely on your own')+'.',
       g:(is('cognitive')?'<b>You told Reckon there is a diagnosis affecting memory or understanding</b> — but only you know what it is.':'<b>Reckon does not know the diagnosis</b> — it never asked, so it has not guessed.')+' Name the condition and roughly when it was made. If there is more than one, list them all: assessors weigh the combined effect, and people routinely under-report by naming only the main one.'});
 
     if(is('helpDay')) para.push({h:'The help I need during the day',
-      p:'During the day I need help or supervision with '+B('which things — for example washing, dressing, using the toilet, eating, medication, moving about safely')+'. This happens '+B('how many times a day, and roughly when')+'. If nobody helped me, what would happen is '+B('say what actually goes wrong — a missed dose, going unwashed, a burn, a fall')+'.',
+      p:'During the day I need help or supervision with '+F('day_help','which things — for example washing, dressing, using the toilet, eating, medication, moving about safely')+'. This happens '+F('day_frequency','how many times a day, and roughly when')+'. If nobody helped me, what would happen is '+F('day_consequence','say what actually goes wrong — a missed dose, going unwashed, a burn, a fall')+'.',
       g:'<b>This is the section decisions turn on.</b> Frequency and consequence carry more weight than diagnosis. Write "she needs prompting through every step of washing, about 40 minutes each morning" rather than "she struggles to wash". Give a real example with a date if you can.'});
 
     if(is('helpNight')) para.push({h:'The help I need at night',
-      p:'At night I need help or supervision with '+B('what happens at night, and what help is needed')+'. This happens '+B('how many nights a week, and how many times a night')+'. The risk if I am left without help is '+B('what could go wrong')+'.',
+      p:'At night I need help or supervision with '+F('night_help','what happens at night, and what help is needed')+'. This happens '+F('night_frequency','how many nights a week, and how many times a night')+'. The risk if I am left without help is '+F('night_risk','what could go wrong')+'.',
       g:'<b>Night needs decide which of the two rates is awarded</b>, so this section is worth real care. It counts if someone must be awake and watching, or must help more than once, or must be there to prevent danger — not only if they physically get up.'});
 
     if(facts.helpNight==='notsure') para.push({h:'Night-time — to be established before you submit',
@@ -990,20 +1332,42 @@
     para.push({h:'Why I need this even though I manage',
       p:'The test is the help I reasonably need, not only the help I already receive. '+
         (is('livesAlone')?'I live alone. ':'')+
-        (is('carer35')?'The reason I have managed so far is that someone gives me around 35 hours of help a week. ':'The reason I have managed so far is '+B('who fills the gap, and how')+'. ')+
+        (is('carer35')?'The reason I have managed so far is that someone gives me around 35 hours of help a week. ':'The reason I have managed so far is '+F('who_fills_gap','who fills the gap, and how')+'. ')+
         'The need is still there — it is simply being met by someone else at the moment.',
       g:'<b>This paragraph is a statement of the legal test, not a claim about you</b>, so it is safe to keep as written. Everything above it must be in your own words and true.'});
+
+    var docHtml = para.map(function(x){return '<h4>'+x.h+'</h4><p>'+x.p+'</p>'+(x.g?'<div class="guide">'+x.g+'</div>':'');}).join('');
+    var blanksLeft = (docHtml.match(/class="blank"/g)||[]).length;
+    var filledIn   = (docHtml.match(/class="filled"/g)||[]).length;
+
+    // The offer to fill the blanks is the honest version of "AI writes your
+    // claim": it collects your evidence, it does not supply any.
+    var offer = '';
+    if(blanksLeft){
+      offer = '<div class="ocarer" style="margin:0 0 14px;"><b>'+blanksLeft+' blank'+(blanksLeft===1?'':'s')+' left.</b> '+
+        (AI.fromDisk
+          ? 'Reckon can interview you to fill these — but that part needs the live site, not a file opened from disk.'
+          : 'Reckon can ask you a few questions — the ones an adviser would ask — and put <em>your own answers</em> into the right paragraphs. It never writes an example for you.')+
+        (AI.fromDisk ? '' : '<div style="margin-top:11px;"><button class="btn gold" id="lfill">✍ Ask me the questions →</button></div>')+
+      '</div>';
+    }
+    var kept = filledIn
+      ? '<div class="ocarer" style="margin:0 0 14px;"><b>'+filledIn+' section'+(filledIn===1?'':'s')+' filled from what you said.</b> Those are your own words, copied exactly — check each one still reads true before you send it.'+
+        (IV.dropped ? ' Reckon also discarded '+IV.dropped+' phrase'+(IV.dropped===1?'':'s')+' that did not match your wording exactly, rather than tidy them into the form.' : '')+'</div>'
+      : '';
 
     document.getElementById('modal').innerHTML=
       '<div class="mh"><h2>Attendance Allowance — your draft</h2><button class="closeX" id="lclose" aria-label="Close">×</button></div>'+
       '<div class="msub">Structured the way assessors read it, in the first person — <strong>'+(high?'covering day and night needs, which is what separates the two rates':'built around concrete daily detail')+'</strong>. The <span class="goldnote">gold blanks are yours to fill</span>: Reckon will not invent an example on your behalf.</div>'+
-      '<div class="doc" id="doc">'+para.map(function(x){return '<h4>'+x.h+'</h4><p>'+x.p+'</p>'+(x.g?'<div class="guide">'+x.g+'</div>':'');}).join('')+'</div>'+
+      kept + offer +
+      '<div class="doc" id="doc">'+docHtml+'</div>'+
       '<div class="warnbox"><b>⚠ Why the blanks are not filled in for you.</b> This form is a legal declaration. A claim built on invented detail — even plausible, well-meant detail — can be treated as a false statement and can end in a demand for the money back. Reckon states only what you told it. The rest has to be true, and only you know it.</div>'+
       '<div class="editnote">✎ Fill the blanks, then read it aloud once. If a sentence is not true, cut it. Reckon never submits anything for you.</div>'+
       '<div class="mact"><button class="btn" id="copydoc">Copy the draft</button><button class="btn ghost" id="lclose2">Close</button></div>';
     document.getElementById('modal-bg').classList.add('open');
     document.getElementById('lclose').addEventListener('click', closeLetter);
     document.getElementById('lclose2').addEventListener('click', closeLetter);
+    var lf=document.getElementById('lfill'); if(lf) lf.addEventListener('click', startInterview);
     document.getElementById('copydoc').addEventListener('click', function(){
       var txt=Array.prototype.map.call(document.querySelectorAll('#doc h4, #doc p'),function(n){return n.textContent;}).join('\n');
       if(navigator.clipboard){ navigator.clipboard.writeText(txt); var b=this; b.textContent='Copied ✓'; setTimeout(function(){b.textContent='Copy the draft';},1600); }

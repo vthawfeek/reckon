@@ -1,0 +1,17 @@
+{
+  "name": "reckon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reckon — the care and money your family is owed. Static app plus two grounded AI endpoints.",
+  "scripts": {
+    "check-rates": "node scripts/check-rates.mjs",
+    "check-grounding": "node scripts/check-grounding.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.70.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

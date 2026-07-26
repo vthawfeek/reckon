@@ -50,14 +50,31 @@ How we found people, what they said, and what it changed: [`docs/users.md`](docs
 
 ## Why this needs AI — the "delete the AI" test
 
-This project was chosen against one rule: **remove the AI and there must be no product left.** Reckon passes it, because its value is two things a form or a decision tree cannot do:
+This project was chosen against one rule: **remove the AI and there must be no product left.** Applying that rule honestly killed the obvious feature and kept two others.
 
-1. **Comprehension** — turning a messy, spoken description of a real person's life into the specific facts that drive dozens of conditional entitlement rules. The rules are too many, too conditional and too personal for a static flowchart.
-2. **Drafting** — turning *"she gets confused and I help her wash"* into a first-person Attendance Allowance narrative in the exact language assessors look for.
+**What we cut, and why.** The obvious move is "make it conversational" — free-text intake instead of a form. We didn't build it. The 11-question form already collects the facts the rules engine needs, deterministically and auditably; swapping it for a probabilistic extractor gets you the same facts *plus* a new failure mode, in a product whose entire thesis is [accuracy over encouragement](docs/plan.md). A mis-extracted fact is a manufactured refusal, and refusals are what stop people claiming for good. Conversational intake demos well and makes the product measurably worse.
 
-Delete those and you're back to a pile of council PDFs and a 40-minute helpline queue — which is precisely why tens of billions go unclaimed.
+Two features survived the test:
 
-There is a third thing, and the evidence says it matters most: **contradicting someone's own wrong belief that they don't qualify.** A calculator can't do that, because a person who is certain they're ineligible never opens one. Only a conversation that starts from *their* circumstances gets there.
+**1. The Overturn** — [`api/overturn.js`](api/overturn.js). ~65% of people who miss out name one reason: they assumed they wouldn't qualify ([§3.1](docs/why-unclaimed.md)). They don't phrase it seven ways. They say *"we've got the bungalow"*, *"there's people far worse off"*, *"I've never taken a penny in my life"*. You type what they actually said; Reckon matches it to the verified rule that refutes it and writes a note **addressed to them**, in the register their own family says they'll hear, to print or read aloud.
+
+The generative half is the half with randomised evidence behind it: the sector is running a **~10,000-person trial on four letter variants** ([§3.4](docs/why-unclaimed.md)) because wording moves claiming behaviour. This writes the variant for one person. A template writes a leaflet, and [§6](docs/why-unclaimed.md) is eighty years of leaflets not working.
+
+**2. Evidence elicitation** — [`api/elicit.js`](api/elicit.js). Open the drafted claim and it is full of gold blanks, because *"does she need help in the day?" → "yes"* is a claim, not evidence. Attendance Allowance turns on **frequency and consequence**, and the follow-up to *"she gets confused in the afternoons"* is a different question from the follow-up to *"she can't manage the stairs"*. No decision tree can hold those, because the space of next-questions is defined by the last answer. That is the scarce adviser's actual skill, and [§4.D](docs/why-unclaimed.md) says adviser capacity — not demand — is the binding constraint.
+
+Delete the AI and the blanks stay blank: there is no application. That's a real pass, and it's measurable — *count the blanks remaining*.
+
+### Can AI reach the people who don't know they're eligible?
+
+Not directly, and the evidence is blunt about why. When the 2024 Winter Fuel change produced a mass awareness shock, claims rose 81%, approvals 64% and **denials 133%** ([§4.A](docs/why-unclaimed.md)) — half of a well-meant campaign was manufactured rejection. Meanwhile 2.3m over-65s don't use the internet at all and 62% of never-users are 75+ ([§7](docs/why-unclaimed.md)), so the people who most need contact are the least reachable. And an AI that contacts older people unprompted about money they're owed is shaped exactly like the fraud this demographic is trained to fear.
+
+So Reckon doesn't try. **It arms the person already standing there.** ~157 of 1,268 non-claimants said they had nobody to help — meaning most had someone. The Overturn reaches the claimant *through* a trust relationship that already exists, on paper, in their daughter's handwriting-adjacent voice rather than a stranger's. That is the only channel that clears both the scam problem and the digital-exclusion problem.
+
+### The part that makes it safe: the model never states a rule
+
+[`api/_grounding.js`](api/_grounding.js) enforces one invariant. The model **classifies** and it **writes framing**; every sentence asserting what GOV.UK actually says is looked up by id from [`data/rules.json`](data/rules.json) and spliced in by the server verbatim. A belief id outside the allowlist is rejected rather than rendered — so a hallucinated entitlement cannot reach a user through this path. `rules.json` says *"nothing may be shown to a user unless status is 'verified'"*; [`scripts/check-grounding.mjs`](scripts/check-grounding.mjs) makes that mechanical, so a rule downgraded to `partial` or `refuted` fails the build instead of quietly continuing to be told to families.
+
+The elicitation endpoint has the matching guarantee: every captured span is checked server-side to be a **literal substring of what the user typed**. Anything paraphrased is discarded and the blank stays blank. A claim form is a legal declaration; the model decides which paragraph a sentence belongs to, and never gets to write the sentence.
 
 ---
 
@@ -68,6 +85,33 @@ There is a third thing, and the evidence says it matters most: **contradicting s
 - 📖 **Shows its working** — every answer cites the official rule, so you or an adviser can check it.
 - 🎚️ **Says how sure it is** — and will tell you when the answer is *"probably not yet, and here's what would change it."* Being refused is one of the things that stops people claiming for good, so Reckon would rather hold you back than send you into a rejection.
 - ✍️ **Builds the application** — a first-person Attendance Allowance draft, structured the way assessors read it, containing **only what you actually told it**. Everything else is left as a visible blank for you to fill. A claim form is a legal declaration; inventing plausible detail is how people end up owing money back.
+
+---
+
+## Running it
+
+The rules engine, the questionnaire, the results, the voice and the PDF report all run **with no key, no backend and no network** — open [`app/reckon.html`](app/reckon.html) from disk and it works. The two AI surfaces need a server:
+
+```bash
+npm install
+echo "ANTHROPIC_API_KEY=sk-ant-..." > .env.local
+npx vercel dev          # or: deploy to Vercel with ANTHROPIC_API_KEY set
+```
+
+| Endpoint | Model | Effort | What it does |
+|---|---|---|---|
+| `POST /api/overturn` | `claude-opus-5` | `medium` | Objection → verified rule + personalised note |
+| `POST /api/elicit` | `claude-opus-5` | `low` | Next adviser question + verbatim-checked capture |
+
+Both use structured outputs, so the response shape is guaranteed and the grounding layer can validate it. Adaptive thinking is left **on** deliberately — disabling it on Opus 5 is what causes reasoning to leak into visible output; cost and latency are controlled with `effort` instead.
+
+**Graceful degradation is a feature, not a fallback.** Opened from `file://`, or deployed without a key, the AI surfaces say so plainly and route you to the questionnaire — which still answers the question. Nothing in the app hard-fails because a model was unavailable.
+
+Verify the grounding at any time:
+
+```bash
+npm run check-grounding   # fails if anything assertable is not `verified`
+```
 
 ---
 
