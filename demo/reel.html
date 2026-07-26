@@ -1,0 +1,277 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reckon — 60 second demo</title>
+<style>
+  :root{
+    --paper:#F3F0E8; --card:#FCFAF5; --ink:#23271F; --ink-2:#565C4E; --ink-3:#888D7C;
+    --line:#E4DECF; --brand:#2C6250; --brand-ink:#1E4A3B; --brand-soft:#DCE8E1;
+    --gold:#A9791A; --gold-soft:#F0E6CB; --alarm:#B06A22; --alarm-soft:#F3E2CF;
+    --font:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+    --font-d:"Segoe UI Variable Display","Segoe UI Semibold","Segoe UI",-apple-system,sans-serif;
+    --font-m:"Cascadia Mono",ui-monospace,Consolas,monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%; background:#0d0f0b; overflow:hidden;}
+  body{font-family:var(--font); color:var(--ink); display:flex; align-items:center; justify-content:center;}
+
+  /* 16:9 stage, scaled to fit whatever window it is recorded in */
+  #stage{position:relative; width:1600px; height:900px; background:var(--paper); overflow:hidden;
+         transform-origin:center center; box-shadow:0 30px 90px -30px rgba(0,0,0,.8);}
+
+  .scene{position:absolute; inset:0; opacity:0; pointer-events:none;
+         transition:opacity .55s cubic-bezier(.4,0,.2,1); display:flex; align-items:center; justify-content:center;}
+  .scene.on{opacity:1;}
+  .scene.fadeout{opacity:0;}
+
+  /* ---------- typographic acts ---------- */
+  .type{flex-direction:column; padding:0 130px; text-align:left; align-items:flex-start;}
+  .kicker{font-family:var(--font-m); font-size:19px; letter-spacing:.22em; text-transform:uppercase;
+          color:var(--ink-3); margin-bottom:26px; opacity:0; transform:translateY(10px);}
+  .scene.on .kicker{opacity:1; transform:none; transition:all .6s ease .1s;}
+  .huge{font-family:var(--font-d); font-weight:700; letter-spacing:-.035em; line-height:.98;
+        font-size:150px; color:var(--ink); opacity:0; transform:translateY(22px) scale(.97);}
+  .scene.on .huge{opacity:1; transform:none; transition:all .75s cubic-bezier(.2,.7,.3,1) .18s;}
+  .huge.gold{color:var(--gold);} .huge.brand{color:var(--brand);} .huge.alarm{color:var(--alarm);}
+  .huge.mid{font-size:104px;} .huge.small{font-size:74px; line-height:1.08;}
+  .sub{font-size:34px; color:var(--ink-2); margin-top:28px; max-width:1180px; line-height:1.38;
+       opacity:0; transform:translateY(14px);}
+  .scene.on .sub{opacity:1; transform:none; transition:all .7s ease .42s;}
+  .sub b{color:var(--ink); font-weight:650;}
+  .cite{position:absolute; left:130px; bottom:64px; font-family:var(--font-m); font-size:16px; color:var(--ink-3);
+        opacity:0;}
+  .scene.on .cite{opacity:1; transition:opacity .6s ease .9s;}
+
+  /* the 2% / 65% comparison bars */
+  .bars{margin-top:44px; width:1180px; display:flex; flex-direction:column; gap:26px;}
+  .bar{display:flex; align-items:center; gap:26px;}
+  .bar .lab{width:470px; font-size:27px; color:var(--ink-2); text-align:right; line-height:1.25;}
+  .bar .track{flex:1; height:44px; background:#E7E2D6; border-radius:6px; overflow:hidden;}
+  .bar .fill{height:100%; width:0; border-radius:6px; transition:width 1.15s cubic-bezier(.2,.7,.3,1) .35s;}
+  .scene.on .bar .fill{width:var(--w);}
+  .bar .val{width:150px; font-family:var(--font-d); font-weight:700; font-size:46px; letter-spacing:-.02em;}
+  .bar.a .fill{background:var(--ink-3);} .bar.a .val{color:var(--ink-3);}
+  .bar.b .fill{background:var(--gold);} .bar.b .val{color:var(--gold);}
+
+  /* ---------- app screenshots with ken burns ---------- */
+  .shot{overflow:hidden;}
+  .shot .kb{position:absolute; inset:0; display:flex; align-items:flex-start; justify-content:center;
+            will-change:transform;}
+  .shot .wrap{position:relative; width:880px;}
+  .shot img{width:100%; display:block; box-shadow:0 24px 70px -28px rgba(35,39,31,.55);
+            border-radius:14px; border:1px solid var(--line);}
+  .shot .kb{transform:var(--from); transition:transform var(--dur,6s) linear;}
+  .scene.on .kb{transform:var(--to);}
+
+  /* caption strip over screenshots */
+  .cap{position:absolute; left:0; right:0; bottom:0; padding:52px 130px 46px; z-index:6;
+       background:linear-gradient(to top, rgba(243,240,232,.99) 42%, rgba(243,240,232,0));
+       opacity:0; transform:translateY(16px);}
+  .scene.on .cap{opacity:1; transform:none; transition:all .6s ease .35s;}
+  .cap .t{font-family:var(--font-d); font-weight:700; font-size:50px; letter-spacing:-.025em; color:var(--ink); line-height:1.1;}
+  .cap .d{font-size:28px; color:var(--ink-2); margin-top:12px; max-width:1150px; line-height:1.35;}
+  .cap .d b{color:var(--alarm); font-weight:650;}
+
+  /* highlight ring that lands on a detail */
+  .ring{position:absolute; border:4px solid var(--alarm); border-radius:12px;
+        box-shadow:0 0 0 9999px rgba(243,240,232,.62); opacity:0; transform:scale(1.06);}
+  .scene.on .ring{opacity:1; transform:none; transition:all .55s cubic-bezier(.2,.7,.3,1) var(--ringdelay,1.6s);}
+
+  /* ---------- closing ---------- */
+  .url{font-family:var(--font-m); font-size:30px; color:var(--brand-ink); margin-top:36px;
+       background:var(--brand-soft); padding:14px 26px; border-radius:12px; display:inline-block;
+       opacity:0; transform:translateY(12px);}
+  .scene.on .url{opacity:1; transform:none; transition:all .6s ease .6s;}
+
+  .logo{position:absolute; top:52px; left:130px; display:flex; align-items:center; gap:13px; z-index:5;
+        opacity:0; transition:opacity .5s ease;}
+  .logo.show{opacity:1;}
+  .logo svg{width:34px; height:34px;}
+  .logo span{font-family:var(--font-d); font-weight:800; font-size:26px; color:var(--brand-ink); letter-spacing:-.01em;}
+  .logo span i{color:var(--gold); font-style:normal;}
+
+  #bar{position:absolute; left:0; bottom:0; height:4px; background:var(--brand); width:0; z-index:9;}
+
+  #start{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+         background:var(--paper); z-index:20; cursor:pointer; gap:18px;}
+  #start h2{font-family:var(--font-d); font-size:56px; letter-spacing:-.02em;}
+  #start p{font-size:24px; color:var(--ink-2);} #start .k{font-family:var(--font-m); font-size:18px; color:var(--ink-3);}
+  #start.gone{display:none;}
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important;}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div class="logo" id="logo">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M9 27V15a7 7 0 0 1 14 0v12" fill="none" stroke="#2C6250" stroke-width="2.3" stroke-linecap="round"/>
+      <circle cx="16" cy="10" r="4.4" fill="none" stroke="#2C6250" stroke-width="2.3"/>
+      <circle cx="16" cy="20" r="3" fill="#A9791A"/>
+    </svg><span>Reck<i>on</i></span>
+  </div>
+
+  <!-- ACT 1 — THE WHY -->
+  <section class="scene type" id="s1">
+    <div class="kicker">Every year, in Britain</div>
+    <div class="huge gold" id="counter">£0</div>
+    <div class="sub">of benefits and support goes <b>unclaimed</b>. That is the measured floor. The true figure is likely above £30 billion.</div>
+    <div class="cite">Policy in Practice, Missing Out 2025</div>
+  </section>
+
+  <section class="scene type" id="s2">
+    <div class="kicker">The usual explanation</div>
+    <div class="huge mid">“The forms are<br>too hard.”</div>
+    <div class="sub">So almost every tool built for this problem sets out to make the form easier.</div>
+  </section>
+
+  <section class="scene type" id="s3">
+    <div class="kicker">DWP asked non-claimants their main reason</div>
+    <div class="bars">
+      <div class="bar a"><div class="lab">“The process is too complicated”</div>
+        <div class="track"><div class="fill" style="--w:3%"></div></div><div class="val">2%</div></div>
+      <div class="bar b"><div class="lab">“I assumed I wouldn’t qualify”</div>
+        <div class="track"><div class="fill" style="--w:100%"></div></div><div class="val">65%</div></div>
+    </div>
+    <div class="sub">The barrier is not the paperwork. It is a <b>factual error people make about themselves</b>.</div>
+    <div class="cite">DWP barriers study · Age UK, Benefit take-up and older people, 2024</div>
+  </section>
+
+  <section class="scene type" id="s4">
+    <div class="kicker">Which breaks the obvious fix</div>
+    <div class="huge small">A benefits calculator<br>cannot reach someone<br>who is certain they<br>don’t qualify.</div>
+    <div class="sub">They never open it.</div>
+  </section>
+
+  <!-- ACT 2 — THE PRODUCT -->
+  <section class="scene shot" id="s5">
+    <div class="kb" style="--from:scale(1.02) translateY(-10px); --to:scale(1.1) translateY(-70px); --dur:6s;">
+      <div class="wrap"><img src="frames/01-welcome.png" alt="Reckon welcome screen"></div>
+    </div>
+    <div class="cap"><div class="t">So Reckon starts at the belief, not the form.</div>
+      <div class="d">It opens by contradicting the two reasons people rule themselves out: owning a home, and having savings.</div></div>
+  </section>
+
+  <section class="scene shot" id="s6">
+    <div class="kb" style="--from:scale(1.06) translateY(-30px); --to:scale(1.14) translateY(-60px); --dur:5s;">
+      <div class="wrap"><img src="frames/02-question.png" alt="One question at a time"></div>
+    </div>
+    <div class="cap"><div class="t">One plain question at a time. By voice or tap.</div>
+      <div class="d">Read aloud, no jargon, and “I don’t know” is always a safe answer.</div></div>
+  </section>
+
+  <section class="scene shot" id="s7">
+    <div class="kb" style="--from:scale(1.0) translateY(0); --to:scale(1.12) translateY(-40px); --dur:5.5s;">
+      <div class="wrap"><img src="frames/03-reveal.png" alt="The amount, as a large button"></div>
+    </div>
+    <div class="cap"><div class="t">The answer is one number you can press.</div>
+      <div class="d">£3,988 a year, unclaimed. Press it and every finding shows the official rule it rests on.</div></div>
+  </section>
+
+  <section class="scene shot" id="s8">
+    <div class="kb" style="--from:scale(1.18) translateY(40px); --to:scale(1.24) translateY(10px); --dur:4.5s;">
+      <div class="wrap"><img src="frames/04-charts.png" alt="Chart of what is being missed"></div>
+    </div>
+    <div class="cap"><div class="t">It separates what it can defend from what it can’t.</div>
+      <div class="d">Solid is the amount the rules support. The lighter bar is possible, but not yet established.</div></div>
+  </section>
+
+  <!-- the climax -->
+  <section class="scene shot" id="s9">
+    <div class="kb" style="--from:scale(0.9) translateY(20px); --to:scale(1.5) translateY(93px); --dur:7s;">
+      <div class="wrap">
+        <img src="frames/05-carers.png" alt="Carer's Allowance warning">
+        <div class="ring" style="left:20%; top:21%; width:60%; height:6%; --ringdelay:2.4s;"></div>
+      </div>
+    </div>
+    <div class="cap"><div class="t">And this is the part nothing else does.</div>
+      <div class="d">Carer’s Allowance pays the carer £86.45 a week, and usually stops the person they care for
+      getting £86.05 in Pension Credit. <b>A gain of 40p a week, and negative once Council Tax help goes.</b>
+      So Reckon says: do not claim this before checking.</div></div>
+  </section>
+
+  <section class="scene type" id="s10">
+    <div class="kicker">Straight from GOV.UK</div>
+    <div class="huge small">“The person you care for<br>will usually stop getting…<br>an extra amount for<br>severe disability.”</div>
+    <div class="sub">Every rule in Reckon carries its source, its date, and a verification status.
+      One claim we drafted turned out to be <b>false</b>. It is still in the repository, marked <b>refuted</b>.</div>
+    <div class="cite">gov.uk/carers-allowance/effect-on-other-benefits</div>
+  </section>
+
+  <!-- ACT 3 — CLOSE -->
+  <section class="scene type" id="s11">
+    <div class="kicker">Reckon</div>
+    <div class="huge mid">Tells you the truth.<br>Even when the truth<br>is “not yet”.</div>
+    <div class="url">vthawfeek.github.io/reckon</div>
+  </section>
+
+  <div id="bar"></div>
+
+  <div id="start">
+    <h2>Reckon — 60 second demo</h2>
+    <p>Press <b>F11</b> for fullscreen, then <b>Win + Alt + R</b> to record.</p>
+    <p class="k">Click anywhere, or press SPACE, to begin</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  function fit(){
+    var s=Math.min(window.innerWidth/1600, window.innerHeight/900);
+    stage.style.transform='scale('+s+')';
+  }
+  fit(); window.addEventListener('resize', fit);
+
+  // scene id, milliseconds on screen
+  var TL=[
+    ['s1',5200],['s2',3600],['s3',6400],['s4',4600],
+    ['s5',5200],['s6',4400],['s7',5400],['s8',4400],
+    ['s9',8200],['s10',6000],['s11',5600]
+  ];
+  var TOTAL=TL.reduce(function(a,b){return a+b[1];},0);
+
+  function countUp(el, target, ms){
+    var t0=null;
+    function frame(t){
+      if(!t0) t0=t;
+      var p=Math.min(1,(t-t0)/ms), e=1-Math.pow(1-p,3);
+      el.textContent='£'+Math.round(target*e).toLocaleString('en-GB');
+      if(p<1) requestAnimationFrame(frame);
+      else el.textContent='£24,100,000,000';
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function run(){
+    document.getElementById('start').classList.add('gone');
+    var i=0, elapsed=0;
+    var bar=document.getElementById('bar'), logo=document.getElementById('logo');
+    function step(){
+      if(i>0){ var prev=document.getElementById(TL[i-1][0]); prev.classList.remove('on'); }
+      if(i>=TL.length){ bar.style.width='100%'; return; }
+      var id=TL[i][0], dur=TL[i][1];
+      var el=document.getElementById(id);
+      el.classList.add('on');
+      logo.classList.toggle('show', i>=4);
+      if(id==='s1') countUp(document.getElementById('counter'), 24100000000, 1900);
+      elapsed+=dur;
+      bar.style.transition='width '+dur+'ms linear';
+      bar.style.width=(elapsed/TOTAL*100)+'%';
+      i++;
+      setTimeout(step, dur);
+    }
+    step();
+  }
+
+  var started=false;
+  function go(){ if(started) return; started=true; run(); }
+  document.getElementById('start').addEventListener('click', go);
+  window.addEventListener('keydown', function(e){ if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); go(); } });
+})();
+</script>
+</body>
+</html>
+

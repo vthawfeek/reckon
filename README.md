@@ -2,7 +2,7 @@
 
 ### Find the care and benefits an older person is owed — and be told honestly when *not* to claim.
 
-**▶ Try it: https://vthawfeek.github.io/reckon/app/reckon.html** · 🎬 **[1-minute demo](#)** *(add link)* · 📊 [The evidence](docs/why-unclaimed.md) · 🗺️ [The plan](docs/plan.md)
+**▶ Try it: https://vthawfeek.github.io/reckon/app/reckon.html** · 🎬 [Watch the 60-second demo](https://vthawfeek.github.io/reckon/demo/reel.html) · 📊 [The evidence](docs/why-unclaimed.md) · 🗺️ [The plan](docs/plan.md)
 
 ---
 
