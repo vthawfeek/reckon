@@ -10,7 +10,7 @@
  *
  * Reads ANTHROPIC_API_KEY from .env.local via --env-file-if-exists (see the npm
  * script). Without it the endpoints return 503 and the app degrades exactly as
- * it will in production — which is itself worth seeing once.
+ * it will in production, which is itself worth seeing once.
  */
 
 import { createServer } from "node:http";
@@ -89,8 +89,8 @@ const server = createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   const keyed = !!process.env.ANTHROPIC_API_KEY;
-  console.log(`\n  Reckon — http://localhost:${PORT}/app`);
+  console.log(`\n  Reckon at http://localhost:${PORT}/app`);
   console.log(`  landing page   http://localhost:${PORT}/`);
-  console.log(`  AI endpoints   ${keyed ? "live (ANTHROPIC_API_KEY found)" : "OFF — no ANTHROPIC_API_KEY; the app will degrade to the questionnaire"}`);
+  console.log(`  AI endpoints   ${keyed ? "live (ANTHROPIC_API_KEY found)" : "OFF, no ANTHROPIC_API_KEY; the app will degrade to the questionnaire"}`);
   console.log(`\n  Ctrl-C to stop.\n`);
 });

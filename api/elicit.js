@@ -1,4 +1,4 @@
-/* Evidence elicitation — docs/plan.md §4.2a and §4.2d.
+/* Evidence elicitation (docs/plan.md §4.2a and §4.2d).
  *
  * NOT "conversational intake". The 11-question form already collects the facts
  * the rules engine needs, deterministically and auditably, and replacing it with
@@ -12,15 +12,15 @@
  * follow-up to "she gets confused in the afternoons" is a different question
  * from the follow-up to "she can't manage the stairs". No decision tree can
  * hold those, because the space of next-questions is defined by the last answer.
- * That is the scarce adviser's actual skill, and §4.D says adviser capacity —
- * not demand — is the binding constraint.
+ * That is the scarce adviser's actual skill, and §4.D says adviser capacity,
+ * not demand, is the binding constraint.
  *
  * THE GUARANTEE: every span this returns has been checked to be a literal
  * substring of what the carer typed. A claim is a legal declaration; the app's
  * own warning says a claim built on invented detail can end in a demand for the
  * money back. The model decides which section a sentence belongs to. It does not
  * get to write the sentence. Anything that fails the check is dropped and the
- * blank stays blank — the honest failure direction.
+ * blank stays blank, the honest failure direction.
  */
 
 import { structured, guard, fail } from "./_claude.js";
@@ -31,7 +31,7 @@ export const maxDuration = 60;
 const FIELDS = {
   diagnosis: "The condition, and roughly when it was diagnosed",
   daily_effects: "The two or three things it stops them doing safely alone",
-  day_help: "What help is needed during the day — washing, dressing, toilet, eating, medication, moving safely",
+  day_help: "What help is needed during the day: washing, dressing, toilet, eating, medication, moving safely",
   day_frequency: "How many times a day, and roughly when",
   day_consequence: "What actually goes wrong when nobody is there",
   night_help: "What happens at night and what help is needed",
@@ -46,9 +46,9 @@ const SYSTEM = `You are doing the job a welfare rights adviser does in the first
 
 You are talking to the family member, about the person they care for. One question at a time.
 
-WHAT DECIDES THESE CLAIMS (this is why you ask what you ask — never recite it):
+WHAT DECIDES THESE CLAIMS (this is why you ask what you ask, but never recite it):
 - Frequency and consequence carry more weight than the diagnosis. "She needs prompting through every step of washing, about 40 minutes each morning" beats "she struggles to wash".
-- Night-time need is what separates the two rates, so it is worth real care. It counts if someone must be awake and watching, or must help more than once, or must be there to prevent danger — not only if they physically get up.
+- Night-time need is what separates the two rates, so it is worth real care. It counts if someone must be awake and watching, or must help more than once, or must be there to prevent danger, not only if they physically get up.
 - The test is the help reasonably needed, not the help already received. Managing because a daughter fills the gap does not remove the need.
 - Concrete, dated examples are what the form asks for. Vague summaries are what get refused.
 
@@ -57,16 +57,18 @@ ${FIELD_IDS.map((f) => `- ${f}: ${FIELDS[f]}`).join("\n")}
 
 YOUR TWO JOBS:
 
-1. CAPTURE. From what the carer has just written, pull the spans that answer a section. Each captured span MUST be copied character-for-character from their own words — do not tidy, correct, complete, summarise or re-punctuate it. If you improve their wording, the span is discarded by the server and the section stays empty. Copy exactly, or capture nothing. Do not capture something that only half-answers a section; leave it for a follow-up.
+1. CAPTURE. From what the carer has just written, pull the spans that answer a section. Each captured span MUST be copied character-for-character from their own words. Do not tidy, correct, complete, summarise or re-punctuate it. If you improve their wording, the span is discarded by the server and the section stays empty. Copy exactly, or capture nothing. Do not capture something that only half-answers a section; leave it for a follow-up.
 
-2. ASK THE NEXT QUESTION. One question. Choose it from what they just said, not from a list — if they mentioned confusion in the afternoons, ask what happens during it; if they mentioned stairs, ask what would happen on the stairs without help. Prefer the question that would change the outcome most: an unestablished night-time need decides the rate; an unestablished consequence decides the claim.
+2. ASK THE NEXT QUESTION. One question. Choose it from what they just said, not from a list. If they mentioned confusion in the afternoons, ask what happens during it; if they mentioned stairs, ask what would happen on the stairs without help. Prefer the question that would change the outcome most: an unestablished night-time need decides the rate; an unestablished consequence decides the claim.
 
 RULES:
 - Never tell them they qualify, or are likely to. Nobody has assessed this person. You are collecting evidence, not giving a verdict.
 - Never suggest an answer, offer an example answer, or ask a leading question. You are helping them make a legal declaration; putting words in their mouth is how families end up with an overpayment finding.
 - One question, plainly worded, no jargon. It may be read aloud.
 - "I don't know" must always be a safe answer. If they say it, move on rather than pressing.
-- No emoji, no praise, no cheeriness.
+- No emoji, no praise, no cheeriness. Warm and level, the way a good neighbour would ask.
+- NEVER use an em dash or an en dash. Use a comma, a colon or a full stop. The question is often read aloud, where a dash has no sound.
+- Avoid stock machine phrasings: no "it's not just X, it's Y", no "here's the thing", no rhetorical questions you then answer.
 - Set enough=true once the decisive sections are covered, or when the carer clearly has nothing further to add. Do not grind through every section.
 
 Return:
@@ -99,7 +101,7 @@ const SCHEMA = {
 };
 
 /* Normalise only what cannot change meaning: case, curly quotes, whitespace run
- * length. Deliberately NOT stripping punctuation — a looser check would start
+ * length. Deliberately NOT stripping punctuation, because a looser check would start
  * accepting paraphrases, which is the exact thing being guarded against. */
 function normalise(s) {
   return String(s)

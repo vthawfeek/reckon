@@ -9,14 +9,14 @@
  * and spliced in by the server verbatim. If the model returns an id that is not
  * in the allowlist below, the response is rejected rather than shown.
  *
- * This is docs/plan.md §13's launch requirement — "no citation, no claim" — made
+ * This is docs/plan.md §13's launch requirement, "no citation, no claim", made
  * mechanical rather than aspirational, and it is why a hallucinated entitlement
  * cannot reach a user through this path.
  *
  * data/rules.json carries a `status` per rule. Only `verified` may be asserted
  * (rules.json meta: "Nothing may be shown to a user unless status is 'verified'").
  * The one exception is CHARGE, which is `refuted` as originally drafted but
- * carries an `approvedOverturnWording` — a human-written correction. That
+ * carries an `approvedOverturnWording`, a human-written correction. That
  * approved string is used verbatim; the refuted claim never is.
  */
 
@@ -47,19 +47,19 @@ function gbp(n) {
  *
  * Each entry is one self-exclusion belief from docs/plan.md §4.1, mapped to the
  * verified rule that refutes it. Values are copied out of rules.json at load
- * time — never retyped here — so a change to the data file changes what users
+ * time, never retyped here, so a change to the data file changes what users
  * are told, and a rule that loses `verified` status is caught by
  * scripts/check-grounding.mjs.
  *
  * TWO KINDS OF SENTENCE, kept strictly apart, because the UI shows one of them
  * inside quotation marks:
  *
- *   quotes[]  — VERBATIM. Byte-identical to a string in data/rules.json, which
+ *   quotes[]:   VERBATIM. Byte-identical to a string in data/rules.json, which
  *               is itself quoted from the official source. Rendered in quote
  *               marks. check-grounding.mjs fails the build if one of these is
  *               not found verbatim in the data file, so a sentence written here
  *               can never be passed off as official wording.
- *   figures[] — Reckon's own plain-English statement of a rate or threshold,
+ *   figures[]:  Reckon's own plain-English statement of a rate or threshold,
  *               composed from data/rules.json values. Rendered WITHOUT quote
  *               marks and labelled as Reckon's, because that is what it is.
  */
@@ -179,9 +179,9 @@ export function assertGroundingIsSafe() {
       if (!q.text || !q.source) { bad.push(`${belief}/${q.id}: missing text or source`); continue; }
       if (!ALLOWED_STATUS.has(q.status)) { bad.push(`${belief}/${q.id}: status "${q.status}" may not be asserted`); continue; }
       // The load-bearing one: a "quote" is shown to families inside quotation
-      // marks, so it must be a string that actually exists in the data file —
+      // marks, so it must be a string that actually exists in the data file,
       // not a sentence composed here and dressed up as official wording.
-      if (!RULE_STRINGS.has(q.text)) bad.push(`${belief}/${q.id}: quote is NOT verbatim in data/rules.json — move it to figures[]`);
+      if (!RULE_STRINGS.has(q.text)) bad.push(`${belief}/${q.id}: quote is NOT verbatim in data/rules.json. Move it to figures[]`);
     }
     for (const f of def.figures || []) {
       if (!f.text || !f.source) bad.push(`${belief}/${f.id}: figure missing text or source`);
@@ -198,7 +198,7 @@ export function factPack() {
     const quotes = b.quotes.map((q) => `      - [${q.id}] "${q.text}"`).join("\n");
     const figures = (b.figures || []).map((f) => `      - [${f.id}] ${f.text}`).join("\n");
     return (
-      `  ${id} — ${b.label}\n` +
+      `  ${id}: ${b.label}\n` +
       `    People say things like: ${b.examples}\n` +
       `    Official wording the server will quote:\n${quotes}` +
       (figures ? `\n    Figures the server will state:\n${figures}` : "") +

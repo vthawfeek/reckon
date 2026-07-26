@@ -36,7 +36,7 @@ export async function structured({ system, user, schema, effort = "low" }) {
   const response = await getClient().messages.create({
     model: MODEL,
     max_tokens: MAX_TOKENS,
-    // The system prompt — the whole verified fact pack — is byte-identical on
+    // The system prompt, the whole verified fact pack, is byte-identical on
     // every call, and it dwarfs the user's one sentence. Caching it drops the
     // input cost of a repeat call to roughly a tenth. Worth doing on its own
     // merits; worth more when the account is running on a small top-up.
@@ -58,7 +58,7 @@ export async function structured({ system, user, schema, effort = "low" }) {
   );
 
   // Opus 5's safety classifiers can decline with a normal 200. Check before
-  // reading content — an unconditional content[0] would throw here.
+  // reading content, because an unconditional content[0] would throw here.
   if (response.stop_reason === "refusal") {
     throw new ModelRefusal("The model declined this request.");
   }
@@ -87,7 +87,7 @@ export function guard(req, res) {
 }
 
 /* Classify upstream failures into something the app can say out loud.
- * The raw SDK message is a JSON blob with a request id in it — fine in a log,
+ * The raw SDK message is a JSON blob with a request id in it: fine in a log,
  * wrong on screen in front of someone's 82-year-old mother. Each branch maps to
  * a sentence in the app's aiProblem(). */
 export function fail(res, err) {

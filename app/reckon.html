@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reckon — find the care support you're owed</title>
+<title>Reckon: find the care support you're owed</title>
 
 <style>
   :root{
@@ -39,7 +39,7 @@
   .frame{max-width:560px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; padding:0 20px;}
 
   .top{display:flex; align-items:center; gap:10px; padding:16px 2px 8px;}
-  /* The app's name, at the size a name deserves — it was reading as a favicon next to
+  /* The app's name, at the size a name deserves. It was reading as a favicon next to
      2.3rem headings. Negative margin keeps the glyph optically flush with the text
      column below it despite the button's own padding. */
   .home{display:flex; align-items:center; gap:10px; appearance:none; border:0; background:none; cursor:pointer; font-family:inherit; border-radius:12px; padding:6px 8px; margin-left:-8px; transition:background .15s;}
@@ -102,7 +102,7 @@
   .opt:hover{border-color:var(--brand); background:var(--brand-soft);}
   .opt.small{font-size:.95rem; padding:13px;}
   .backlink{margin-top:16px; text-align:center;}
-  /* generous target and readable contrast — this audience should never have to aim */
+  /* generous target and readable contrast, because this audience should never have to aim */
   .backlink button{appearance:none; border:0; background:none; color:var(--ink-2); font-size:.95rem; cursor:pointer; text-decoration:underline; text-underline-offset:4px; padding:12px 18px; border-radius:10px;}
   .backlink button:hover{color:var(--brand-ink); background:var(--card-2);}
   .backlink button:focus-visible{outline:2px solid var(--brand); outline-offset:2px;}
@@ -134,7 +134,7 @@
   .guard h3{font-family:var(--font-d); font-size:.98rem; margin:0 0 9px; color:var(--brand-ink);}
   .guard ul{margin:0; padding-left:18px; font-size:.88rem; color:var(--ink-2);} .guard li{margin:6px 0;} .guard li b{color:var(--brand-ink);}
 
-  /* plain language, not a monospace wall — this is reassurance, not machine output */
+  /* plain language, not a monospace wall. This is reassurance, not machine output */
   .datastamp{font-size:.8rem; line-height:1.5; color:var(--ink-2); background:var(--card-2); border:1px solid var(--line); border-radius:10px; padding:12px 15px; display:flex; gap:10px; align-items:flex-start; margin-bottom:8px;}
   .datastamp b{color:var(--brand-ink);}
   .datastamp .live{width:8px; height:8px; border-radius:50%; background:var(--yes); margin-top:5px; flex:none;}
@@ -151,7 +151,7 @@
   .doc h4{font-family:var(--font-d); font-size:.9rem; margin:15px 0 5px; color:var(--brand-ink);} .doc h4:first-child{margin-top:0;}
   .doc p{margin:0 0 10px; color:var(--ink-2);}
   .doc .blank{background:var(--gold-soft); color:var(--gold); border-bottom:1.5px dashed var(--gold); padding:1px 5px; border-radius:4px; font-weight:600; white-space:normal;}
-  /* the user's own captured words, sitting beside the paragraph they belong to —
+  /* the user's own captured words, sitting beside the paragraph they belong to:
      visibly theirs, visibly not part of the drafted sentence */
   .doc .mine{margin:-2px 0 13px; padding:11px 14px; background:var(--yes-soft); border-left:3px solid var(--yes); border-radius:0 8px 8px 0;}
   .doc .mine .mh{font-size:.72rem; letter-spacing:.04em; text-transform:uppercase; color:var(--yes); font-weight:700; margin-bottom:7px;}
@@ -183,7 +183,7 @@
   .bigamount .go .chev{transition:transform .2s;}
   .bigamount[aria-expanded="true"] .go .chev{transform:rotate(90deg);}
   .bigamount.plain{border-color:var(--line);} .bigamount.plain .fig{font-size:clamp(1.5rem,6vw,2rem); color:var(--ink); line-height:1.2;}
-  /* "nothing to claim" is a conclusion Reckon stands behind — give it the brand edge a
+  /* "nothing to claim" is a conclusion Reckon stands behind, so give it the brand edge a
      finished answer deserves, not the grey of an empty state */
   .bigamount.answer{border-color:var(--brand); background:var(--card);}
   .bigamount.answer:hover{background:var(--brand-soft);}
@@ -253,11 +253,35 @@
   .micmini.listening{background:var(--brand); color:#fff; border-color:var(--brand);}
   .micmini:focus-visible{outline:2px solid var(--brand); outline-offset:2px;}
 
+  /* tap-to-start suggestions: safe here, because this is a description of what
+     somebody else believes and the user edits it before sending */
+  .starters{display:flex; flex-direction:column; gap:7px; margin:0 0 12px;}
+  .starter{appearance:none; text-align:left; cursor:pointer; font-family:inherit; font-size:.92rem; line-height:1.45; color:var(--ink-2); background:var(--card-2); border:1px solid var(--line); border-radius:11px; padding:10px 13px;}
+  .starter:hover{border-color:var(--brand); background:var(--brand-soft); color:var(--ink);}
+  .starter:focus-visible{outline:2px solid var(--brand); outline-offset:2px;}
+  .starter::before{content:"“"; color:var(--ink-3);} .starter::after{content:"”"; color:var(--ink-3);}
+
+  /* worked examples for the interview: shown, never inserted */
+  .egbox{margin-top:12px; background:var(--card-2); border:1px solid var(--line); border-radius:12px; padding:11px 14px;}
+  .egbox summary{cursor:pointer; font-size:.88rem; font-weight:650; color:var(--brand-ink); list-style:none;}
+  .egbox summary::-webkit-details-marker{display:none;}
+  .egbox summary::before{content:"› ";} .egbox[open] summary::before{content:"⌄ ";}
+  .egbody{margin-top:10px; font-size:.87rem; line-height:1.55; color:var(--ink-2);}
+  .egbody p{margin:0 0 9px;}
+  .egbody .eghead{font-size:.74rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-3); font-weight:700; margin-bottom:5px;}
+  .egbody ul{margin:0 0 9px; padding-left:17px;} .egbody li{margin:5px 0; color:var(--ink);}
+  .egbody .egwarn{color:var(--check); font-size:.83rem; margin:0;}
+
+  /* the application CTA, on the results page itself */
+  .nextact{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:14px; padding:17px 19px; margin:16px 0 4px; box-shadow:var(--shadow);}
+  .nextact .nt{font-family:var(--font-d); font-weight:700; font-size:1.02rem; color:var(--ink);}
+  .nextact .nd{font-size:.9rem; color:var(--ink-2); line-height:1.5; margin:5px 0 13px;}
+
   .thinking{display:flex; align-items:center; gap:10px; color:var(--ink-2); font-size:.92rem; padding:16px 2px;}
   .thinking .sp{width:16px; height:16px; border:2px solid var(--line); border-top-color:var(--brand); border-radius:50%; animation:spin .8s linear infinite; flex:none;}
   @keyframes spin{to{transform:rotate(360deg);}}
 
-  /* the handable card — one page, big type, addressed to the claimant */
+  /* the handable card: one page, big type, addressed to the claimant */
   .ocard{background:var(--card); border:1px solid var(--line); border-top:5px solid var(--gold); border-radius:16px; padding:24px; box-shadow:var(--shadow); margin:4px 0 14px;}
   .ocard.warn{border-top-color:var(--check);}
   .ocard .oheard{font-size:.88rem; color:var(--ink-3); border-bottom:1px solid var(--line-2); padding-bottom:12px; margin-bottom:16px; line-height:1.5;}
@@ -270,7 +294,7 @@
   .orule .oq::before{content:"“"; color:var(--brand); font-weight:700;}
   .orule .oq::after{content:"”"; color:var(--brand); font-weight:700;}
   .ocard.warn .orule .oq::before,.ocard.warn .orule .oq::after{color:var(--check);}
-  /* Reckon's own statement of a rate — deliberately NOT in quote marks, so a
+  /* Reckon's own statement of a rate, deliberately NOT in quote marks, so a
      sentence Reckon composed is never mistaken for official wording */
   .orule .of{font-size:.95rem; line-height:1.55; color:var(--ink-2); margin:0 0 10px; font-style:italic;}
   .orule .of:last-of-type{margin-bottom:0;}
@@ -323,7 +347,7 @@
     <!-- A button, not a link: the app never navigates away from itself, so there is nothing
          here that can take somebody mid-claim off to another page. It returns to Reckon's
          own first screen and keeps the answers already given. -->
-    <button class="home" id="home" aria-label="Reckon — back to the start">
+    <button class="home" id="home" aria-label="Reckon, back to the start">
       <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
         <path d="M9 27 V15 a7 7 0 0 1 14 0 V27" fill="none" stroke="var(--brand)" stroke-width="2.3" stroke-linecap="round"/>
         <circle cx="16" cy="10" r="4.4" fill="none" stroke="var(--brand)" stroke-width="2.3"/>
@@ -339,10 +363,10 @@
     <!-- WELCOME -->
     <section class="view active" id="v-welcome">
       <h1>Find the care support your family is owed.</h1>
-      <p class="lead">A few plain questions — by voice or tap. Reckon works out what they can claim and shows the official rule behind every answer.</p>
+      <p class="lead">A few plain questions, by voice or tap. Reckon works out what they can claim and shows the official rule behind every answer.</p>
       <div class="heronum">
         <div class="n">£5.2&nbsp;billion</div>
-        <div class="l">of Attendance Allowance goes unclaimed. Asked why, <b>two-thirds said they assumed they wouldn't qualify</b> — only 2% blamed the form.</div>
+        <div class="l">of Attendance Allowance goes unclaimed. Asked why, <b>two-thirds said they assumed they wouldn't qualify</b>. Only 2% blamed the form.</div>
       </div>
       <div class="startspacer"></div>
       <!-- The front door, ahead of the questionnaire: two-thirds of people who
@@ -350,13 +374,13 @@
            attack first. A calculator cannot help someone who never opens one. -->
       <button class="doorway" id="door-overturn">
         <div class="dt">“They'll say they won't qualify.”</div>
-        <div class="dd">If someone has already ruled themselves out, start here. Tell Reckon what they said and it will find the official rule that answers it — as a note you can print or read to them.</div>
+        <div class="dd">If someone has already ruled themselves out, start here. Tell Reckon what they said and it will find the official rule that answers it, as a note you can print or read to them.</div>
         <div class="dgo">› Answer what they said →</div>
       </button>
       <div class="orsplit">or</div>
       <div class="trustrow">
         <span class="t">💡 <b>Owning a home or having savings</b> doesn't stop the main one</span>
-        <span class="t">🎙️ <b>Just talk</b> — or tap, whatever's easier</span>
+        <span class="t">🎙️ <b>Just talk</b> or tap, whatever's easier</span>
         <span class="t">📖 <b>Every answer</b> shows the official rule behind it</span>
         <span class="t">🔒 Nothing is shared, sold, or stored</span>
       </div>
@@ -366,12 +390,18 @@
 
     <!-- OVERTURN -->
     <section class="view" id="v-overturn">
-      <h1>What did they say?</h1>
+      <h1>Why do they think they can't claim?</h1>
       <p class="lead">In their own words, as near as you can remember. Reckon will find the official rule that answers it.</p>
       <div class="qmid">
-        <div class="falabel" id="ot-label">Their reason for not claiming</div>
-        <p class="fahint">For example: “we own the house so we won't get anything”, or “there's people far worse off than me”.</p>
-        <textarea class="ta" id="ot-said" rows="4" placeholder="She says she's got too much in savings to qualify…"></textarea>
+        <div class="falabel" id="ot-label">The reason they give</div>
+        <p class="fahint">Tap one to start with, then change it to sound like them. Or write your own.</p>
+        <div class="starters" id="ot-starters">
+          <button class="starter" type="button">She keeps saying she owns the house so she won't get a thing.</button>
+          <button class="starter" type="button">Mum's got about thirty thousand put by, she says that rules her out.</button>
+          <button class="starter" type="button">Dad's never taken a penny off anyone and he's not starting now.</button>
+          <button class="starter" type="button">There are people far worse off than me who need it more.</button>
+        </div>
+        <textarea class="ta" id="ot-said" rows="4" placeholder="Write what they said, or tap one above to start"></textarea>
         <div class="farow">
           <button class="micmini" id="ot-mic" aria-label="Say it instead of typing">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>
@@ -389,14 +419,32 @@
       <div class="qmid">
         <div id="iv-log"></div>
         <div id="iv-ask"></div>
-        <textarea class="ta" id="iv-said" rows="3" placeholder="Answer in your own words…"></textarea>
+        <textarea class="ta" id="iv-said" rows="3" placeholder="Answer in your own words"></textarea>
         <div class="farow">
           <button class="micmini" id="iv-mic" aria-label="Say it instead of typing">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>
           </button>
-          <button class="btn" id="iv-go">Next →</button>
+          <button class="btn" id="iv-go">Next</button>
         </div>
-        <p class="fahint" style="margin-top:12px;">“I don't know” is a safe answer here too — it just means that part stays blank for you to fill later.</p>
+        <!-- Read-only on purpose. These are somebody else's answers, shown to
+             illustrate the shape of a useful one. They are deliberately NOT
+             tappable: this becomes a signed legal declaration, and a form filled
+             from a stranger's example is exactly how families end up with an
+             overpayment finding against them. -->
+        <details class="egbox">
+          <summary>What makes a good answer?</summary>
+          <div class="egbody">
+            <p>Say what happens, how often, and what would go wrong if you weren't there. Times and real events count for far more than words like “a lot” or “she struggles”.</p>
+            <p class="eghead">Someone else's answers, to show the shape:</p>
+            <ul>
+              <li>“She gets confused in the afternoons and I talk her through washing, it takes about forty minutes.”</li>
+              <li>“Three or four nights a week, usually twice a night, once about midnight and once around four.”</li>
+              <li>“She'd try to go downstairs on her own. She fell in March and cracked a rib doing exactly that.”</li>
+            </ul>
+            <p class="egwarn">Please don't copy these. They are someone else's life, and this form has to be true about <em>yours</em>.</p>
+          </div>
+        </details>
+        <p class="fahint" style="margin-top:12px;">“I don't know” is a safe answer here too. It just means that part stays blank for you to fill in later.</p>
         <div id="iv-caught"></div>
       </div>
       <div class="backlink"><button id="iv-done">Stop and see the draft</button></div>
@@ -449,11 +497,11 @@
     savingsFloor:10000,
     meta:{ taxYear:'2026/27', verified:'7 April 2026', nextReview:'April 2027',
            rulesVerified:'25 July 2026',
-           source:'GOV.UK — Benefit and pension rates 2026 to 2027' }
+           source:'GOV.UK, Benefit and pension rates 2026 to 2027' }
   };
 
   document.getElementById('foot').innerHTML =
-    '<b>Prototype.</b> The reasoning runs on a real rules engine over a small fixed question set; in the live service an AI would read your own words and cite live GOV.UK and council rules. Figures are current <b>'+RATES.meta.taxYear+'</b> rates and are guidance, not a benefits decision — Reckon gives you an expectation and the rule behind it, never an outcome. It sells nothing and takes no referral fees.';
+    '<b>Prototype.</b> The reasoning runs on a real rules engine over a small fixed question set; in the live service an AI would read your own words and cite live GOV.UK and council rules. Figures are current <b>'+RATES.meta.taxYear+'</b> rates and are guidance, not a benefits decision. Reckon gives you an expectation and the rule behind it, never an outcome. It sells nothing and takes no referral fees.';
 
   /* ===== voice ===== */
   var Rec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -465,7 +513,27 @@
   });
   function speak(t){
     if(!voiceOn || !('speechSynthesis' in window)) return;
-    try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.rate=.98; u.pitch=1.0; u.lang='en-GB'; speechSynthesis.speak(u); }catch(e){}
+    try{
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(t);
+      // A shade slower and a shade higher than default. Faster reads as brisk,
+      // and brisk reads as impatient to someone who is already worried they are
+      // being a nuisance. Slower gives the ear time on a long sentence.
+      u.rate=.94; u.pitch=1.06; u.volume=1; u.lang='en-GB';
+      // Prefer a named British voice where the browser offers one; the default
+      // is often a flat machine voice, and this is meant to sound like a person.
+      try{
+        var vs=speechSynthesis.getVoices()||[];
+        var pick=null, i;
+        for(i=0;i<vs.length;i++){
+          var n=(vs[i].name||'')+' '+(vs[i].lang||'');
+          if(/en[-_]GB/i.test(n) && /(Sonia|Libby|Hazel|Google UK English Female|Female)/i.test(n)){ pick=vs[i]; break; }
+        }
+        if(!pick) for(i=0;i<vs.length;i++){ if(/en[-_]GB/i.test(vs[i].lang||'')){ pick=vs[i]; break; } }
+        if(pick) u.voice=pick;
+      }catch(e2){}
+      speechSynthesis.speak(u);
+    }catch(e){}
   }
 
   /* ===== subject / relationship ===== */
@@ -484,7 +552,7 @@
   function needsHelp(){ return facts.helpDay==='yes'||facts.helpNight==='yes'||facts.helpDay==='notsure'||facts.helpNight==='notsure'; }
 
   var QUESTIONS=[
-    {key:'nation', ask:function(){return 'Which nation '+(S.self?'do you':'does '+S.name)+' live in?';}, help:'Council Tax and care rules differ across the UK — Reckon will not guess.',
+    {key:'nation', ask:function(){return 'Which nation '+(S.self?'do you':'does '+S.name)+' live in?';}, help:'Council Tax and care rules differ across the UK. Reckon will not guess.',
       options:[['england','England'],['wales','Wales'],['scotland','Scotland'],['ni','Northern Ireland']]},
     {key:'age65',  ask:function(){return S.be+' '+S.name+' 66 or older?';}, help:'Attendance Allowance is for people over State Pension age.'},
     {key:'helpDay',ask:function(){return S.doo+' '+S.name+' need help or supervision during the day?';}, help:'Things like washing, dressing, meals or remembering medication.'},
@@ -493,9 +561,9 @@
     {key:'cognitive',ask:function(){return S.doo+' '+S.name+' have a diagnosed condition affecting memory or understanding?';}, help:'Dementia or Alzheimer’s, but also Parkinson’s, a stroke, or a learning disability. This unlocks a Council Tax rule almost nobody is told about.'},
     {key:'livesAlone',ask:function(){return S.doo+' '+S.name+' live alone?';}, help:'This affects how much Council Tax can be written off.'},
     {key:'carer35',ask:function(){return 'Is someone caring for '+S.obj+' at least 35 hours a week?';}, help:'That could be you. 35 hours is the Carer’s Allowance threshold.'},
-    {key:'carer20', when:function(){return facts.carer35==='no'||facts.carer35==='notsure';}, ask:function(){return 'Is someone caring for '+S.obj+' at least 20 hours a week?';}, help:'Carer’s Credit needs only 20 hours. Carers who fall short of the 35-hour rule often still qualify — and it protects their own State Pension.'},
+    {key:'carer20', when:function(){return facts.carer35==='no'||facts.carer35==='notsure';}, ask:function(){return 'Is someone caring for '+S.obj+' at least 20 hours a week?';}, help:'Carer’s Credit needs only 20 hours. Carers who fall short of the 35-hour rule often still qualify, and it protects their own State Pension.'},
     {key:'savingsUnder10k',ask:function(){return 'Are '+S.poss+' savings below £10,000?';}, help:'Only affects means-tested help. Attendance Allowance ignores savings entirely.'},
-    {key:'onlyPension',ask:function(){return 'Is '+S.poss+' income mainly just the State Pension?';}, help:'A low income may mean Pension Credit — a gateway to lots of other help.'}
+    {key:'onlyPension',ask:function(){return 'Is '+S.poss+' income mainly just the State Pension?';}, help:'A low income may mean Pension Credit, a gateway to lots of other help.'}
   ];
 
   var facts={}, step=-1, relLabel=''; // -1 = relationship
@@ -524,8 +592,8 @@
 
   /* ===== the AI layer =====
      Two endpoints, both grounded server-side (see api/_grounding.js). This is the
-     only code in the app that talks to a network. Everything else — the rules
-     engine, the results, the report — runs with no key and no connection, so a
+     only code in the app that talks to a network. Everything else (the rules
+     engine, the results and the report) runs with no key and no connection, so a
      failure here degrades to the app that already worked rather than to nothing. */
   var AI = (function(){
     var fromDisk = (location.protocol === 'file:');
@@ -557,20 +625,20 @@
     };
   })();
 
-  // One honest sentence per failure. Never "something went wrong" — this audience
+  // One honest sentence per failure. Never "something went wrong". This audience
   // is being asked to trust a machine about money, and a vague error spends trust
   // the product cannot spare.
   function aiProblem(e){
     var k = (e && e.kind) || 'error';
-    if(k==='offline') return '<b>This part needs the live site.</b> You have opened Reckon straight from a file, so there is no server to answer with. Everything else here still works — the questions below run entirely on your own device.';
+    if(k==='offline') return '<b>This part needs the live site.</b> You have opened Reckon straight from a file, so there is no server to answer with. Everything else here still works. The questions below run entirely on your own device.';
     if(k==='no_api_key') return '<b>The answering service isn’t switched on.</b> Reckon’s own rules engine still works, so the questions below will still tell you what can be claimed.';
-    if(k==='network') return '<b>Reckon couldn’t reach the answering service.</b> Check your connection and try again — or go straight to the questions, which work without it.';
+    if(k==='network') return '<b>Reckon couldn’t reach the answering service.</b> Check your connection and try again, or go straight to the questions, which work without it.';
     if(k==='model_refused') return '<b>Reckon declined to answer that one.</b> Try describing what they said in plainer words, or go straight to the questions.';
     if(k==='ungrounded') return '<b>Reckon stopped itself.</b> It could not tie an answer to a rule it has verified, and it will not show you one it cannot source. The questions below are the reliable route.';
-    if(k==='no_credit') return '<b>The answering service has run out of credit.</b> That is Reckon’s problem, not yours — and nothing here is broken. The questions below still work out what can be claimed, in full.';
-    if(k==='bad_key') return '<b>The answering service isn’t set up correctly.</b> Reckon’s own rules engine is unaffected — the questions below still work.';
+    if(k==='no_credit') return '<b>The answering service has run out of credit.</b> That is Reckon’s problem, not yours, and nothing here is broken. The questions below still work out what can be claimed, in full.';
+    if(k==='bad_key') return '<b>The answering service isn’t set up correctly.</b> Reckon’s own rules engine is unaffected. The questions below still work.';
     if(k==='rate_limited') return '<b>Too many people are asking at once.</b> Wait a moment and try again, or go straight to the questions, which have no such limit.';
-    if(k==='overloaded') return '<b>The answering service is busy.</b> Try again in a moment — or use the questions below, which don’t depend on it.';
+    if(k==='overloaded') return '<b>The answering service is busy.</b> Try again in a moment, or use the questions below, which don’t depend on it.';
     return '<b>That didn’t work.</b> Reckon couldn’t get an answer this time. The questions below work without it.';
   }
 
@@ -599,10 +667,20 @@
   var otSaid=document.getElementById('ot-said'), otOut=document.getElementById('ot-out'), otGo=document.getElementById('ot-go');
   dictateInto(otSaid, document.getElementById('ot-mic'));
 
+  // A starter is a starting point, not an answer: it lands in the box where the
+  // user can change it to sound like the person they actually know.
+  Array.prototype.forEach.call(document.querySelectorAll('#ot-starters .starter'), function(b){
+    b.addEventListener('click', function(){
+      otSaid.value = b.textContent;
+      otSaid.focus();
+      try{ otSaid.setSelectionRange(otSaid.value.length, otSaid.value.length); }catch(e){}
+    });
+  });
+
   document.getElementById('door-overturn').addEventListener('click', function(){
     stopMic(); if('speechSynthesis' in window) speechSynthesis.cancel();
     otOut.innerHTML=''; view('overturn');
-    speak('What did they say? Tell Reckon their reason for not claiming, in their own words.');
+    speak('So, why do they think they can’t claim? Tell me what they said, in their own words, as near as you can remember. There are a few examples on screen if it helps to start from one of those.');
   });
   document.getElementById('ot-back').addEventListener('click', function(){ view('welcome'); });
 
@@ -629,14 +707,14 @@
   function overturnCard(d){
     // Three kinds of sentence, and the card keeps them visibly apart:
     //   .oq  quoted official wording, verbatim from data/rules.json
-    //   .of  Reckon's own statement of a rate — NOT in quote marks, because it
+    //   .of  Reckon's own statement of a rate, NOT in quote marks, because it
     //        is Reckon's sentence, not GOV.UK's
     //   the surrounding prose, which is the model's and is the only part personalised
     var quotes = d.quotes.map(function(q){ return '<p class="oq">'+esc(q.text)+'</p>'; }).join('');
     var figures = (d.figures||[]).map(function(f){ return '<p class="of">'+esc(f.text)+'</p>'; }).join('');
     var srcs = d.quotes.concat(d.figures||[]).map(function(q){ return esc(q.source); });
     srcs = srcs.filter(function(s,i){ return srcs.indexOf(s)===i; }).join('<br>');
-    return '<p class="onote">Reckon matched this to a rule it has verified. The quoted words below are the official wording — not Reckon’s summary of it.</p>'+
+    return '<p class="onote">Reckon matched this to a rule it has verified. The quoted words below are the official wording, not Reckon’s summary of it.</p>'+
       '<div class="ocard'+(d.warning?' warn':'')+'" id="ot-card">'+
         '<div class="oheard">'+esc(d.heard)+'</div>'+
         '<div class="obody">'+
@@ -651,8 +729,8 @@
       '<div class="rep-actions">'+
         '<button class="btn" id="ot-print">⭳ Save this to print or hand over (PDF)</button>'+
       '</div>'+
-      '<p class="fahint" style="margin-top:10px;">This corrects one belief. It does not say they qualify — nobody has assessed them yet.</p>'+
-      '<button class="btn ghost" id="ot-next" style="margin-top:6px;">Now check properly — about 3 minutes →</button>';
+      '<p class="fahint" style="margin-top:10px;">This corrects one belief. It does not say they qualify. Nobody has assessed them yet.</p>'+
+      '<button class="btn ghost" id="ot-next" style="margin-top:6px;">Now check properly, about 3 minutes →</button>';
   }
 
   function overturnNoMatch(d){
@@ -700,10 +778,10 @@
 
   function startInterview(){
     var who = S.self ? 'you' : S.name;
-    // The opener is deliberately fixed and local — it is not the AI part, and
+    // The opener is deliberately fixed and local. It is not the AI part, and
     // pretending otherwise would overclaim. Every question after it is generated
     // from what was actually just said.
-    var opener = 'Think of a normal day. What does '+who+' need help with, and roughly when?';
+    var opener = 'Let’s start with a normal day. What does '+who+' need help with, and roughly when?';
     IV = {turns:[{role:'you', text:opener}], caught:{}, dropped:0};
     ivSaid.value=''; ivLog.innerHTML=''; ivCaught.innerHTML='';
     document.getElementById('iv-top').textContent='Building the claim · in '+(S.self?'your':'their')+' words';
@@ -724,7 +802,7 @@
     AI.elicit({turns:IV.turns, subject:(S.self?'you':S.name)}).then(function(d){
       ivGo.disabled=false;
       // The model re-reads the whole transcript each turn, so it re-captures
-      // spans it has already given us — often a longer or shorter cut of the
+      // spans it has already given us, often a longer or shorter cut of the
       // same sentence. Keep the longest of any overlapping group, or the draft
       // fills up with three versions of "she gets confused in the afternoons".
       (d.captured||[]).forEach(function(c){
@@ -798,7 +876,7 @@
         return '<button class="opt small" data-rel="'+r[0]+'">'+r[1]+'</button>';
       }).join('');
       opts.querySelectorAll('.opt').forEach(function(b){ b.addEventListener('click', function(){ S=SUBJECTS[b.dataset.rel]; relLabel=b.textContent; step = shouldAsk(0) ? 0 : nextAsked(0); renderStep(); }); });
-      speak('Who are we checking for?');
+      speak('First things first. Who are we checking for?');
       return;
     }
 
@@ -845,16 +923,16 @@
       activeRec=new Rec(); activeRec.lang='en-GB'; activeRec.interimResults=false; activeRec.maxAlternatives=1;
       mic.classList.add('listening'); setCap('● Listening…');
       activeRec.onresult=function(e){ handleVoice((e.results[0][0].transcript||'').toLowerCase()); };
-      activeRec.onerror=function(ev){ mic.classList.remove('listening'); setCap(ev.error==='not-allowed'?'Microphone blocked — just tap your answer':'Didn’t catch that — tap your answer', true); };
+      activeRec.onerror=function(ev){ mic.classList.remove('listening'); setCap(ev.error==='not-allowed'?'Microphone blocked. Just tap your answer':'Didn’t catch that. Tap your answer', true); };
       activeRec.onend=function(){ mic.classList.remove('listening'); };
       activeRec.start();
-    }catch(e){ setCap('Voice not available — tap your answer', true); }
+    }catch(e){ setCap('Voice not available. Tap your answer', true); }
   }
   function stopMic(){ if(activeRec){ try{activeRec.stop();}catch(e){} activeRec=null; } mic.classList.remove('listening'); }
   function setCap(t,err){ var c=document.getElementById('miccap'); c.textContent=t; c.classList.toggle('err', !!err); }
   function handleVoice(t){
     // Uncertainty is tested FIRST and wins outright. "I don't know" contains "don't",
-    // which the negative pattern matches — testing "no" first silently recorded the most
+    // which the negative pattern matches. Testing "no" first silently recorded the most
     // common honest answer an older person gives as a definite No, which can remove a
     // whole entitlement from the results. Never round uncertainty down to a negative.
     var ns=/\b(not sure|unsure|don.?t know|do not know|dunno|no idea|not certain|hard to say|maybe|possibly|perhaps|i think so|i suppose so|couldn.?t say)\b/.test(t);
@@ -863,7 +941,7 @@
     var no=/\b(no|nope|nah|not really|doesn.?t|don.?t|never|false|she doesn|he doesn)\b/.test(t);
     if(yes && !no) return answer('yes');
     if(no && !yes) return answer('no');
-    setCap('Sorry — say “yes”, “no”, or “I’m not sure”, or tap below', true);
+    setCap('Sorry, say “yes”, “no”, or “I’m not sure”, or tap below', true);
   }
 
   /* ===== reasoning engine ===== */
@@ -886,39 +964,39 @@
       var both=dayY&&nightY, definite=dayY||nightY;
       // Deliberately NOT a single confident figure, and no money is counted at all unless a
       // need was actually confirmed. Attendance Allowance turns on how often help is
-      // reasonably needed and whether supervision is required to avoid substantial danger —
+      // reasonably needed and whether supervision is required to avoid substantial danger,
       // a judgement yes/no answers cannot make. Prompting people to apply without
       // establishing that is what produced 114,500 refusals in the 2024 Pension Credit
       // surge, and a refusal is itself a deterrent to ever claiming again.
       var m6=facts.help6m, unsure6=(m6==='notsure');
       if(m6==='no'){
         // Hard statutory gate. Encouraging a claim here manufactures a refusal.
-        out.push({key:'aa', title:'Attendance Allowance — not yet, but diarise it', pill:'info', pillt:'Blocked by the 6-month rule',
+        out.push({key:'aa', title:'Attendance Allowance: not yet, but diarise it', pill:'info', pillt:'Blocked by the 6-month rule',
           amt:'then '+gbp(yr(aa.lowerWeekly))+'–'+gbp(yr(aa.higherWeekly))+' / yr',
-          reason:'The help is needed — but Attendance Allowance normally requires that the need has lasted <strong>at least 6 months</strong>. Applying before then is refused, so the right move is to wait, and to start recording what help is needed from today.',
-          why:'GOV.UK states the condition as “you have needed that help for at least 6 months”. There is one important exception: if a medical professional has said the person is nearing the end of life, they can claim straight away and at the higher rate. Start a dated note now of what help is needed each day — when the six months is up, that record is exactly the evidence the form asks for, and it is what decides which of the two rates is awarded.',
-          src:'Source: GOV.UK — Attendance Allowance eligibility (rules verified '+RATES.meta.rulesVerified+')',
+          reason:'The help is needed, but Attendance Allowance normally requires that the need has lasted <strong>at least 6 months</strong>. Applying before then is refused, so the right move is to wait, and to start recording what help is needed from today.',
+          why:'GOV.UK states the condition as “you have needed that help for at least 6 months”. There is one important exception: if a medical professional has said the person is nearing the end of life, they can claim straight away and at the higher rate. Start a dated note now of what help is needed each day. When the six months is up, that record is exactly the evidence the form asks for, and it is what decides which of the two rates is awarded.',
+          src:'Source: GOV.UK, Attendance Allowance eligibility (rules verified '+RATES.meta.rulesVerified+')',
           lo:0, hi:yr(aa.higherWeekly), later:true,
           miss:'Do not apply yet. A refusal now is one of the things that stops people claiming later, when they would have won.', draft:false});
       } else {
       if(definite && !unsure6) solid += yr(aa.lowerWeekly);
       out.push({key:'aa', title:'Attendance Allowance', pill: (both&&!unsure6)?'yes':'check',
-        pillt: unsure6 ? 'Check the 6-month rule first' : (both?'Strong case — worth applying':(definite?'Worth applying — rate not yet clear':'Can’t tell yet — one thing decides it')),
+        pillt: unsure6 ? 'Check the 6-month rule first' : (both?'Strong case, worth applying':(definite?'Worth applying, rate not yet clear':'Can’t tell yet, one thing decides it')),
         amt: both ? 'up to '+gbp(yr(aa.higherWeekly))+' / yr'
                   : (definite ? gbp(yr(aa.lowerWeekly))+'–'+gbp(yr(aa.higherWeekly))+' / yr'
                               : 'worth up to '+gbp(yr(aa.higherWeekly))+' / yr'),
         reason: definite
           ? 'Over State Pension age and needs help'+(both?' both in the day and at night':(dayY?' during the day':' at night'))+'. Crucially this is <strong>not means-tested</strong>: savings, income and owning a home are all ignored.'
-          : 'Over State Pension age — but you weren’t sure whether help or supervision is actually needed, and that is the fact this whole entitlement turns on. Worth establishing, because it is <strong>not means-tested</strong>: savings, income and owning a home are all ignored.',
-        why:'There are two rates. The lower rate ('+gbp(aa.lowerWeekly)+'/week) is for “frequent help or constant supervision during the day, or supervision at night”. The higher rate ('+gbp(aa.higherWeekly)+'/week) is for “help or supervision throughout both day and night”, or where a medical professional has said the person is nearing the end of life. The need must also have lasted <strong>at least 6 months</strong>. Which rate is awarded depends on how often help is reasonably needed and whether supervision is needed to avoid substantial danger — so this is an expectation, not a decision. The test is the help reasonably <strong>needed</strong>, not the help already received: managing because family fills the gap does not remove the need.<br><br><strong>Two things worth knowing before you start.</strong> Ring for the form rather than printing one — the claim then runs from the date of your call, provided the form is returned within 6 weeks. And if a claim is refused, you have <strong>one month</strong> from the decision to ask for a mandatory reconsideration; later than that needs a good reason.<br><br>An award can also <strong>increase</strong> Pension Credit, Housing Benefit or Council Tax Reduction — so re-check those once it is in payment.',
-        src:'Source: GOV.UK — Attendance Allowance (rates '+RATES.meta.taxYear+', rules verified '+RATES.meta.rulesVerified+')',
+          : 'Over State Pension age, but you weren’t sure whether help or supervision is actually needed, and that is the fact this whole entitlement turns on. Worth establishing, because it is <strong>not means-tested</strong>: savings, income and owning a home are all ignored.',
+        why:'There are two rates. The lower rate ('+gbp(aa.lowerWeekly)+'/week) is for “frequent help or constant supervision during the day, or supervision at night”. The higher rate ('+gbp(aa.higherWeekly)+'/week) is for “help or supervision throughout both day and night”, or where a medical professional has said the person is nearing the end of life. The need must also have lasted <strong>at least 6 months</strong>. Which rate is awarded depends on how often help is reasonably needed and whether supervision is needed to avoid substantial danger, so this is an expectation, not a decision. The test is the help reasonably <strong>needed</strong>, not the help already received: managing because family fills the gap does not remove the need.<br><br><strong>Two things worth knowing before you start.</strong> Ring for the form rather than printing one. The claim then runs from the date of your call, provided the form is returned within 6 weeks. And if a claim is refused, you have <strong>one month</strong> from the decision to ask for a mandatory reconsideration; later than that needs a good reason.<br><br>An award can also <strong>increase</strong> Pension Credit, Housing Benefit or Council Tax Reduction, so re-check those once it is in payment.',
+        src:'Source: GOV.UK, Attendance Allowance (rates '+RATES.meta.taxYear+', rules verified '+RATES.meta.rulesVerified+')',
         lo: (definite && !unsure6) ? yr(aa.lowerWeekly) : 0, hi: yr(aa.higherWeekly),
-        miss: unsure6 ? 'You weren’t sure whether the help has been needed for six months. That is a hard gate — establish it before applying, because an early claim is simply refused.'
-                      : ((nightU||dayU) ? 'You said “not sure” about '+((nightU&&dayU)?'daytime and night-time':(nightU?'night-time':'daytime'))+' help. Keep a note for two weeks of what actually needs doing and when — that is what decides '+(definite?'the rate':'whether there is a claim at all')+', and it is the evidence the form asks for.' : ''),
+        miss: unsure6 ? 'You weren’t sure whether the help has been needed for six months. That is a hard gate. Establish it before applying, because an early claim is simply refused.'
+                      : ((nightU||dayU) ? 'You said “not sure” about '+((nightU&&dayU)?'daytime and night-time':(nightU?'night-time':'daytime'))+' help. Keep a note for two weeks of what actually needs doing and when. That is what decides '+(definite?'the rate':'whether there is a claim at all')+', and it is the evidence the form asks for.' : ''),
         draft: definite && !unsure6});
       }
     }
-    // Northern Ireland has domestic rates, not Council Tax — the disregard below does not
+    // Northern Ireland has domestic rates, not Council Tax, so the disregard below does not
     // exist there in this form, so it must not be offered.
     if(is('cognitive') && facts.nation!=='ni'){
       var nat=facts.nation, isWales=(nat==='wales');
@@ -926,33 +1004,33 @@
       var smiName = isWales ? 'Significant Cognitive Impairment' : 'Severe Mental Impairment';
       var smiTest = isWales
         ? 'medical agreement of “a severe and permanent mental condition or neurological change that impacts on the brain’s ability to function”'
-        : 'a certificate from a registered medical practitioner — usually the GP or consultant — confirming “a severe impairment of intelligence and social functioning which appears to be permanent”';
+        : 'a certificate from a registered medical practitioner, usually the GP or consultant, confirming “a severe impairment of intelligence and social functioning which appears to be permanent”';
       var backdate = isWales
         ? 'In Wales, backdating is <strong>standard across all local authorities</strong> and can run to the date of diagnosis.'
         : (nat==='england'
           ? 'In England it is at the council’s discretion: some backdate to April 1993, others cap it at six years from the date you ask. So <strong>ask explicitly, and ask in writing.</strong>'
           : (nat==='scotland'
-            ? 'Reckon has <strong>not verified</strong> the Scottish backdating position and will not guess — ask the council directly how far back they will go, in writing.'
-            : 'Backdating rules differ by nation and by council — ask explicitly and in writing.'));
-      out.push({key:'ctsmi', title:'Council Tax — '+smiName, pill:'check', pillt:'Often missed — worth checking', amt: is('livesAlone')?'up to 100% off':'~25% off',
-        reason:'With a condition affecting memory or understanding, '+S.name+' may be “disregarded” for Council Tax — counted as though they do not live there. '+(is('livesAlone')?'Living alone, that can write off the whole bill (a Class U exemption).':'That usually means a 25% reduction for the household.')+' It needs two things: a doctor’s certificate, and a qualifying benefit.',
-        why:'The person needs '+smiTest+', <em>and</em> to be entitled to a qualifying benefit — Attendance Allowance, PIP daily living (either rate) and Universal Credit with the limited capability for work element all count, and the full statutory list is longer. Dementia, Parkinson’s, stroke and learning disability can all meet the test, and <strong>there is no age requirement</strong>. If they are the only counted adult, the home can be exempt.<br><br><strong>It can be backdated, and that is where the money is.</strong> '+backdate+' One documented case recovered £15,000, backdated to a 2012 diagnosis.',
+            ? 'Reckon has <strong>not verified</strong> the Scottish backdating position and will not guess. Ask the council directly how far back they will go, in writing.'
+            : 'Backdating rules differ by nation and by council. Ask explicitly and in writing.'));
+      out.push({key:'ctsmi', title:'Council Tax: '+smiName, pill:'check', pillt:'Often missed, worth checking', amt: is('livesAlone')?'up to 100% off':'~25% off',
+        reason:'With a condition affecting memory or understanding, '+S.name+' may be “disregarded” for Council Tax, counted as though they do not live there. '+(is('livesAlone')?'Living alone, that can write off the whole bill (a Class U exemption).':'That usually means a 25% reduction for the household.')+' It needs two things: a doctor’s certificate, and a qualifying benefit.',
+        why:'The person needs '+smiTest+', <em>and</em> to be entitled to a qualifying benefit: Attendance Allowance, PIP daily living (either rate) and Universal Credit with the limited capability for work element all count, and the full statutory list is longer. Dementia, Parkinson’s, stroke and learning disability can all meet the test, and <strong>there is no age requirement</strong>. If they are the only counted adult, the home can be exempt.<br><br><strong>It can be backdated, and that is where the money is.</strong> '+backdate+' One documented case recovered £15,000, backdated to a 2012 diagnosis.',
         src:'Source: your local council; Alzheimer’s Society guidance (rules verified '+RATES.meta.rulesVerified+')',
         miss:'Almost nobody is told this exists.', draft:false});
     }
     if(facts.nation==='ni'){
       // unshift, not push: this caveat has to frame everything below it, not sit halfway down.
-      out.unshift({key:'ni', title:'Read this first — Northern Ireland runs a separate system', pill:'check', pillt:'Different rules apply', amt:'',
-        reason:'Reckon’s rules are verified against England, Scotland and Wales. Northern Ireland administers its own social security, and has <strong>domestic rates instead of Council Tax</strong> — so Reckon has held back the parts it cannot vouch for rather than risk telling you something wrong.',
-        why:'Pension Credit’s own guidance states you must live in England, Scotland or Wales to qualify under those rules — Northern Ireland has an equivalent administered separately, so Reckon has not shown it. The Council Tax disregard has also been held back, because Northern Ireland uses domestic rates, which have their own disability reduction scheme. <strong>Attendance Allowance does exist in Northern Ireland</strong>, but it is run by the Department for Communities and should be checked via nidirect rather than GOV.UK — the rates shown below are the GB figures. Contact the Northern Ireland Pension Centre, or Advice NI, to have the equivalents checked properly.',
-        src:'Source: GOV.UK — Pension Credit eligibility (rules verified '+RATES.meta.rulesVerified+'); Northern Ireland equivalents not verified by Reckon',
-        miss:'Nothing here is a reason not to claim — it is a reason to check with Advice NI first.', draft:false});
+      out.unshift({key:'ni', title:'Read this first: Northern Ireland runs a separate system', pill:'check', pillt:'Different rules apply', amt:'',
+        reason:'Reckon’s rules are verified against England, Scotland and Wales. Northern Ireland administers its own social security, and has <strong>domestic rates instead of Council Tax</strong>, so Reckon has held back the parts it cannot vouch for rather than risk telling you something wrong.',
+        why:'Pension Credit’s own guidance states you must live in England, Scotland or Wales to qualify under those rules. Northern Ireland has an equivalent administered separately, so Reckon has not shown it. The Council Tax disregard has also been held back, because Northern Ireland uses domestic rates, which have their own disability reduction scheme. <strong>Attendance Allowance does exist in Northern Ireland</strong>, but it is run by the Department for Communities and should be checked via nidirect rather than GOV.UK. The rates shown below are the GB figures. Contact the Northern Ireland Pension Centre, or Advice NI, to have the equivalents checked properly.',
+        src:'Source: GOV.UK, Pension Credit eligibility (rules verified '+RATES.meta.rulesVerified+'); Northern Ireland equivalents not verified by Reckon',
+        miss:'Nothing here is a reason not to claim. It is a reason to check with Advice NI first.', draft:false});
     }
     if(notNo('onlyPension') && notNo('savingsUnder10k') && is('age65') && facts.nation!=='ni'){
       out.push({key:'pc', title:'Pension Credit', pill:'check', pillt:'Worth checking', amt:'gateway benefit',
-        reason:'A low income may mean Pension Credit — which tops income up and is a <strong>gateway</strong> to Council Tax help, a free TV licence at 75+, and cost-of-living help.',
-        why:'Means-tested; for '+RATES.meta.taxYear+' it can top a single person’s income up to '+gbp(RATES.pensionCredit.singleGuaranteeWeekly)+'/week. Even £1/week of it unlocks the other support, so it is always worth checking.<br><br><strong>The two reasons people wrongly rule themselves out, answered.</strong> Owning your home does not count against you: “the value of the home (property, garage and outbuildings) is ignored”. And there is <strong>no upper savings limit at all</strong> — above '+gbp(RATES.savingsFloor)+', “every £500 over £10,000 counts as £1 income a week”. Savings reduce the calculation; they do not bar the claim.<br><br><strong>If Attendance Allowance is later awarded, ask for Pension Credit to be looked at again.</strong> An award can add a severe disability amount of '+gbp(RATES.pensionCredit.severeDisabilityWeekly)+'/week — but only where the person lives alone (with some exceptions) and <em>nobody is paid Carer’s Allowance for them</em>. See the carer’s card below before anyone claims that.',
-        src:'Source: GOV.UK — Pension Credit, and DWP adviser technical guidance (rules verified '+RATES.meta.rulesVerified+')',
+        reason:'A low income may mean Pension Credit, which tops income up and is a <strong>gateway</strong> to Council Tax help, a free TV licence at 75+, and cost-of-living help.',
+        why:'Means-tested; for '+RATES.meta.taxYear+' it can top a single person’s income up to '+gbp(RATES.pensionCredit.singleGuaranteeWeekly)+'/week. Even £1/week of it unlocks the other support, so it is always worth checking.<br><br><strong>The two reasons people wrongly rule themselves out, answered.</strong> Owning your home does not count against you: “the value of the home (property, garage and outbuildings) is ignored”. And there is <strong>no upper savings limit at all</strong>. Above '+gbp(RATES.savingsFloor)+', “every £500 over £10,000 counts as £1 income a week”. Savings reduce the calculation; they do not bar the claim.<br><br><strong>If Attendance Allowance is later awarded, ask for Pension Credit to be looked at again.</strong> An award can add a severe disability amount of '+gbp(RATES.pensionCredit.severeDisabilityWeekly)+'/week, but only where the person lives alone (with some exceptions) and <em>nobody is paid Carer’s Allowance for them</em>. See the carer’s card below before anyone claims that.',
+        src:'Source: GOV.UK, Pension Credit, and DWP adviser technical guidance (rules verified '+RATES.meta.rulesVerified+')',
         miss:'', draft:false});
     }
     if(is('carer35') && is('age65') && (is('helpDay')||is('helpNight'))){
@@ -962,59 +1040,59 @@
       var ca=RATES.carersAllowance.weekly, sdp=RATES.pensionCredit.severeDisabilityWeekly;
       var sdpRisk = is('livesAlone');
       out.push({key:'ca', title:'Carer’s Allowance (for the carer)', pill:'check',
-        pillt: sdpRisk ? 'Do not claim before checking' : 'Check carefully — read the warning',
+        pillt: sdpRisk ? 'Do not claim before checking' : 'Check carefully, read the warning',
         amt:gbp(yr(ca))+' / yr',
         reason: sdpRisk
-          ? '35+ hours of care a week can mean the carer qualifies — <strong>but because '+S.name+' lives alone, claiming this could take away more than it brings in.</strong> Read this one before doing anything.'
+          ? '35+ hours of care a week can mean the carer qualifies, <strong>but because '+S.name+' lives alone, claiming this could take away more than it brings in.</strong> Read this one before doing anything.'
           : '35+ hours of care a week, plus Attendance Allowance in payment, can mean the carer qualifies. <strong>Do not claim this one without reading the warning below.</strong>',
-        why:'Current rate '+gbp(ca)+'/week; the carer must earn '+gbp(RATES.carersAllowance.earningsLimit)+' or less a week after tax, National Insurance and expenses.<br><br><strong>⚠ The trap almost nobody is warned about.</strong> GOV.UK states that when you get Carer’s Allowance, the person you care for “will usually stop getting… an extra amount for severe disability paid with Pension Credit”, and “might also stop getting reduced Council Tax”. That amount is <strong>'+gbp(sdp)+'/week</strong>. Carer’s Allowance pays <strong>'+gbp(ca)+'/week</strong>. Between the two of you that is a gain of <strong>'+gbp(Math.round((ca-sdp)*100)/100)+' a week</strong> — and it can be a net <em>loss</em> once Council Tax help is counted. It only bites if '+S.name+' is actually getting that severe disability amount, which needs them to live alone and nobody already claiming for them'+(sdpRisk?' — <strong>and you told us they do live alone</strong>':'')+'.<br><br><strong>The earnings cliff edge.</strong> Go 1p over the weekly limit and the <em>entire</em> week’s payment is lost — not reduced, lost. Sustained across a year that can become a demand for around £4,488 back. By February 2025, 143,922 carers owed DWP about £251 million this way; the independent Sayce review found the cause was systemic DWP failure and unclear guidance, not carers doing anything wrong, and 185,000 cases are being reassessed. If earnings vary at all, tell DWP the moment they change, in writing, and keep the record.<br><br><strong>The State Pension catch.</strong> If your pension is '+gbp(ca)+' a week or more you will not receive a Carer’s Allowance payment. If so, claim <strong>Carer’s Credit</strong> instead to protect your own pension.<br><br><strong>So: have the household checked as a whole before claiming.</strong> Citizens Advice or Age UK can do this in minutes, and it is the single place in this product where doing the obvious thing can leave a family poorer.',
-        src:'Source: GOV.UK — Carer’s Allowance: effect on other benefits; DWP Pension Credit technical guidance; independent review of Carer’s Allowance overpayments, November 2025 (rules verified '+RATES.meta.rulesVerified+')',
+        why:'Current rate '+gbp(ca)+'/week; the carer must earn '+gbp(RATES.carersAllowance.earningsLimit)+' or less a week after tax, National Insurance and expenses.<br><br><strong>⚠ The trap almost nobody is warned about.</strong> GOV.UK states that when you get Carer’s Allowance, the person you care for “will usually stop getting… an extra amount for severe disability paid with Pension Credit”, and “might also stop getting reduced Council Tax”. That amount is <strong>'+gbp(sdp)+'/week</strong>. Carer’s Allowance pays <strong>'+gbp(ca)+'/week</strong>. Between the two of you that is a gain of <strong>'+gbp(Math.round((ca-sdp)*100)/100)+' a week</strong>, and it can be a net <em>loss</em> once Council Tax help is counted. It only bites if '+S.name+' is actually getting that severe disability amount, which needs them to live alone and nobody already claiming for them'+(sdpRisk?', <strong>and you told us they do live alone</strong>':'')+'.<br><br><strong>The earnings cliff edge.</strong> Go 1p over the weekly limit and the <em>entire</em> week’s payment is lost, not reduced, lost. Sustained across a year that can become a demand for around £4,488 back. By February 2025, 143,922 carers owed DWP about £251 million this way; the independent Sayce review found the cause was systemic DWP failure and unclear guidance, not carers doing anything wrong, and 185,000 cases are being reassessed. If earnings vary at all, tell DWP the moment they change, in writing, and keep the record.<br><br><strong>The State Pension catch.</strong> If your pension is '+gbp(ca)+' a week or more you will not receive a Carer’s Allowance payment. If so, claim <strong>Carer’s Credit</strong> instead to protect your own pension.<br><br><strong>So: have the household checked as a whole before claiming.</strong> Citizens Advice or Age UK can do this in minutes, and it is the single place in this product where doing the obvious thing can leave a family poorer.',
+        src:'Source: GOV.UK, Carer’s Allowance: effect on other benefits; DWP Pension Credit technical guidance; independent review of Carer’s Allowance overpayments, November 2025 (rules verified '+RATES.meta.rulesVerified+')',
         miss: sdpRisk
           ? 'Claiming this could cost '+S.name+' '+gbp(sdp)+'/week to gain you '+gbp(ca)+'/week. Get it checked first.'
-          : 'This benefit has clawed back £251m from unpaid carers. Claim it — but claim it carefully.',
+          : 'This benefit has clawed back £251m from unpaid carers. Claim it, but claim it carefully.',
         draft:false});
     }
     if(!is('carer35') && facts.carer20==='yes' && is('age65') && (is('helpDay')||is('helpNight'))){
       out.push({key:'cc', title:'Carer’s Credit (for the carer)', pill:'check', pillt:'Commonly missed', amt:'protects State Pension',
-        reason:'The carer does under 35 hours, so Carer’s Allowance is out — but <strong>Carer’s Credit needs only 20 hours a week</strong>, and it fills the gaps in their National Insurance record that unpaid caring would otherwise leave.',
-        why:'Carer’s Credit is a National Insurance credit rather than a payment: it protects the carer’s own future State Pension. The carer must be 16 or over and under State Pension age, and caring for at least '+RATES.carersCredit.hours+' hours a week for someone receiving a qualifying benefit such as Attendance Allowance or PIP daily living. <strong>If the person cared for gets no qualifying benefit, there is still a route:</strong> fill in the “Care Certificate” part of the application and have a health or social care professional sign it. It carries none of the Carer’s Allowance risks — no earnings limit, and it does not affect the cared-for person’s severe disability amount.',
-        src:'Source: GOV.UK — Carer’s Credit eligibility (rules verified '+RATES.meta.rulesVerified+')',
+        reason:'The carer does under 35 hours, so Carer’s Allowance is out, but <strong>Carer’s Credit needs only 20 hours a week</strong>, and it fills the gaps in their National Insurance record that unpaid caring would otherwise leave.',
+        why:'Carer’s Credit is a National Insurance credit rather than a payment: it protects the carer’s own future State Pension. The carer must be 16 or over and under State Pension age, and caring for at least '+RATES.carersCredit.hours+' hours a week for someone receiving a qualifying benefit such as Attendance Allowance or PIP daily living. <strong>If the person cared for gets no qualifying benefit, there is still a route:</strong> fill in the “Care Certificate” part of the application and have a health or social care professional sign it. It carries none of the Carer’s Allowance risks: no earnings limit, and it does not affect the cared-for person’s severe disability amount.',
+        src:'Source: GOV.UK, Carer’s Credit eligibility (rules verified '+RATES.meta.rulesVerified+')',
         miss:'Years of unpaid caring can leave holes in a State Pension that nobody notices until it is too late to fix.', draft:false});
     }
     // A tool that can never say "no" cannot be trusted when it says "yes". If nothing was
     // triggered, say so plainly and name the change that would alter the answer.
     // Count only actual entitlements. The Northern Ireland caveat, the needs assessment and
-    // the CHC signpost are context, not findings — otherwise an NI user with nothing to
+    // the CHC signpost are context, not findings. Otherwise an NI user with nothing to
     // claim would never see the honest "not yet" answer.
     var ENTITLEMENT_KEYS={aa:1, ctsmi:1, pc:1, ca:1, cc:1};
     var nothingFound = !out.some(function(e){ return ENTITLEMENT_KEYS[e.key]; });
     if(nothingFound){
       var whyNot=[];
-      if(!is('age65')) whyNot.push('Attendance Allowance starts at State Pension age, and '+S.name+' '+(S.self?'are':'is')+' not there yet. <strong>Personal Independence Payment</strong> covers younger people with similar needs, and is also not means-tested — that is the one to look at.');
+      if(!is('age65')) whyNot.push('Attendance Allowance starts at State Pension age, and '+S.name+' '+(S.self?'are':'is')+' not there yet. <strong>Personal Independence Payment</strong> covers younger people with similar needs, and is also not means-tested. That is the one to look at.');
       if(!is('helpDay') && !is('helpNight')) whyNot.push('These entitlements all start from needing help or supervision with everyday things. None of them is triggered by age or a low income on its own.');
       out.push({key:'notyet', title:'Why there is nothing to claim today', pill:'info', pillt:'Nothing yet', amt:'',
         reason: whyNot.join(' ') || 'Nothing in these answers meets the criteria Reckon checks. That is a genuine answer, not a failure to find something.',
-        why:'Come back if any of these happen: help becomes needed with washing, dressing, meals, medication or moving about safely; someone starts staying overnight or checking in; a diagnosis of dementia, Parkinson’s, a stroke or similar; a fall or a hospital stay; a house move; or a drop in income. Most people who become entitled do so after a change like one of these — and most do not notice at the time. <strong>Saying “not yet” matters.</strong> Applying when the need is not yet there produces a refusal, and being refused is one of the things that stops people claiming later, when they genuinely do qualify.',
-        src:'Source: Reckon assessment — no entitlement criteria met on these answers', miss:'', draft:false});
+        why:'Come back if any of these happen: help becomes needed with washing, dressing, meals, medication or moving about safely; someone starts staying overnight or checking in; a diagnosis of dementia, Parkinson’s, a stroke or similar; a fall or a hospital stay; a house move; or a drop in income. Most people who become entitled do so after a change like one of these, and most do not notice at the time. <strong>Saying “not yet” matters.</strong> Applying when the need is not yet there produces a refusal, and being refused is one of the things that stops people claiming later, when they genuinely do qualify.',
+        src:'Source: Reckon assessment: no entitlement criteria met on these answers', miss:'', draft:false});
     }
     // The Care Act 2014 is England-only. Reckon has not verified the equivalent statutes for
     // the other nations, so it names the right body and the right words to ask for, and
     // declines to cite a law it has not checked.
     var naEngland = (facts.nation==='england' || !facts.nation);
     out.push({key:'na', title:'A free care needs assessment', pill:'info', pillt:'A legal right', amt:'',
-      reason:'Anyone who appears to need care has a legal right to a free assessment — the way to unlock day care, equipment, respite and paid carers. It is free to ask for, and asking does not commit you to anything.',
+      reason:'Anyone who appears to need care has a legal right to a free assessment, the way to unlock day care, equipment, respite and paid carers. It is free to ask for, and asking does not commit you to anything.',
       why: naEngland
-        ? 'Under the Care Act 2014 the local authority must assess needs on request, whatever the finances — having savings does not remove the right to an assessment. Ask adult social care for a “care needs assessment”, and a “carer’s assessment” for yourself. The carer’s assessment is a separate right and is very often not offered.'
-        : 'Each UK nation has its own social care law, and Reckon has not verified '+(facts.nation==='ni'?'Northern Ireland’s':(facts.nation==='wales'?'Wales’':'Scotland’s'))+' statute, so it will not cite one. The right to ask exists across the UK. Contact '+(facts.nation==='ni'?'your local health and social care trust':'your council’s adult social care team')+' and ask for a “care needs assessment” — and a separate “carer’s assessment” for yourself, which is very often not offered.',
-      src: naEngland ? 'Source: Care Act 2014 / your local council' : 'Source: your '+(facts.nation==='ni'?'health and social care trust':'local council')+' — statute not verified by Reckon',
+        ? 'Under the Care Act 2014 the local authority must assess needs on request, whatever the finances. Having savings does not remove the right to an assessment. Ask adult social care for a “care needs assessment”, and a “carer’s assessment” for yourself. The carer’s assessment is a separate right and is very often not offered.'
+        : 'Each UK nation has its own social care law, and Reckon has not verified '+(facts.nation==='ni'?'Northern Ireland’s':(facts.nation==='wales'?'Wales’':'Scotland’s'))+' statute, so it will not cite one. The right to ask exists across the UK. Contact '+(facts.nation==='ni'?'your local health and social care trust':'your council’s adult social care team')+' and ask for a “care needs assessment”, and a separate “carer’s assessment” for yourself, which is very often not offered.',
+      src: naEngland ? 'Source: Care Act 2014 / your local council' : 'Source: your '+(facts.nation==='ni'?'health and social care trust':'local council')+', statute not verified by Reckon',
       miss:'', draft:false});
     if(is('cognitive') || (is('helpDay')&&is('helpNight'))){
       var chcName = facts.nation==='scotland' ? 'Hospital Based Complex Clinical Care'
                   : (facts.nation==='wales' ? 'Continuing NHS Healthcare' : 'NHS Continuing Healthcare');
       out.push({key:'chc', title:chcName, pill:'info', pillt:'Worth asking about', amt:'',
-        reason:'If needs become mainly about health rather than social care, the care package can be <strong>fully NHS-funded</strong> and free — including in a care home. It is rarely offered, so you usually have to ask for it by name.',
-        why:'In England it is arranged via a checklist and then a full assessment by the Integrated Care Board, and it is <strong>not means-tested</strong>. Eligibility varies nearly five-fold between boards, and awareness is low among the public <em>and</em> among professionals — so "ask your social worker" is not a reliable fallback here. The scheme is named differently across the UK'+(facts.nation&&facts.nation!=='england'?' — in your nation it is usually called “'+chcName+'”':'')+', and Reckon has not verified the process outside England. Ask for it explicitly and ask for the decision in writing.',
-        src:'Source: NHS — Continuing Healthcare'+(facts.nation&&facts.nation!=='england'?' (process outside England not verified by Reckon)':''),
+        reason:'If needs become mainly about health rather than social care, the care package can be <strong>fully NHS-funded</strong> and free, including in a care home. It is rarely offered, so you usually have to ask for it by name.',
+        why:'In England it is arranged via a checklist and then a full assessment by the Integrated Care Board, and it is <strong>not means-tested</strong>. Eligibility varies nearly five-fold between boards, and awareness is low among the public <em>and</em> among professionals, so "ask your social worker" is not a reliable fallback here. The scheme is named differently across the UK'+(facts.nation&&facts.nation!=='england'?', in your nation it is usually called “'+chcName+'”':'')+', and Reckon has not verified the process outside England. Ask for it explicitly and ask for the decision in writing.',
+        src:'Source: NHS, Continuing Healthcare'+(facts.nation&&facts.nation!=='england'?' (process outside England not verified by Reckon)':''),
         miss:'Many families are never told this exists.', draft:false});
     }
     return {out:out, solid:solid, nothingFound:nothingFound};
@@ -1026,7 +1104,7 @@
     return v==='yes'?'Yes':(v==='no'?'No':(v==='notsure'?'I don’t know':v));
   }
   function answerLog(){
-    var rows=[{q:'Who this is for', a:relLabel||'—'}];
+    var rows=[{q:'Who this is for', a:relLabel||'not given'}];
     for(var i=0;i<QUESTIONS.length;i++){
       var q=QUESTIONS[i];
       if(!(q.key in facts)) continue;
@@ -1049,7 +1127,7 @@
   }
   function chartCompare(lo, hi){
     // Two categories, one hue. The second bar carries the uncertainty as a second
-    // segment separated by a 2px surface gap — legend below, values direct-labelled.
+    // segment separated by a 2px surface gap. Legend below, values direct-labelled.
     var W=520, plotW=352, x0=0, bh=22, max=Math.max(hi,1);
     var sc=function(v){ return Math.max(0, v/max*plotW); };
     var loW=sc(lo), hiW=sc(hi), gap=2;
@@ -1103,7 +1181,7 @@
     }
     s+='<text class="vlabel" x="'+(plotW/2)+'" y="'+(bl+32)+'" text-anchor="middle">months before the claim is made</text>';
     s+='</svg>';
-    return '<div class="viz"><h4>What waiting costs</h4><p class="vsub">Attendance Allowance is paid from the date of the claim, not from the date the need began — so a month not claimed is roughly '+gbp(Math.round(per))+' gone for good.</p>'+s+'</div>';
+    return '<div class="viz"><h4>What waiting costs</h4><p class="vsub">Attendance Allowance is paid from the date of the claim, not from the date the need began, so a month not claimed is roughly '+gbp(Math.round(per))+' gone for good.</p>'+s+'</div>';
   }
 
   var LAST=null; // the computed result, kept for the report
@@ -1130,7 +1208,7 @@
     caveat='⚠︎ An expectation based on current '+RATES.meta.taxYear+' rates, not a benefits decision.';
     if(r.solid){
       capline='Based on your answers, '+(S.self?'you are':cap+' is')+' missing at least';
-      figure=gbp(r.solid); sub='a year'+(range.hi>range.lo?' — possibly up to '+gbp(range.hi):'');
+      figure=gbp(r.solid); sub='a year'+(range.hi>range.lo?', possibly up to '+gbp(range.hi):'');
       go='Tap to see how this was worked out, and the evidence for it';
     } else if(r.nothingFound){
       // Northern Ireland is the one case where "checked everything" would be a lie: Reckon
@@ -1139,16 +1217,21 @@
       capline = ni ? 'On these answers, Reckon found nothing it can point you to:'
                    : 'Reckon checked every entitlement it covers. On these answers:';
       figure='There is nothing to claim right now';
-      sub='This is a real answer, not a dead end. Nothing here fits '+(S.self?'you':cap)+' <em>today</em> — but there is still something free worth asking for, and a short list of changes that would make a claim possible.'+
+      sub='This is a real answer, not a dead end. Nothing here fits '+(S.self?'you':cap)+' <em>today</em>, but there is still something free worth asking for, and a short list of changes that would make a claim possible.'+
         (ni?' Northern Ireland also runs its own system, so read the first card below before treating this as the last word.':'');
       go='Tap to see what Reckon checked, what to ask for anyway, and what would change this';
-      caveat='⚠︎ Based only on the answers you gave. Come back if anything changes — most people become entitled after a change, and most don’t notice at the time.';
+      caveat='⚠︎ Based only on the answers you gave. Come back if anything changes. Most people become entitled after a change, and most don’t notice at the time.';
     } else {
       capline='Based on your answers';
       figure='There is likely something here';
-      sub='but your answers weren’t definite enough to put a figure on it yet — one or two facts would settle it.';
+      sub='but your answers weren’t definite enough to put a figure on it yet. One or two facts would settle it.';
       go='Tap to see what’s left to find out, and why it decides the answer';
     }
+    // Writing the claim is the thing that gets money to someone, so it belongs on
+    // the results page itself, not folded away behind "tap to see how this was
+    // worked out". Anyone who never opens the detail was, until now, never
+    // offered it at all.
+    var canDraft = r.out.some(function(e){ return e.draft; });
     rev.innerHTML =
       '<button class="bigamount'+(r.solid?'':' plain')+(r.nothingFound?' answer':'')+'" id="bigamount" aria-expanded="false" aria-controls="detail">'+
         '<div class="cap">'+capline+'</div>'+
@@ -1156,11 +1239,21 @@
         (sub?'<div class="'+(r.solid?'per':'why')+'">'+sub+'</div>':'')+
         '<div class="go"><span class="chev">›</span> '+go+'</div>'+
       '</button>'+
-      '<span class="cav spaced">'+caveat+'</span>';
+      '<span class="cav spaced">'+caveat+'</span>'+
+      (canDraft
+        ? '<div class="nextact">'+
+            '<div class="nt">Ready when you are</div>'+
+            '<div class="nd">Reckon can start the Attendance Allowance application with you, in '+(S.self?'your':S.name+'’s')+' own words. It fills in nothing on your behalf.</div>'+
+            '<button class="btn gold" id="draft-now">✍ Help me write the application</button>'+
+          '</div>'
+        : '');
 
     /* ---- the detail, built once, shown on press ---- */
     det.innerHTML = buildDetail(r, range);
     det.hidden = true;
+
+    var dn=document.getElementById('draft-now');
+    if(dn) dn.addEventListener('click', function(){ if('speechSynthesis' in window) speechSynthesis.cancel(); openLetter(); });
 
     var btn=document.getElementById('bigamount');
     btn.addEventListener('click', function(){
@@ -1173,9 +1266,13 @@
     var pf=document.getElementById('dl-pdf'); if(pf) pf.addEventListener('click', printReport);
 
     view('results');
-    if(r.solid) speak('Based on your answers, '+cap+' could be owed at least '+gbp(r.solid)+' a year that isn’t being claimed. Press the amount on screen to see how it was worked out.');
-    else if(r.nothingFound) speak('Reckon checked every entitlement it covers, and on these answers there is nothing to claim right now. That is a real answer, not a dead end. There is still something free worth asking for, and some things that would change this. Press the button on screen to see them.');
-    else speak('There is likely something here, but your answers weren’t definite enough to put a figure on it. Press the button on screen to see what is left to find out.');
+    // Spoken, not printed. Contractions, short sentences, and a person talking to
+    // a person. "Based on your answers, the following entitlements were
+    // identified" is how a system announces a result; this is meant to sound
+    // like someone sitting next to you who has just worked something out.
+    if(r.solid) speak('Right, here’s what I’ve found. It looks like '+cap+' could be owed at least '+gbp(r.solid)+' a year that nobody is claiming. That’s a lot to be missing. Have a look at the big figure on the screen, and press it when you’re ready to see how I worked it out.');
+    else if(r.nothingFound) speak('I’ve been through everything I check, and on these answers there isn’t anything to claim just now. I know that’s not what you were hoping to hear, but it’s a straight answer rather than a dead end. There’s still something free worth asking for, and a few things that would change this. Press the button when you’re ready.');
+    else speak('There’s probably something here, but your answers weren’t quite definite enough for me to put a figure on it yet. Don’t worry, that’s common. Press the button and I’ll show you the one or two things worth finding out.');
   }
 
   function evidenceBlock(e){
@@ -1197,7 +1294,7 @@
 
     var cards='<div class="detailhead">'+(r.nothingFound?'What Reckon checked, and what would change it':'The breakdown, with the evidence')+'</div>'+
       '<p class="detailsub">'+(r.nothingFound
-        ? 'None of these is money that can be claimed today. Each card says why, and names the official rule behind it — including the free assessment that is still worth asking for.'
+        ? 'None of these is money that can be claimed today. Each card says why, and names the official rule behind it, including the free assessment that is still worth asking for.'
         : 'Each one shows how sure Reckon is, and the official rule it rests on.')+'</p>'+
       '<div class="cards">'+r.out.map(function(e){
       return '<div class="ent"><div class="ehead"><h3>'+e.title+'</h3>'+(e.amt?'<span class="amt">'+e.amt+'</span>':'')+'<span class="pill p-'+e.pill+'">'+e.pillt+'</span></div>'+
@@ -1211,20 +1308,20 @@
       '<li><b>It flags what it isn’t sure of</b>, and never states a figure as a decision.</li>'+
       '<li><b>It will tell you when the answer is no.</b> Being refused puts people off claiming for good, so Reckon would rather say “not yet” than send you into a refusal.</li>'+
       '<li><b>It never invents a fact about you.</b> Drafts contain only what you told it; everything else is left blank for you to fill.</li>'+
-      '<li><b>It sells nothing</b> — no care-home or adviser referral fees.</li>'+
+      '<li><b>It sells nothing</b>, no care-home or adviser referral fees.</li>'+
       '<li><b>It stops at the regulated line:</b> Power of Attorney (see a solicitor) and giving away savings before a means-test (see an independent adviser).</li></ul></div>';
 
     var actions='<div class="detailhead">Take it with you</div>'+
-      '<p class="detailsub">A full report — your answers, the breakdown, the evidence and the next steps — as a PDF to keep, print, or hand to an adviser.</p>'+
+      '<p class="detailsub">A full report: your answers, the breakdown, the evidence and the next steps, as a PDF to keep, print, or hand to an adviser.</p>'+
       '<div class="rep-actions">'+
         '<button class="btn" id="dl-pdf">⭳ Download the report (PDF)</button>'+
       '</div>'+
-      '<p class="detailsub" style="margin-top:10px;">This opens your print window — choose <strong>Save as PDF</strong> as the destination.</p>';
+      '<p class="detailsub" style="margin-top:10px;">This opens your print window. Choose <strong>Save as PDF</strong> as the destination.</p>';
 
     return stamp + charts + answers + cards + nextSteps(r) + guard + actions;
   }
 
-  /* ===== the ordered plan — the bit nobody hands you ===== */
+  /* ===== the ordered plan: the bit nobody hands you ===== */
   function nextSteps(r){
     var has=function(k){ return r.out.some(function(e){ return e.key===k; }); };
     var aa=r.out.filter(function(e){ return e.key==='aa'; })[0];
@@ -1232,37 +1329,37 @@
 
     if(aa && !aaBlocked){
       steps.push({t:'Ring the Attendance Allowance helpline and ask for a claim form', d:'Do this first',
-        b:'The claim runs from the date of your call — but only if the form is returned within <strong>6 weeks</strong>. Downloading and printing the form instead loses that protected date.'});
+        b:'The claim runs from the date of your call, but only if the form is returned within <strong>6 weeks</strong>. Downloading and printing the form instead loses that protected date.'});
       steps.push({t:'Keep a daily note for two weeks while the form is in the post', d:'2 weeks',
-        b:'What help was needed, at what time, and what would have happened without it. Decisions turn on frequency and consequence, not on the diagnosis — and this is the evidence the form asks for.'});
+        b:'What help was needed, at what time, and what would have happened without it. Decisions turn on frequency and consequence, not on the diagnosis, and this is the evidence the form asks for.'});
       steps.push({t:'Fill in the form from your notes, then check it against them', d:'',
         b:'Reckon can start the wording for you, but only you can supply the real examples. Nothing should go on the form that is not true.'});
     } else if(aaBlocked){
       steps.push({t:'Start a dated note today of the help needed', d:'Start now',
-        b:'The six-month clock is about how long the need has existed. A dated record is what proves it later — and it becomes the evidence for the form.'});
+        b:'The six-month clock is about how long the need has existed. A dated record is what proves it later, and it becomes the evidence for the form.'});
       steps.push({t:'Ring for the claim form once the need has lasted six months', d:'At 6 months',
         b:'Applying earlier is refused, and a refusal is one of the things that stops people claiming again. If a doctor says the person is nearing the end of life, different rules apply and you can claim straight away.'});
     }
     if(has('ctsmi')){
       steps.push({t:'Ask the GP to sign the Council Tax impairment certificate', d:'',
         b:'This is a short form from the council, signed by the GP or consultant. It is the part that stalls, so ask early.'});
-      steps.push({t:'Apply to the council — and ask for backdating <em>in writing</em>', d:'Ask explicitly',
+      steps.push({t:'Apply to the council, and ask for backdating <em>in writing</em>', d:'Ask explicitly',
         b:'Backdating is where the money is, and it is often not offered unless you ask. Put the request in writing and keep a copy.'});
     }
-    if(has('pc')) steps.push({t:'Check Pension Credit — then check it again after any Attendance Allowance award', d:'Re-check later',
+    if(has('pc')) steps.push({t:'Check Pension Credit, then check it again after any Attendance Allowance award', d:'Re-check later',
       b:'Even a small award opens the door to Council Tax help, a free TV licence at 75+ and cost-of-living support. An Attendance Allowance award can change the calculation entirely.'});
     if(has('ca')) steps.push({t:'Before claiming Carer’s Allowance, have the household checked as a whole', d:'⚠ Do not skip',
-      b:'Carer’s Allowance can stop the person being cared for receiving the severe disability amount in their Pension Credit — '+gbp(RATES.pensionCredit.severeDisabilityWeekly)+'/week against the '+gbp(RATES.carersAllowance.weekly)+'/week gained. Citizens Advice or Age UK can check this in minutes.'});
+      b:'Carer’s Allowance can stop the person being cared for receiving the severe disability amount in their Pension Credit: '+gbp(RATES.pensionCredit.severeDisabilityWeekly)+'/week against the '+gbp(RATES.carersAllowance.weekly)+'/week gained. Citizens Advice or Age UK can check this in minutes.'});
     if(has('cc')) steps.push({t:'Apply for Carer’s Credit', d:'',
       b:'It needs only 20 hours a week of caring, has no earnings limit, and does not affect the other person’s benefits. It protects the carer’s own State Pension.'});
-    steps.push({t:'Ask the council for a care needs assessment — and a carer’s assessment', d:'Free, and a right',
+    steps.push({t:'Ask the council for a care needs assessment, and a carer’s assessment', d:'Free, and a right',
       b:'Free to ask for, whatever the savings, and it does not commit you to anything. The carer’s assessment is a separate right and is very often not offered.'});
     // Only meaningful if there is something to be refused. On a "nothing to claim" result,
-    // the useful last step is the trigger to come back — that is what turns a dead end into
+    // the useful last step is the trigger to come back. That is what turns a dead end into
     // an answer with a next move.
     if(r.nothingFound){
       steps.push({t:'Come back and check again the moment anything changes', d:'The one that matters',
-        b:'A fall, a hospital stay, a new diagnosis, more help needed with washing, dressing or medication, someone starting to stay overnight, or a drop in income. Most people who become entitled do so after a change like one of these — and most do not think to re-check.'});
+        b:'A fall, a hospital stay, a new diagnosis, more help needed with washing, dressing or medication, someone starting to stay overnight, or a drop in income. Most people who become entitled do so after a change like one of these, and most do not think to re-check.'});
     } else {
       steps.push({t:'If any claim is refused, challenge it within one month', d:'1 month',
         b:'Ask for a “mandatory reconsideration”. Later than a month needs a good reason. A large share of refusals are overturned, so a refusal is not the end of it.'});
@@ -1270,8 +1367,8 @@
 
     return '<div class="detailhead">What to do, in order</div>'+
       '<p class="detailsub">'+(r.nothingFound
-        ? 'Nothing to claim does not mean nothing to do — these two are still worth your time.'
-        : 'The order matters — some of these unlock the others, and two of them have deadlines that cost money.')+'</p>'+
+        ? 'Nothing to claim does not mean nothing to do. These two are still worth your time.'
+        : 'The order matters, because some of these unlock the others, and two of them have deadlines that cost money.')+'</p>'+
       '<ol class="plan">'+steps.map(function(s){
         return '<li><div class="pt">'+s.t+(s.d?'<span class="pd">'+s.d+'</span>':'')+'</div><div class="pb">'+s.b+'</div></li>';
       }).join('')+'</ol>';
@@ -1287,25 +1384,25 @@
       '<h1>'+(r.nothingFound ? 'What Reckon checked for '+esc(subject) : 'What '+esc(subject)+' may be owed')+'</h1>'+
       '<p class="rep-meta">Prepared '+esc(d)+' · '+RATES.meta.taxYear+' rates verified '+RATES.meta.verified+' · rules verified '+RATES.meta.rulesVerified+'</p></div>';
     var hero = r.solid
-      ? '<div class="rep-hero"><div class="cap">Likely being missed, at least</div><div class="fig">'+gbp(r.solid)+'</div><div class="per">a year'+(range.hi>range.lo?' — possibly up to '+gbp(range.hi):'')+'</div></div>'
+      ? '<div class="rep-hero"><div class="cap">Likely being missed, at least</div><div class="fig">'+gbp(r.solid)+'</div><div class="per">a year'+(range.hi>range.lo?', possibly up to '+gbp(range.hi):'')+'</div></div>'
       : (r.nothingFound
-        ? '<div class="rep-hero plain"><div class="cap">'+(facts.nation==='ni'?'On these answers, Reckon found nothing it can point you to:':'Reckon checked every entitlement it covers. On these answers:')+'</div><div class="fig">There is nothing to claim right now</div><div class="per">A real answer, not a dead end — the free care needs assessment below is still worth asking for, and “What to do, in order” at the end names the changes that would alter this.</div></div>'
-        : '<div class="rep-hero plain"><div class="cap">Based on these answers:</div><div class="fig">Likely something here, but not yet certain</div><div class="per">The answers weren’t definite enough to put a figure on it — the breakdown below names what is left to establish.</div></div>');
+        ? '<div class="rep-hero plain"><div class="cap">'+(facts.nation==='ni'?'On these answers, Reckon found nothing it can point you to:':'Reckon checked every entitlement it covers. On these answers:')+'</div><div class="fig">There is nothing to claim right now</div><div class="per">A real answer, not a dead end. The free care needs assessment below is still worth asking for, and “What to do, in order” at the end names the changes that would alter this.</div></div>'
+        : '<div class="rep-hero plain"><div class="cap">Based on these answers:</div><div class="fig">Likely something here, but not yet certain</div><div class="per">The answers weren’t definite enough to put a figure on it. The breakdown below names what is left to establish.</div></div>');
     var charts = range.hi>0 ? (chartCompare(range.lo, range.hi) + (range.lo>0 ? chartDelay(range.lo) : '')) : '';
     var answers='<h2>What this is based on</h2><table class="tbl"><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody>'+
       LAST.answers.map(function(a){ return '<tr><td class="q">'+esc(a.q)+'</td><td class="a">'+esc(a.a)+'</td></tr>'; }).join('')+'</tbody></table>';
     var table='<h2>'+(r.nothingFound?'What Reckon checked':'The breakdown')+'</h2><table class="tbl"><thead><tr><th>What</th><th>Worth</th><th>How sure</th></tr></thead><tbody>'+
       r.out.map(function(e){
-        return '<tr><td class="q">'+esc(e.title)+'</td><td class="num">'+esc(e.amt||'—')+'</td><td>'+esc(e.pillt)+'</td></tr>';
+        return '<tr><td class="q">'+esc(e.title)+'</td><td class="num">'+esc(e.amt||'not given')+'</td><td>'+esc(e.pillt)+'</td></tr>';
       }).join('')+'</tbody></table>'+
       '<p class="rep-note">'+(r.nothingFound
         ? 'No amounts are shown because nothing here is a claim that can be made today. The rows above are what Reckon checked and what it found instead.'
-        : 'Items shown as “—” are worth money but the amount depends on your Council Tax band or your income, so no figure is given rather than a guessed one.')+'</p>';
+        : 'Items shown as “not given” are worth money but the amount depends on your Council Tax band or your income, so no figure is given rather than a guessed one.')+'</p>';
     var ev='<h2>The evidence, item by item</h2>'+r.out.map(function(e){
       return '<div class="ent"><div class="ehead"><h3>'+esc(e.title)+'</h3>'+(e.amt?'<span class="amt">'+esc(e.amt)+'</span>':'')+'<span class="pill p-'+e.pill+'">'+esc(e.pillt)+'</span></div>'+
         '<p class="reason">'+e.reason+'</p>'+evidenceBlock(e)+'</div>';
     }).join('');
-    var foot='<div class="rep-foot"><p><strong>Reckon is an independent prototype.</strong> It is not affiliated with, endorsed by or connected to GOV.UK, the DWP, the NHS or any local authority. Everything here is an expectation based on the answers given and the rules as published — it is guidance, not a benefits decision, and it is no substitute for the official source or a qualified adviser such as Citizens Advice or Age UK.</p>'+
+    var foot='<div class="rep-foot"><p><strong>Reckon is an independent prototype.</strong> It is not affiliated with, endorsed by or connected to GOV.UK, the DWP, the NHS or any local authority. Everything here is an expectation based on the answers given and the rules as published. It is guidance, not a benefits decision, and it is no substitute for the official source or a qualified adviser such as Citizens Advice or Age UK.</p>'+
       '<p>Reckon sells nothing and takes no referral fees.</p></div>';
     return '<div class="rep">'+head+hero+charts+answers+table+ev+nextSteps(r)+foot+'</div>';
   }
@@ -1328,7 +1425,7 @@
   function openLetter(){
     // A benefit claim is a legal declaration. Reckon states ONLY what you actually told it,
     // and marks everything else as a blank for you to fill. It never invents an example,
-    // a symptom or an incident — putting words in a claimant's mouth is how people end up
+    // a symptom or an incident. Putting words in a claimant's mouth is how people end up
     // with an overpayment finding against them.
     var high=is('helpDay')&&is('helpNight'), para=[], B=function(t){return '<span class="blank">['+t+']</span>';};
 
@@ -1336,7 +1433,7 @@
     // form speaks in the first person as the claimant ("it affects MY day-to-day
     // life"); the carer speaks in the third person about them ("SHE gets
     // confused in the afternoons"). Substituting one into the other produces
-    // broken prose on a legal declaration — and letting the model fix the person
+    // broken prose on a legal declaration, and letting the model fix the person
     // would destroy the one guarantee that matters, that every word is theirs.
     //
     // So each paragraph carries `f`: the fields whose captured words belong to
@@ -1347,29 +1444,29 @@
       p:'I am over State Pension age. I have been diagnosed with '+B('write the diagnosis, and roughly when it was made')+'. '+
         (is('cognitive')?'This affects my memory and my understanding. ':'')+
         'It affects my day-to-day life in these ways: '+B('list the two or three things it stops you doing safely on your own')+'.',
-      g:(is('cognitive')?'<b>You told Reckon there is a diagnosis affecting memory or understanding</b> — but only you know what it is.':'<b>Reckon does not know the diagnosis</b> — it never asked, so it has not guessed.')+' Name the condition and roughly when it was made. If there is more than one, list them all: assessors weigh the combined effect, and people routinely under-report by naming only the main one.'});
+      g:(is('cognitive')?'<b>You told Reckon there is a diagnosis affecting memory or understanding</b>, but only you know what it is.':'<b>Reckon does not know the diagnosis</b>. It never asked, so it has not guessed.')+' Name the condition and roughly when it was made. If there is more than one, list them all: assessors weigh the combined effect, and people routinely under-report by naming only the main one.'});
 
     if(is('helpDay')) para.push({h:'The help I need during the day', f:['day_help','day_frequency','day_consequence'],
-      p:'During the day I need help or supervision with '+B('which things — for example washing, dressing, using the toilet, eating, medication, moving about safely')+'. This happens '+B('how many times a day, and roughly when')+'. If nobody helped me, what would happen is '+B('say what actually goes wrong — a missed dose, going unwashed, a burn, a fall')+'.',
+      p:'During the day I need help or supervision with '+B('which things, for example washing, dressing, using the toilet, eating, medication, moving about safely')+'. This happens '+B('how many times a day, and roughly when')+'. If nobody helped me, what would happen is '+B('say what actually goes wrong, a missed dose, going unwashed, a burn, a fall')+'.',
       g:'<b>This is the section decisions turn on.</b> Frequency and consequence carry more weight than diagnosis. Write "she needs prompting through every step of washing, about 40 minutes each morning" rather than "she struggles to wash". Give a real example with a date if you can.'});
 
     if(is('helpNight')) para.push({h:'The help I need at night', f:['night_help','night_frequency','night_risk'],
       p:'At night I need help or supervision with '+B('what happens at night, and what help is needed')+'. This happens '+B('how many nights a week, and how many times a night')+'. The risk if I am left without help is '+B('what could go wrong')+'.',
-      g:'<b>Night needs decide which of the two rates is awarded</b>, so this section is worth real care. It counts if someone must be awake and watching, or must help more than once, or must be there to prevent danger — not only if they physically get up.'});
+      g:'<b>Night needs decide which of the two rates is awarded</b>, so this section is worth real care. It counts if someone must be awake and watching, or must help more than once, or must be there to prevent danger, not only if they physically get up.'});
 
-    if(facts.helpNight==='notsure') para.push({h:'Night-time — to be established before you submit',
+    if(facts.helpNight==='notsure') para.push({h:'Night-time: to be established before you submit',
       p:B('You said you were not sure about night-time help. Find out before submitting: it is the single fact that decides the higher rate.'),
-      g:'<b>Do not guess either way.</b> Ask whoever is there overnight, or keep a note for two weeks. If night help genuinely is not needed, say so plainly — an honest claim for the lower rate is far better than an inflated one that fails.'});
+      g:'<b>Do not guess either way.</b> Ask whoever is there overnight, or keep a note for two weeks. If night help genuinely is not needed, say so plainly. An honest claim for the lower rate is far better than an inflated one that fails.'});
 
     para.push({h:'Why I need this even though I manage', f:['who_fills_gap'],
       p:'The test is the help I reasonably need, not only the help I already receive. '+
         (is('livesAlone')?'I live alone. ':'')+
         (is('carer35')?'The reason I have managed so far is that someone gives me around 35 hours of help a week. ':'The reason I have managed so far is '+B('who fills the gap, and how')+'. ')+
-        'The need is still there — it is simply being met by someone else at the moment.',
+        'The need is still there. It is simply being met by someone else at the moment.',
       g:'<b>This paragraph is a statement of the legal test, not a claim about you</b>, so it is safe to keep as written. Everything above it must be in your own words and true.'});
 
     // Your own words, verbatim, under the paragraph they belong to. Never edited,
-    // never re-personed, never merged into the sentence — just put in front of
+    // never re-personed, never merged into the sentence, just put in front of
     // you at the moment you need them.
     var captured = 0;
     var mine=function(x){
@@ -1379,7 +1476,7 @@
         (IV.caught[field]||[]).forEach(function(q){ lines.push('<li>'+esc(q)+'</li>'); captured++; });
       });
       if(!lines.length) return '';
-      return '<div class="mine"><div class="mh">What you told Reckon, word for word — write this paragraph from it</div><ul>'+lines.join('')+'</ul></div>';
+      return '<div class="mine"><div class="mh">What you told Reckon, word for word. Write this paragraph from it</div><ul>'+lines.join('')+'</ul></div>';
     };
 
     var docHtml = para.map(function(x){
@@ -1394,22 +1491,22 @@
     if(blanksLeft){
       offer = '<div class="ocarer" style="margin:0 0 14px;"><b>'+blanksLeft+' blank'+(blanksLeft===1?'':'s')+' left.</b> '+
         (AI.fromDisk
-          ? 'Reckon can interview you to fill these — but that part needs the live site, not a file opened from disk.'
-          : 'Reckon can ask you a few questions — the ones an adviser would ask — and put <em>your own answers</em> into the right paragraphs. It never writes an example for you.')+
+          ? 'Reckon can interview you to fill these, but that part needs the live site, not a file opened from disk.'
+          : 'Reckon can ask you a few questions, the ones an adviser would ask, and put <em>your own answers</em> into the right paragraphs. It never writes an example for you.')+
         (AI.fromDisk ? '' : '<div style="margin-top:11px;"><button class="btn gold" id="lfill">✍ Ask me the questions →</button></div>')+
       '</div>';
     }
     var kept = filledIn
-      ? '<div class="ocarer" style="margin:0 0 14px;"><b>'+filledIn+' thing'+(filledIn===1?'':'s')+' you said '+(filledIn===1?'is':'are')+' set out below, word for word.</b> Reckon has put each one under the paragraph it belongs to rather than dropping it into the sentence — the form speaks as <em>'+(S.self?'you':S.name)+'</em>, and your words are about '+(S.self?'you':'them')+', so the last step is yours. Nothing here has been reworded.'+
+      ? '<div class="ocarer" style="margin:0 0 14px;"><b>'+filledIn+' thing'+(filledIn===1?'':'s')+' you said '+(filledIn===1?'is':'are')+' set out below, word for word.</b> Reckon has put each one under the paragraph it belongs to rather than dropping it into the sentence. The form speaks as <em>'+(S.self?'you':S.name)+'</em>, and your words are about '+(S.self?'you':'them')+', so the last step is yours. Nothing here has been reworded.'+
         (IV.dropped ? ' Reckon also discarded '+IV.dropped+' phrase'+(IV.dropped===1?'':'s')+' it could not match to your exact wording, rather than tidy them into the form.' : '')+'</div>'
       : '';
 
     document.getElementById('modal').innerHTML=
-      '<div class="mh"><h2>Attendance Allowance — your draft</h2><button class="closeX" id="lclose" aria-label="Close">×</button></div>'+
-      '<div class="msub">Structured the way assessors read it, in the first person — <strong>'+(high?'covering day and night needs, which is what separates the two rates':'built around concrete daily detail')+'</strong>. The <span class="goldnote">gold blanks are yours to fill</span>: Reckon will not invent an example on your behalf.</div>'+
+      '<div class="mh"><h2>Attendance Allowance: your draft</h2><button class="closeX" id="lclose" aria-label="Close">×</button></div>'+
+      '<div class="msub">Structured the way assessors read it, in the first person, <strong>'+(high?'covering day and night needs, which is what separates the two rates':'built around concrete daily detail')+'</strong>. The <span class="goldnote">gold blanks are yours to fill</span>: Reckon will not invent an example on your behalf.</div>'+
       kept + offer +
       '<div class="doc" id="doc">'+docHtml+'</div>'+
-      '<div class="warnbox"><b>⚠ Why the blanks are not filled in for you.</b> This form is a legal declaration. A claim built on invented detail — even plausible, well-meant detail — can be treated as a false statement and can end in a demand for the money back. Reckon states only what you told it. The rest has to be true, and only you know it.</div>'+
+      '<div class="warnbox"><b>⚠ Why the blanks are not filled in for you.</b> This form is a legal declaration. A claim built on invented detail, even plausible, well-meant detail, can be treated as a false statement and can end in a demand for the money back. Reckon states only what you told it. The rest has to be true, and only you know it.</div>'+
       '<div class="editnote">✎ Fill the blanks, then read it aloud once. If a sentence is not true, cut it. Reckon never submits anything for you.</div>'+
       '<div class="mact"><button class="btn" id="copydoc">Copy the draft</button><button class="btn ghost" id="lclose2">Close</button></div>';
     document.getElementById('modal-bg').classList.add('open');
