@@ -1,0 +1,23 @@
+{
+  "name": "reckon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reckon — the care and money your family is owed. Static app plus two grounded AI endpoints.",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env.local scripts/dev-server.mjs",
+    "check-rates": "node scripts/check-rates.mjs",
+    "check-grounding": "node scripts/check-grounding.mjs",
+    "test": "node --env-file-if-exists=.env.local scripts/test-endpoints.mjs",
+    "capture": "node scripts/capture-frames.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.70.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.3.0"
+  }
+}

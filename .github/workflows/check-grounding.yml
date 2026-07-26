@@ -1,0 +1,31 @@
+﻿name: Grounding check
+
+# data/rules.json states the product's hardest constraint in one sentence:
+# "Nothing may be shown to a user unless status is 'verified'."
+#
+# That is a comment in a file until something enforces it. This is the
+# enforcement. If a rule is downgraded to `partial`, `refuted` or `unverified`
+# and the Overturn can still assert it, this fails and the change does not ship.
+
+on:
+  push:
+    paths:
+      - "data/rules.json"
+      - "lib/**"
+      - "scripts/check-grounding.mjs"
+  pull_request:
+    paths:
+      - "data/rules.json"
+      - "lib/**"
+      - "scripts/check-grounding.mjs"
+  workflow_dispatch: {}
+
+jobs:
+  grounding:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm run check-grounding

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reckon — the care & money your family is owed</title>
+<title>Reckon: the care and money your family is owed</title>
 <meta name="description" content="A voice-first tool that finds the benefits and care support an older person is owed, explains the official rule behind every answer, and drafts the forms.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 27V15a7 7 0 0 1 14 0v12' fill='none' stroke='%232C6250' stroke-width='2.3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='10' r='4.4' fill='none' stroke='%232C6250' stroke-width='2.3'/%3E%3Ccircle cx='16' cy='20' r='3' fill='%23A9791A'/%3E%3C/svg%3E">
 <style>
@@ -89,14 +89,14 @@
 
   <header class="hero"><div class="wrap">
     <h1>The care and money your family is owed, without the maze.</h1>
-    <p>Most people who miss out never believed they qualified in the first place. Reckon answers that first — then works out what an older person can actually claim, explains the official rule behind every answer, and helps you build the application in their own words.</p>
+    <p>Most people who miss out never believed they qualified in the first place. Reckon answers that first, then works out what an older person can actually claim, explains the official rule behind every answer, and helps you build the application in their own words.</p>
     <div class="cta">
       <a class="btn" href="app/reckon.html">Launch the app →</a>
       <a class="btn ghost" href="#journey">See how we got here</a>
     </div>
     <div class="stat">
       <div class="n">£5.2&nbsp;billion</div>
-      <div class="l">of Attendance Allowance is missed by <strong>1.1&nbsp;million</strong> pension-age households every year. When DWP asked non-claimants why, <strong>about two-thirds said they assumed they wouldn't qualify</strong> — only 2% blamed the form. <a href="docs/why-unclaimed.md">The evidence →</a></div>
+      <div class="l">of Attendance Allowance is missed by <strong>1.1&nbsp;million</strong> pension-age households every year. When DWP asked non-claimants why, <strong>about two-thirds said they assumed they wouldn't qualify</strong>. Only 2% blamed the form. <a href="docs/why-unclaimed.md">The evidence →</a></div>
     </div>
   </div></header>
 
@@ -105,23 +105,23 @@
     <h2>Three steps, one at a time</h2>
     <p class="lead">Designed for older and stressed users: one big question per screen, read aloud, answered by voice or tap.</p>
     <div class="steps">
-      <div class="step"><div class="k">01</div><h3>Tell it about them</h3><p>Age, what they struggle with, who helps and how often. Speak or tap — messy is fine, and "I don't know" is always a safe answer.</p></div>
-      <div class="step"><div class="k">02</div><h3>See what they're owed</h3><p>Attendance Allowance, the missed Council Tax disregard, Pension Credit, Carer's Allowance — each with the rule behind it, and each with how sure Reckon actually is.</p></div>
-      <div class="step"><div class="k">03</div><h3>Build the application</h3><p>A first-person Attendance Allowance draft, structured the way assessors read it — built only from what you told us, with the gaps marked for you to fill.</p></div>
+      <div class="step"><div class="k">01</div><h3>Tell it about them</h3><p>Age, what they struggle with, who helps and how often. Speak or tap. Messy is fine, and "I don't know" is always a safe answer.</p></div>
+      <div class="step"><div class="k">02</div><h3>See what they're owed</h3><p>Attendance Allowance, the missed Council Tax disregard, Pension Credit, Carer's Allowance, each with the rule behind it, and each with how sure Reckon actually is.</p></div>
+      <div class="step"><div class="k">03</div><h3>Build the application</h3><p>A first-person Attendance Allowance draft, structured the way assessors read it, built only from what you told us, with the gaps marked for you to fill.</p></div>
     </div>
   </div></section>
 
   <section id="data"><div class="wrap">
     <div class="eyebrow">Real data, kept current</div>
     <h2>It never quotes a stale figure</h2>
-    <p class="lead">Rates change every April. Every figure lives in a dated, sourced data layer (<code>data/rates.json</code>) with its effective date and official source URL. A scheduled job is wired to compare it against GOV.UK monthly and open a pull request when a figure moves — proposed by machine, verified by a human, never merged on trust. <strong>Prototype status:</strong> the fetch step in <code>scripts/check-rates.mjs</code> is still a scaffold, so today the figures are updated by hand.</p>
+    <p class="lead">Rates change every April. Every figure lives in a dated, sourced data layer (<code>data/rates.json</code>) with its effective date and official source URL. A scheduled job is wired to compare it against GOV.UK monthly and open a pull request when a figure moves. Proposed by machine, verified by a human, never merged on trust. <strong>Prototype status:</strong> the fetch step in <code>scripts/check-rates.mjs</code> is still a scaffold, so today the figures are updated by hand.</p>
     <table class="rates">
       <thead><tr><th>Entitlement</th><th>2026/27 rate</th><th>Source</th></tr></thead>
       <tbody>
-        <tr><td>Attendance Allowance — lower</td><td class="v">£76.70 / wk</td><td>GOV.UK</td></tr>
-        <tr><td>Attendance Allowance — higher</td><td class="v">£114.60 / wk</td><td>GOV.UK</td></tr>
+        <tr><td>Attendance Allowance (lower rate)</td><td class="v">£76.70 / wk</td><td>GOV.UK</td></tr>
+        <tr><td>Attendance Allowance (higher rate)</td><td class="v">£114.60 / wk</td><td>GOV.UK</td></tr>
         <tr><td>Carer's Allowance</td><td class="v">£86.45 / wk</td><td>GOV.UK</td></tr>
-        <tr><td>Pension Credit — single guarantee</td><td class="v">£238.00 / wk</td><td>GOV.UK</td></tr>
+        <tr><td>Pension Credit (single guarantee)</td><td class="v">£238.00 / wk</td><td>GOV.UK</td></tr>
       </tbody>
     </table>
     <div class="verified"><span class="dot"></span> Verified 7 April 2026 · next review April 2027 · see <a href="docs/data-pipeline.md">docs/data-pipeline.md</a></div>
@@ -130,12 +130,12 @@
   <section id="journey"><div class="wrap">
     <div class="eyebrow">The journey</div>
     <h2>Reckon survived a hard red-team</h2>
-    <p class="lead">Every idea was held to one rule: remove the AI and there must be no product left. These are the ones that didn't make it — and why that mattered.</p>
+    <p class="lead">Every idea was held to one rule: remove the AI and there must be no product left. These are the ones that didn't make it, and why that mattered.</p>
     <div class="journey">
       <a class="jcard" href="explorations/00-idea-board.html"><div class="t">The idea board</div><div class="d">14 UK-health ideas, scored on impact, novelty, feasibility.</div></a>
-      <a class="jcard" href="explorations/02-three-weeks.html"><div class="t">Three Weeks / Lark</div><div class="d">Voice hoarseness triage — killed: the audio was decorative.</div></a>
-      <a class="jcard" href="explorations/03-alongside.html"><div class="t">Alongside</div><div class="d">Addiction + chronic illness — killed on trust and safety.</div></a>
-      <a class="jcard" href="explorations/05-homeward.html"><div class="t">Homeward</div><div class="d">Post-discharge safety-net — where the winning pattern appeared.</div></a>
+      <a class="jcard" href="explorations/02-three-weeks.html"><div class="t">Three Weeks / Lark</div><div class="d">Voice hoarseness triage. Killed: the audio was decorative.</div></a>
+      <a class="jcard" href="explorations/03-alongside.html"><div class="t">Alongside</div><div class="d">Addiction and chronic illness. Killed on trust and safety.</div></a>
+      <a class="jcard" href="explorations/05-homeward.html"><div class="t">Homeward</div><div class="d">Post-discharge safety-net. Where the winning pattern appeared.</div></a>
       <a class="jcard" href="explorations/04-lark.html"><div class="t">Lark (prototype)</div><div class="d">The singing-bird voice-check that proved decorative.</div></a>
       <a class="jcard" href="explorations/06-kindred.html"><div class="t">Kindred</div><div class="d">The earlier version of Reckon, before voice and one-at-a-time.</div></a>
     </div>
