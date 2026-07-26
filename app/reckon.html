@@ -151,8 +151,12 @@
   .doc h4{font-family:var(--font-d); font-size:.9rem; margin:15px 0 5px; color:var(--brand-ink);} .doc h4:first-child{margin-top:0;}
   .doc p{margin:0 0 10px; color:var(--ink-2);}
   .doc .blank{background:var(--gold-soft); color:var(--gold); border-bottom:1.5px dashed var(--gold); padding:1px 5px; border-radius:4px; font-weight:600; white-space:normal;}
-  /* a filled section is visibly the user's own words, not Reckon's prose */
-  .doc .filled{background:var(--yes-soft); color:var(--ink); border-bottom:1.5px solid var(--yes); padding:1px 5px; border-radius:4px; white-space:normal;}
+  /* the user's own captured words, sitting beside the paragraph they belong to —
+     visibly theirs, visibly not part of the drafted sentence */
+  .doc .mine{margin:-2px 0 13px; padding:11px 14px; background:var(--yes-soft); border-left:3px solid var(--yes); border-radius:0 8px 8px 0;}
+  .doc .mine .mh{font-size:.72rem; letter-spacing:.04em; text-transform:uppercase; color:var(--yes); font-weight:700; margin-bottom:7px;}
+  .doc .mine ul{margin:0; padding-left:17px;}
+  .doc .mine li{font-size:.87rem; line-height:1.5; color:var(--ink); margin:4px 0;}
   .doc .guide{margin:-2px 0 13px; padding:9px 12px; background:var(--brand-soft); border-left:3px solid var(--brand); border-radius:0 8px 8px 0; font-size:.79rem; line-height:1.5; color:var(--ink-2);}
   .doc .guide b{color:var(--brand-ink);}
   .warnbox{margin-top:13px; padding:12px 14px; background:var(--check-soft); border:1px solid var(--check); border-radius:10px; font-size:.81rem; line-height:1.5; color:var(--ink-2);}
@@ -719,9 +723,21 @@
 
     AI.elicit({turns:IV.turns, subject:(S.self?'you':S.name)}).then(function(d){
       ivGo.disabled=false;
+      // The model re-reads the whole transcript each turn, so it re-captures
+      // spans it has already given us — often a longer or shorter cut of the
+      // same sentence. Keep the longest of any overlapping group, or the draft
+      // fills up with three versions of "she gets confused in the afternoons".
       (d.captured||[]).forEach(function(c){
-        if(!IV.caught[c.field]) IV.caught[c.field]=[];
-        if(IV.caught[c.field].indexOf(c.quote)<0) IV.caught[c.field].push(c.quote);
+        var arr = IV.caught[c.field] || (IV.caught[c.field] = []);
+        var q = c.quote.replace(/\s+$/,'');
+        var key = function(s){ return s.toLowerCase().replace(/[^a-z0-9 ]+/g,'').replace(/\s+/g,' ').trim(); };
+        var nq = key(q), superseded = false;
+        for(var i=arr.length-1; i>=0; i--){
+          var ni = key(arr[i]);
+          if(ni.indexOf(nq) >= 0){ superseded = true; break; }  // we already hold this, or more
+          if(nq.indexOf(ni) >= 0){ arr.splice(i,1); }           // this one subsumes what we held
+        }
+        if(!superseded) arr.push(q);
       });
       IV.dropped += (d.rejected||0);
       renderCaught(d.fields);
@@ -1316,44 +1332,61 @@
     // with an overpayment finding against them.
     var high=is('helpDay')&&is('helpNight'), para=[], B=function(t){return '<span class="blank">['+t+']</span>';};
 
-    // F() prefers what the carer actually said over a blank. Every span in
-    // IV.caught was checked server-side to be a literal substring of their own
-    // typing (api/elicit.js), so filling a blank can never put words in their
-    // mouth — it can only move their own words into the right paragraph.
-    var F=function(field, t){
-      var got = IV.caught[field];
-      if(got && got.length) return '<span class="filled">'+esc(got.join('. '))+'</span>';
-      return B(t);
-    };
-
-    para.push({h:'About me and my condition',
-      p:'I am over State Pension age. I have been diagnosed with '+F('diagnosis','write the diagnosis, and roughly when it was made')+'. '+
+    // The captured spans are deliberately NOT spliced into these sentences. The
+    // form speaks in the first person as the claimant ("it affects MY day-to-day
+    // life"); the carer speaks in the third person about them ("SHE gets
+    // confused in the afternoons"). Substituting one into the other produces
+    // broken prose on a legal declaration — and letting the model fix the person
+    // would destroy the one guarantee that matters, that every word is theirs.
+    //
+    // So each paragraph carries `f`: the fields whose captured words belong to
+    // it. Those words appear beneath the paragraph, verbatim, as the material to
+    // write from. The blank stays a blank and the human does the wording, which
+    // is the right division of labour for something they have to sign.
+    para.push({h:'About me and my condition', f:['diagnosis','daily_effects'],
+      p:'I am over State Pension age. I have been diagnosed with '+B('write the diagnosis, and roughly when it was made')+'. '+
         (is('cognitive')?'This affects my memory and my understanding. ':'')+
-        'It affects my day-to-day life in these ways: '+F('daily_effects','list the two or three things it stops you doing safely on your own')+'.',
+        'It affects my day-to-day life in these ways: '+B('list the two or three things it stops you doing safely on your own')+'.',
       g:(is('cognitive')?'<b>You told Reckon there is a diagnosis affecting memory or understanding</b> — but only you know what it is.':'<b>Reckon does not know the diagnosis</b> — it never asked, so it has not guessed.')+' Name the condition and roughly when it was made. If there is more than one, list them all: assessors weigh the combined effect, and people routinely under-report by naming only the main one.'});
 
-    if(is('helpDay')) para.push({h:'The help I need during the day',
-      p:'During the day I need help or supervision with '+F('day_help','which things — for example washing, dressing, using the toilet, eating, medication, moving about safely')+'. This happens '+F('day_frequency','how many times a day, and roughly when')+'. If nobody helped me, what would happen is '+F('day_consequence','say what actually goes wrong — a missed dose, going unwashed, a burn, a fall')+'.',
+    if(is('helpDay')) para.push({h:'The help I need during the day', f:['day_help','day_frequency','day_consequence'],
+      p:'During the day I need help or supervision with '+B('which things — for example washing, dressing, using the toilet, eating, medication, moving about safely')+'. This happens '+B('how many times a day, and roughly when')+'. If nobody helped me, what would happen is '+B('say what actually goes wrong — a missed dose, going unwashed, a burn, a fall')+'.',
       g:'<b>This is the section decisions turn on.</b> Frequency and consequence carry more weight than diagnosis. Write "she needs prompting through every step of washing, about 40 minutes each morning" rather than "she struggles to wash". Give a real example with a date if you can.'});
 
-    if(is('helpNight')) para.push({h:'The help I need at night',
-      p:'At night I need help or supervision with '+F('night_help','what happens at night, and what help is needed')+'. This happens '+F('night_frequency','how many nights a week, and how many times a night')+'. The risk if I am left without help is '+F('night_risk','what could go wrong')+'.',
+    if(is('helpNight')) para.push({h:'The help I need at night', f:['night_help','night_frequency','night_risk'],
+      p:'At night I need help or supervision with '+B('what happens at night, and what help is needed')+'. This happens '+B('how many nights a week, and how many times a night')+'. The risk if I am left without help is '+B('what could go wrong')+'.',
       g:'<b>Night needs decide which of the two rates is awarded</b>, so this section is worth real care. It counts if someone must be awake and watching, or must help more than once, or must be there to prevent danger — not only if they physically get up.'});
 
     if(facts.helpNight==='notsure') para.push({h:'Night-time — to be established before you submit',
       p:B('You said you were not sure about night-time help. Find out before submitting: it is the single fact that decides the higher rate.'),
       g:'<b>Do not guess either way.</b> Ask whoever is there overnight, or keep a note for two weeks. If night help genuinely is not needed, say so plainly — an honest claim for the lower rate is far better than an inflated one that fails.'});
 
-    para.push({h:'Why I need this even though I manage',
+    para.push({h:'Why I need this even though I manage', f:['who_fills_gap'],
       p:'The test is the help I reasonably need, not only the help I already receive. '+
         (is('livesAlone')?'I live alone. ':'')+
-        (is('carer35')?'The reason I have managed so far is that someone gives me around 35 hours of help a week. ':'The reason I have managed so far is '+F('who_fills_gap','who fills the gap, and how')+'. ')+
+        (is('carer35')?'The reason I have managed so far is that someone gives me around 35 hours of help a week. ':'The reason I have managed so far is '+B('who fills the gap, and how')+'. ')+
         'The need is still there — it is simply being met by someone else at the moment.',
       g:'<b>This paragraph is a statement of the legal test, not a claim about you</b>, so it is safe to keep as written. Everything above it must be in your own words and true.'});
 
-    var docHtml = para.map(function(x){return '<h4>'+x.h+'</h4><p>'+x.p+'</p>'+(x.g?'<div class="guide">'+x.g+'</div>':'');}).join('');
+    // Your own words, verbatim, under the paragraph they belong to. Never edited,
+    // never re-personed, never merged into the sentence — just put in front of
+    // you at the moment you need them.
+    var captured = 0;
+    var mine=function(x){
+      if(!x.f) return '';
+      var lines=[];
+      x.f.forEach(function(field){
+        (IV.caught[field]||[]).forEach(function(q){ lines.push('<li>'+esc(q)+'</li>'); captured++; });
+      });
+      if(!lines.length) return '';
+      return '<div class="mine"><div class="mh">What you told Reckon, word for word — write this paragraph from it</div><ul>'+lines.join('')+'</ul></div>';
+    };
+
+    var docHtml = para.map(function(x){
+      return '<h4>'+x.h+'</h4><p>'+x.p+'</p>'+mine(x)+(x.g?'<div class="guide">'+x.g+'</div>':'');
+    }).join('');
     var blanksLeft = (docHtml.match(/class="blank"/g)||[]).length;
-    var filledIn   = (docHtml.match(/class="filled"/g)||[]).length;
+    var filledIn   = captured;
 
     // The offer to fill the blanks is the honest version of "AI writes your
     // claim": it collects your evidence, it does not supply any.
@@ -1367,8 +1400,8 @@
       '</div>';
     }
     var kept = filledIn
-      ? '<div class="ocarer" style="margin:0 0 14px;"><b>'+filledIn+' section'+(filledIn===1?'':'s')+' filled from what you said.</b> Those are your own words, copied exactly — check each one still reads true before you send it.'+
-        (IV.dropped ? ' Reckon also discarded '+IV.dropped+' phrase'+(IV.dropped===1?'':'s')+' that did not match your wording exactly, rather than tidy them into the form.' : '')+'</div>'
+      ? '<div class="ocarer" style="margin:0 0 14px;"><b>'+filledIn+' thing'+(filledIn===1?'':'s')+' you said '+(filledIn===1?'is':'are')+' set out below, word for word.</b> Reckon has put each one under the paragraph it belongs to rather than dropping it into the sentence — the form speaks as <em>'+(S.self?'you':S.name)+'</em>, and your words are about '+(S.self?'you':'them')+', so the last step is yours. Nothing here has been reworded.'+
+        (IV.dropped ? ' Reckon also discarded '+IV.dropped+' phrase'+(IV.dropped===1?'':'s')+' it could not match to your exact wording, rather than tidy them into the form.' : '')+'</div>'
       : '';
 
     document.getElementById('modal').innerHTML=
