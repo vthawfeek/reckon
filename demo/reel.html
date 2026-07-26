@@ -1,9 +1,9 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reckon — 60 second demo</title>
+<title>Reckon: the 89 second demo</title>
 <style>
   :root{
     --paper:#F3F0E8; --card:#FCFAF5; --ink:#23271F; --ink-2:#565C4E; --ink-3:#888D7C;
@@ -113,7 +113,7 @@
     </svg><span>Reck<i>on</i></span>
   </div>
 
-  <!-- ACT 1 — THE WHY -->
+  <!-- ACT 1: THE WHY -->
   <section class="scene type" id="s1">
     <div class="kicker">Every year, in Britain</div>
     <div class="huge gold" id="counter">£0</div>
@@ -145,72 +145,112 @@
     <div class="sub">They never open it.</div>
   </section>
 
-  <!-- ACT 2 — THE PRODUCT -->
+  <!-- ACT 2 — THE FRONT DOOR -->
   <section class="scene shot" id="s5">
-    <div class="kb" style="--from:scale(1.02) translateY(-10px); --to:scale(1.1) translateY(-70px); --dur:6s;">
+    <div class="kb" style="--from:scale(1.02) translateY(-10px); --to:scale(1.09) translateY(-90px); --dur:6s;">
       <div class="wrap"><img src="frames/01-welcome.png" alt="Reckon welcome screen"></div>
     </div>
     <div class="cap"><div class="t">So Reckon starts at the belief, not the form.</div>
-      <div class="d">It opens by contradicting the two reasons people rule themselves out: owning a home, and having savings.</div></div>
+      <div class="d">Nothing stored. Every answer sourced. Checked on a date you can see. Free, and it sells nothing.</div></div>
   </section>
 
   <section class="scene shot" id="s6">
-    <div class="kb" style="--from:scale(1.06) translateY(-30px); --to:scale(1.14) translateY(-60px); --dur:5s;">
-      <div class="wrap"><img src="frames/02-question.png" alt="One question at a time"></div>
+    <div class="kb" style="--from:scale(1.04) translateY(-20px); --to:scale(1.12) translateY(-80px); --dur:5s;">
+      <div class="wrap"><img src="frames/02-overturn-ask.png" alt="Typing what the person actually said"></div>
     </div>
-    <div class="cap"><div class="t">One plain question at a time. By voice or tap.</div>
-      <div class="d">Read aloud, no jargon, and “I don’t know” is always a safe answer.</div></div>
+    <div class="cap"><div class="t">You type what they actually said.</div>
+      <div class="d">“Mum's got about thirty thousand put by, she says that rules her out.” People do not phrase this seven ways, so a dropdown will not catch it. <b>This is the first thing only AI can do.</b></div></div>
   </section>
 
   <section class="scene shot" id="s7">
-    <div class="kb" style="--from:scale(1.0) translateY(0); --to:scale(1.12) translateY(-40px); --dur:5.5s;">
-      <div class="wrap"><img src="frames/03-reveal.png" alt="The amount, as a large button"></div>
+    <div class="kb" style="--from:scale(1.0) translateY(20px); --to:scale(1.22) translateY(-150px); --dur:7s;">
+      <div class="wrap"><img src="frames/03-overturn-card.png" alt="The Overturn card"></div>
+    </div>
+    <div class="cap"><div class="t">And it answers her, in words she will hear.</div>
+      <div class="d">Written to <b>her</b>, not about her, and printable to leave on the table. The sector is running a 10,000-person trial on four letter variants, because wording moves behaviour. This writes the variant for one person.</div></div>
+  </section>
+
+  <!-- the safety claim -->
+  <section class="scene type" id="s8">
+    <div class="kicker">The part that makes it safe</div>
+    <div class="huge small">The model never<br>states a rule.</div>
+    <div class="sub">It classifies, and it writes the framing. Every quoted sentence is looked up by id from a verified data file and <b>spliced in by the server, word for word</b>. A rule the model invents cannot reach a user, because it is never the model's to write.</div>
+    <div class="cite">api/_grounding.js · 15 quotes, each byte-identical to data/rules.json, enforced in CI</div>
+  </section>
+
+  <!-- ACT 3 — THE CHECK -->
+  <section class="scene shot" id="s9">
+    <div class="kb" style="--from:scale(1.06) translateY(-20px); --to:scale(1.14) translateY(-50px); --dur:4.2s;">
+      <div class="wrap"><img src="frames/04-question.png" alt="One question at a time"></div>
+    </div>
+    <div class="cap"><div class="t">Then the questions. One at a time, by voice or tap.</div>
+      <div class="d">Read aloud, no jargon, and “I don't know” is always a safe answer.</div></div>
+  </section>
+
+  <section class="scene shot" id="s10">
+    <div class="kb" style="--from:scale(1.0) translateY(0); --to:scale(1.1) translateY(-60px); --dur:5s;">
+      <div class="wrap"><img src="frames/05-reveal.png" alt="The amount, as a large button"></div>
     </div>
     <div class="cap"><div class="t">The answer is one number you can press.</div>
-      <div class="d">£3,988 a year, unclaimed. Press it and every finding shows the official rule it rests on.</div></div>
+      <div class="d"><b>£3,988 a year</b>, unclaimed. Press it and every finding shows the official rule it rests on.</div></div>
   </section>
 
-  <section class="scene shot" id="s8">
-    <div class="kb" style="--from:scale(1.18) translateY(40px); --to:scale(1.24) translateY(10px); --dur:4.5s;">
-      <div class="wrap"><img src="frames/04-charts.png" alt="Chart of what is being missed"></div>
+  <!-- ACT 4 — THE SECOND AI FEATURE -->
+  <section class="scene shot" id="s11">
+    <div class="kb" style="--from:scale(1.1) translateY(-40px); --to:scale(1.2) translateY(-120px); --dur:5s;">
+      <div class="wrap"><img src="frames/06-draft.png" alt="The drafted claim, full of blanks"></div>
     </div>
-    <div class="cap"><div class="t">It separates what it can defend from what it can’t.</div>
-      <div class="d">Solid is the amount the rules support. The lighter bar is possible, but not yet established.</div></div>
+    <div class="cap"><div class="t">It drafts the form. And leaves nine blanks.</div>
+      <div class="d">Because “does she need help in the day?” → “yes” is a claim, not evidence. A claim form is a legal declaration, and inventing plausible detail is how families end up owing money back.</div></div>
   </section>
 
-  <!-- the climax -->
-  <section class="scene shot" id="s9">
-    <div class="kb" style="--from:scale(0.9) translateY(20px); --to:scale(1.5) translateY(93px); --dur:7s;">
+  <section class="scene shot" id="s12">
+    <div class="kb" style="--from:scale(1.05) translateY(-30px); --to:scale(1.16) translateY(-110px); --dur:5.5s;">
+      <div class="wrap"><img src="frames/08-interview-question.png" alt="The follow-up question"></div>
+    </div>
+    <div class="cap"><div class="t">So it asks what an adviser would ask next.</div>
+      <div class="d">You said she wanders at night, so it asks how many nights, and how many times. <b>That is the fact that decides which of the two rates is paid.</b> No decision tree holds that question, because it only exists once you said the last thing.</div></div>
+  </section>
+
+  <section class="scene shot" id="s13">
+    <div class="kb" style="--from:scale(1.12) translateY(-60px); --to:scale(1.22) translateY(-150px); --dur:5.5s;">
+      <div class="wrap"><img src="frames/09-draft-filled.png" alt="The carer's own words in the draft"></div>
+    </div>
+    <div class="cap"><div class="t">Your words. Checked, and never rewritten.</div>
+      <div class="d">Every phrase is verified on the server to be a <b>literal substring of what you typed</b>. Anything the model paraphrases is thrown away and the blank stays blank.</div></div>
+  </section>
+
+  <!-- ACT 5 — THE CLIMAX -->
+  <section class="scene shot" id="s14">
+    <div class="kb" style="--from:scale(0.94) translateY(10px); --to:scale(1.4) translateY(60px); --dur:7s;">
       <div class="wrap">
-        <img src="frames/05-carers.png" alt="Carer's Allowance warning">
-        <div class="ring" style="left:20%; top:21%; width:60%; height:6%; --ringdelay:2.4s;"></div>
+        <img src="frames/10-carers-warning.png" alt="Carer's Allowance warning">
       </div>
     </div>
     <div class="cap"><div class="t">And this is the part nothing else does.</div>
-      <div class="d">Carer’s Allowance pays the carer £86.45 a week, and usually stops the person they care for
+      <div class="d">Carer's Allowance pays the carer £86.45 a week, and usually stops the person they care for
       getting £86.05 in Pension Credit. <b>A gain of 40p a week, and negative once Council Tax help goes.</b>
       So Reckon says: do not claim this before checking.</div></div>
   </section>
 
-  <section class="scene type" id="s10">
-    <div class="kicker">Straight from GOV.UK</div>
-    <div class="huge small">“The person you care for<br>will usually stop getting…<br>an extra amount for<br>severe disability.”</div>
-    <div class="sub">Every rule in Reckon carries its source, its date, and a verification status.
-      One claim we drafted turned out to be <b>false</b>. It is still in the repository, marked <b>refuted</b>.</div>
-    <div class="cite">gov.uk/carers-allowance/effect-on-other-benefits</div>
+  <section class="scene type" id="s15">
+    <div class="kicker">Every rule carries a source, a date and a status</div>
+    <div class="huge small">One claim we wrote<br>turned out to be false.</div>
+    <div class="sub">It is still in the repository, marked <b>refuted</b>, with the corrected wording beside it. Nothing marked anything other than <b>verified</b> is ever shown to a user, and a build that breaks that rule fails.</div>
+    <div class="cite">data/rules.json · scripts/check-grounding.mjs</div>
   </section>
 
-  <!-- ACT 3 — CLOSE -->
-  <section class="scene type" id="s11">
+  <!-- ACT 6 — CLOSE -->
+  <section class="scene type" id="s16">
     <div class="kicker">Reckon</div>
     <div class="huge mid">Tells you the truth.<br>Even when the truth<br>is “not yet”.</div>
-    <div class="url">vthawfeek.github.io/reckon</div>
+    <div class="url">reckon.vercel.app</div>
   </section>
 
   <div id="bar"></div>
 
   <div id="start">
-    <h2>Reckon — 60 second demo</h2>
+    <h2>Reckon: the 89 second demo</h2>
     <p>Press <b>F11</b> for fullscreen, then <b>Win + Alt + R</b> to record.</p>
     <p class="k">Click anywhere, or press SPACE, to begin</p>
   </div>
@@ -226,10 +266,15 @@
   fit(); window.addEventListener('resize', fit);
 
   // scene id, milliseconds on screen
+  // scene id, milliseconds on screen. Roughly 88 seconds: longer than the old
+  // 59, because there are now two AI features to show rather than none, and
+  // showing them is the point. Trim s3/s15 first if a 60-second cap is enforced.
   var TL=[
-    ['s1',5200],['s2',3600],['s3',6400],['s4',4600],
-    ['s5',5200],['s6',4400],['s7',5400],['s8',4400],
-    ['s9',8200],['s10',6000],['s11',5600]
+    ['s1',5000],['s2',3200],['s3',6000],['s4',4200],
+    ['s5',5000],['s6',5600],['s7',7000],['s8',6400],
+    ['s9',4200],['s10',5000],
+    ['s11',5600],['s12',6600],['s13',5800],
+    ['s14',7600],['s15',6200],['s16',5200]
   ];
   var TOTAL=TL.reduce(function(a,b){return a+b[1];},0);
 
