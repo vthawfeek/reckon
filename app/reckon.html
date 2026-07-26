@@ -76,10 +76,22 @@
   .heronum .n{font-family:var(--font-d); font-weight:700; font-size:1.7rem; color:var(--gold); font-variant-numeric:tabular-nums;}
   .heronum .l{font-size:.9rem; color:var(--ink-2);}
   .startspacer{flex:1; min-height:8px;}
-  .trustrow{display:flex; flex-direction:column; gap:9px; margin:0 0 20px;}
-  .trustrow .t{font-size:.86rem; color:var(--ink-2); display:flex; gap:9px; align-items:flex-start; line-height:1.4;}
-  .trustrow .t b{color:var(--brand-ink);}
-  .startnote{font-size:.82rem; color:var(--ink-3); text-align:center; margin:12px 0 0;}
+  /* the counter-fact to the statistic above it, given the weight it earns */
+  .didyouknow{display:flex; gap:11px; align-items:flex-start; margin:12px 0 0; padding:14px 16px; background:var(--brand-soft); border:1px solid var(--brand); border-radius:13px; font-size:.9rem; line-height:1.5; color:var(--ink-2);}
+  .didyouknow b{color:var(--brand-ink); font-weight:650;}
+  .didyouknow .dyi{flex:none; font-size:1.05rem; line-height:1.35;}
+  .pick{font-family:var(--font-d); font-weight:650; font-size:1rem; color:var(--ink); margin:0 0 10px;}
+  /* the second door is quieter than the first, so the eye picks one */
+  .doorway.plainer{border:1.5px solid var(--line); background:var(--card);}
+  .doorway.plainer:hover{border-color:var(--brand); background:var(--brand-soft);}
+  .doorway.plainer .dt{font-size:1.06rem;}
+
+  /* the four promises: safety, honesty, freshness, cost, in that order */
+  .promises{display:flex; flex-direction:column; gap:10px; margin:20px 0 4px; padding:15px 17px; background:var(--card-2); border:1px solid var(--line); border-radius:14px;}
+  .promises .pr{display:flex; gap:11px; align-items:flex-start; font-size:.85rem; line-height:1.5; color:var(--ink-2);}
+  .promises .pr b{color:var(--brand-ink); font-weight:650;}
+  .promises .pi{flex:none; font-size:1rem; line-height:1.4;}
+  .startnote{font-size:.84rem; color:var(--ink-3); text-align:center; margin:14px 0 0; line-height:1.5;}
 
   /* one-question screen */
   .qtop{font-family:var(--font-m); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); margin-bottom:14px;}
@@ -362,30 +374,47 @@
   <div class="stage">
     <!-- WELCOME -->
     <section class="view active" id="v-welcome">
-      <h1>Find the care support your family is owed.</h1>
-      <p class="lead">A few plain questions, by voice or tap. Reckon works out what they can claim and shows the official rule behind every answer.</p>
+      <h1>Let's find the help your family is owed.</h1>
+      <p class="lead">Reckon is here to do the difficult part with you. A few plain questions, by voice or by tapping, and you will know where you stand.</p>
       <div class="heronum">
         <div class="n">£5.2&nbsp;billion</div>
-        <div class="l">of Attendance Allowance goes unclaimed. Asked why, <b>two-thirds said they assumed they wouldn't qualify</b>. Only 2% blamed the form.</div>
+        <div class="l">of care money goes unclaimed each year. When people were asked why, <b>two in three said they assumed they wouldn't qualify</b>. Only 2 in 100 blamed the form.</div>
+      </div>
+      <!-- The answer to the stat directly above it. This was in small grey type
+           at the bottom of the page, which made the most useful fact here the
+           faintest thing on a screen it ought to lead. -->
+      <div class="didyouknow">
+        <span class="dyi">💡</span>
+        <span><b>Owning a home or having savings does not stop the main one.</b> That is the thing most people get wrong, and it is why so much of this money is never claimed.</span>
       </div>
       <div class="startspacer"></div>
       <!-- The front door, ahead of the questionnaire: two-thirds of people who
            miss out never believed they qualified, so the belief is the thing to
            attack first. A calculator cannot help someone who never opens one. -->
+      <!-- Two doors, and the order is the argument. Two in three people who miss
+           out never believed they qualified, so the belief is what to answer
+           first. A calculator cannot help someone who never opens one. -->
+      <p class="pick">Where would you like to start?</p>
       <button class="doorway" id="door-overturn">
-        <div class="dt">“They'll say they won't qualify.”</div>
-        <div class="dd">If someone has already ruled themselves out, start here. Tell Reckon what they said and it will find the official rule that answers it, as a note you can print or read to them.</div>
-        <div class="dgo">› Answer what they said →</div>
+        <div class="dt">“They say they won't qualify anyway.”</div>
+        <div class="dd">If they have already made their mind up, start here. Tell Reckon what they said and you will get the official rule that answers it, on a page you can print or read to them.</div>
+        <div class="dgo">Answer what they said →</div>
       </button>
-      <div class="orsplit">or</div>
-      <div class="trustrow">
-        <span class="t">💡 <b>Owning a home or having savings</b> doesn't stop the main one</span>
-        <span class="t">🎙️ <b>Just talk</b> or tap, whatever's easier</span>
-        <span class="t">📖 <b>Every answer</b> shows the official rule behind it</span>
-        <span class="t">🔒 Nothing is shared, sold, or stored</span>
+      <button class="doorway plainer" id="start">
+        <div class="dt">Check what they can claim</div>
+        <div class="dd">A few plain questions about how they are managing. About three minutes, and “I don't know” is always a safe answer.</div>
+        <div class="dgo">Start the questions →</div>
+      </button>
+
+      <!-- Four promises, in the order this audience actually worries about them:
+           is it safe, is it honest, is it current, does it cost me anything. -->
+      <div class="promises">
+        <div class="pr"><span class="pi">🔒</span><span><b>Nothing is stored.</b> No account, no sign-up. Close the tab and it is gone.</span></div>
+        <div class="pr"><span class="pi">📖</span><span><b>Every answer shows its source.</b> You will see the official wording, not our summary of it.</span></div>
+        <div class="pr"><span class="pi">🗓️</span><span><b>Checked <span id="w-verified">recently</span>.</b> Rates change every April, so Reckon shows you the date it last checked.</span></div>
+        <div class="pr"><span class="pi">💚</span><span><b>Free, and always will be.</b> Reckon sells nothing and takes no fees from anyone.</span></div>
       </div>
-      <button class="btn" id="start">Check what they can claim</button>
-      <p class="startnote">Takes about 3 minutes. You can go back at any point, and “I don't know” is always a safe answer.</p>
+      <p class="startnote">Reckon is an independent prototype. It is not connected to GOV.UK, the DWP or your council.</p>
     </section>
 
     <!-- OVERTURN -->
@@ -499,6 +528,13 @@
            rulesVerified:'25 July 2026',
            source:'GOV.UK, Benefit and pension rates 2026 to 2027' }
   };
+
+  // The freshness promise is filled from the data layer, never typed into the
+  // markup, so the front page cannot go on claiming a check that has expired.
+  (function(){
+    var v=document.getElementById('w-verified');
+    if(v) v.textContent = 'on ' + RATES.meta.verified;
+  })();
 
   document.getElementById('foot').innerHTML =
     '<b>Prototype.</b> The reasoning runs on a real rules engine over a small fixed question set; in the live service an AI would read your own words and cite live GOV.UK and council rules. Figures are current <b>'+RATES.meta.taxYear+'</b> rates and are guidance, not a benefits decision. Reckon gives you an expectation and the rule behind it, never an outcome. It sells nothing and takes no referral fees.';
@@ -1207,9 +1243,9 @@
     var figure, capline, sub, go, caveat;
     caveat='⚠︎ An expectation based on current '+RATES.meta.taxYear+' rates, not a benefits decision.';
     if(r.solid){
-      capline='Based on your answers, '+(S.self?'you are':cap+' is')+' missing at least';
-      figure=gbp(r.solid); sub='a year'+(range.hi>range.lo?', possibly up to '+gbp(range.hi):'');
-      go='Tap to see how this was worked out, and the evidence for it';
+      capline='Good news. From what you told us, '+(S.self?'you are':cap+' is')+' missing at least';
+      figure=gbp(r.solid); sub='a year'+(range.hi>range.lo?', and possibly up to '+gbp(range.hi):'')+'. That is money nobody is claiming.';
+      go='Tap to see how this was worked out, and the rule behind it';
     } else if(r.nothingFound){
       // Northern Ireland is the one case where "checked everything" would be a lie: Reckon
       // holds back the rules it has not verified there, and must not imply otherwise.
@@ -1222,9 +1258,9 @@
       go='Tap to see what Reckon checked, what to ask for anyway, and what would change this';
       caveat='⚠︎ Based only on the answers you gave. Come back if anything changes. Most people become entitled after a change, and most don’t notice at the time.';
     } else {
-      capline='Based on your answers';
+      capline='From what you told us';
       figure='There is likely something here';
-      sub='but your answers weren’t definite enough to put a figure on it yet. One or two facts would settle it.';
+      sub='but your answers weren’t quite definite enough to put a figure on it yet. Don’t worry, that is common. One or two facts would settle it.';
       go='Tap to see what’s left to find out, and why it decides the answer';
     }
     // Writing the claim is the thing that gets money to someone, so it belongs on
