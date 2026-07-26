@@ -32,10 +32,17 @@
 # The root is the app itself. Someone arriving at the bare domain wants the
 # thing that finds their family money, not a page about how the project was
 # built. Status 200 is a rewrite, not a redirect, so the URL stays clean.
+#
+# force = true is load-bearing and not optional here: Netlify serves an
+# existing static file in preference to a redirect rule, and index.html exists
+# at the publish root, so without this the rule is silently shadowed and the
+# landing page keeps being served. That is exactly what happened on the first
+# attempt.
 [[redirects]]
   from = "/"
   to = "/app/reckon.html"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/app"
